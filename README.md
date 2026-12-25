@@ -187,7 +187,7 @@ public Content findContent(String contentId) {
 
 ### 設定與橫切關注點
 
-- Spring MVC、應用程式、資料來源與 Spring Security 設定集中於 `cms/WebContent/WEB-INF` 下的設定檔；環境差異透過外部化設定管理，不將機密值提交至版本庫。
+- Spring MVC、應用程式、資料來源與 Spring Security 設定集中於 `cms/WebContent/WEB-INF` 下的設定檔；環境差異透過外部化設定管理，不將機密值提交至版本庫。正式資料庫帳號與密碼必須由部署環境提供或覆寫，版控內只保留空值與註解。
 - 認證與授權由 Spring Security 及專案既有權限模型共同處理；新增或調整端點時，需檢查匿名存取、角色／功能權限與 CSRF 行為。
 - 會改變伺服器狀態的操作使用適當的非安全 HTTP 方法，並維持伺服器端授權與輸入驗證；不能只依賴頁面是否顯示操作按鈕。
 - 共用日誌、錯誤處理、快取及郵件等能力依現有共用服務抽象使用；避免在 Web 層重複建立平行實作。
@@ -198,8 +198,19 @@ public Content findContent(String contentId) {
 2. 新功能優先沿用既有模組、設定與測試慣例，並遵守 `cc.macloud.[專案].[模組].[dao|entity|service|utils|web]` 套件命名。跨模組依賴須由 `cms` 明確依賴 `core`，不要讓共用模組反向依賴 CMS。
 3. 新增頁面時使用白名單 view name、既有 JSP 主版與 include 慣例；不得以任意請求值組合 JSP 檔案路徑。
 4. 升級 Spring、Spring Security、Hibernate 或 Jakarta API 時，視為相容性遷移：一併檢查 XML namespace/schema、Servlet/JSP descriptor、第三方整合、容器需求及所有模組的測試與建置結果。不得只更新版本號就宣告遷移完成。
-5. 新增或更新依賴時，確認其維護狀態、相容性及已知安全公告；避免引入已停止維護或功能重疊的套件。升級結果需以可重現的建置、測試與部署驗證支持。
+5. 新增或更新依賴時，Java／Maven 與內嵌 JavaScript／CSS 資產都必須納入版本、維護狀態及安全公告檢查；不得只檢查 POM。確認其相容性，避免引入已停止維護或功能重疊的套件。前端資產需先確認實際被 JSP 載入、支援瀏覽器範圍及升級後 API 相容性；未使用的舊資產可分階段移除，但不得在未評估時直接覆蓋。升級結果需以可重現的建置、測試與部署驗證支持。
 6. 修正安全敏感行為時，同步檢查伺服器端授權、CSRF、輸出編碼／清理與 HTTP 方法語意，並為新增或修正的行為補上聚焦測試。
 7. 若程式現況、部署需求或已確認決策與本文不同，先更新架構決策與本文，再依決策實作；本文是共同約束，不代表尚未建置或部署驗證的遷移已完成。
+
+### 目前第三方版本盤點
+
+| 類型 | 元件 | 目前版本 | 狀態／後續檢查 |
+|---|---|---|---|
+| Maven | Spring / Spring Security / Hibernate | 7.1.1 / 7.2.1 / 7.4.18.Final | 以 Java 25、H2 JPA 測試驗證；後續升級仍需整組檢查相容性。 |
+| 前端 | jQuery / jQuery UI | 1.7.2 / 1.8.20 | 舊版且被主版頁面載入；升級必須驗證 TinyMCE、datetimepicker、cookie 與既有頁面 API。 |
+| 前端 | TinyMCE | 3.5.2 | 舊版且被富文字欄位使用；需規劃至現行支援版本並保留插件／設定遷移。 |
+| 前端 | jQuery Timepicker Addon | 0.9.9 | 舊版且被日期時間欄位使用；升級需與 jQuery UI 整體評估。 |
+| 前端 | jquery.cookie | 未標示版本 | 被頁面載入；升級前需確認 cookie 使用範圍，或改用維護中的原生 Web API。 |
+| 前端 | WYMeditor / htmlbox | 1.0.0b1 / 0.3 等舊版 | 目前 JSP 未載入，列為待移除或重評估資產，不可直接覆蓋升級。 |
 
 如果有興趣歡迎找我哈啦 email: jeff@ma7.in

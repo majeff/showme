@@ -13,7 +13,7 @@ import java.util.Calendar;
 import java.util.Iterator;
 import java.util.List;
 
-import org.apache.commons.collections.ListUtils;
+import java.util.Collections;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -52,7 +52,7 @@ public class ContentTemplateAction extends AbstractAction {
 	@RequestMapping(value = "/list.do")
 	public String list(Model model) {
 		model.addAttribute("pager", new SimplePager());
-		model.addAttribute("objs", ListUtils.EMPTY_LIST);
+		model.addAttribute("objs", Collections.emptyList());
 
 		return returnList(model, null, null);
 	}

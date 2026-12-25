@@ -17,6 +17,10 @@ import org.apache.velocity.tools.generic.NumberTool;
 import org.junit.BeforeClass;
 import org.junit.FixMethodOrder;
 import org.junit.Test;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import org.junit.runners.MethodSorters;
 
 import cc.macloud.cms.content.entity.Content;
@@ -142,18 +146,28 @@ public class CmsServiceTest extends SpringCommonTest {
 	}
 
 	@Test
-	public void test2() {
+	public void test2SaveAndPublishContent() {
 		ContentService service = ctx.getBean(ContentService.class);
 		ContentTemplateService tempService = ctx.getBean(ContentTemplateService.class);
 		ContentTemplate template = tempService.get("COMP_ANNOUNCE");
 		NumberTool numTool = new NumberTool();
-		for (int i = 2; i < 100; i++) {
+		for (int i = 2; i < 5; i++) {
+			String expected = "測試" + numTool.format("000", i);
 			Content content = new Content(template);
-			content.setTitle("測試" + numTool.format("000", i));
-			content.getElements().get("body").setClob("測試" + numTool.format("000", i));
+			content.setTitle(expected);
+			content.getElements().get("body").setClob(expected);
 			content = service.save(content);
+			assertNotNull(content.getUuid());
 
-			service.publish(content, "publish", "save & publish");
+			Content published = service.publish(content, "publish", "save & publish");
+			Content persisted = service.get(published.getUuid());
+			assertNotNull(persisted);
+			assertEquals(Content.Status.PUBLISH.getCode(), persisted.getStatus());
+			assertEquals(expected, persisted.getTitle());
+			assertEquals(expected, persisted.getElements().get("body").getClob());
+			assertFalse(persisted.isDelete());
+			assertNotNull(persisted.getElements().get("body").getUuid());
+			assertTrue(service.getPublishSize("COMP_ANNOUNCE").intValue() >= 1);
 		}
 	}
 

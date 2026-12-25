@@ -10,7 +10,7 @@ package cc.macloud.core.account.web;
 
 import java.util.List;
 
-import org.apache.commons.collections.ListUtils;
+import java.util.Collections;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -52,7 +52,7 @@ public class UserAction extends AbstractAction {
 	public String list(@ModelAttribute("qryForm") User qry, @ModelAttribute("pager") SimplePager pager, Errors result,
 			Model model) {
 		model.addAttribute("pager", new SimplePager());
-		model.addAttribute("users", ListUtils.EMPTY_LIST);
+		model.addAttribute("users", Collections.emptyList());
 		return returnList(model, null, null);
 	}
 

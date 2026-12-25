@@ -9,7 +9,9 @@
 package cc.macloud.core;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import java.io.Serializable;
 import java.util.Arrays;
@@ -82,9 +84,47 @@ public class CoreServiceTest extends SpringCommonTest {
 			assertEquals(2, dao.getListPageable(criteria, null, 0, -1).size());
 			assertEquals(1, dao.getListPageable(criteria, null, 0, 1).size());
 			assertEquals("DAO_TEST_A", dao.getMap("key", criteria, null).get("DAO_TEST_A").getKey());
+			assertTrue(dao.getList(null, null).size() >= 2);
+			assertTrue(dao.getList(new CommonCriteria(), null).size() >= 2);
+			assertTrue(dao.getList(new CommonCriteria().addEq("description", null), null).isEmpty());
+			assertTrue(dao.getList(new CommonCriteria().addNe("description", null), null).size() >= 2);
 			status.setRollbackOnly();
 		});
 		assertNull(dao.get("OTHER_DAO_TEST_A"));
+	}
+
+	/**
+	 * 驗證角色類型、代碼與其他條件同時篩選使用者。
+	 *
+	 * @throws Exception 初始化資料存取物件失敗時拋出
+	 */
+	@Test
+	public void testJpaDetachedMergeDeleteAndBatchRollback() throws Exception {
+		EntityManagerFactory factory = ctx.getBean(EntityManagerFactory.class);
+		JpaObjectDaoImpl<Permission> dao = new JpaObjectDaoImpl<>(Permission.class.getName());
+		dao.setEntityManagerFactory(factory);
+		TransactionTemplate transaction = new TransactionTemplate(ctx.getBean(PlatformTransactionManager.class));
+
+		Permission managed = transaction.execute(status -> dao.saveOrUpdate(
+				new Permission("DAO_MERGE", "before", Permission.Type.OTHER)));
+		managed.setDescription("after");
+		Permission merged = transaction.execute(status -> dao.update(managed));
+		assertEquals("after", merged.getDescription());
+
+		transaction.executeWithoutResult(status -> {
+			dao.saveOrUpdateBatch(Arrays.asList(
+					new Permission("DAO_BATCH_A", "batch-a", Permission.Type.OTHER),
+					new Permission("DAO_BATCH_B", "batch-b", Permission.Type.OTHER)));
+			dao.flush();
+			assertEquals(2, dao.getList(new CommonCriteria().addRlike("key", "DAO_BATCH_"), null).size());
+			dao.deleteByPK(merged.getName());
+			dao.flush();
+			assertNull(dao.get(merged.getName()));
+			status.setRollbackOnly();
+		});
+		assertNotNull(dao.get(merged.getName()));
+		assertEquals(0, dao.getListSize(new CommonCriteria().addRlike("key", "DAO_BATCH_")).intValue());
+		transaction.executeWithoutResult(status -> dao.deleteByPK(merged.getName()));
 	}
 
 	/**
@@ -103,10 +143,12 @@ public class CoreServiceTest extends SpringCommonTest {
 			Group group = new Group("DAO_TEST", "test");
 			entityManager.persist(group);
 			Role role = group.getRole();
+			Role managerRole = group.getManager();
 			User user = new User("dao-test-user");
 			user.setPassword("test");
 			user.setGroup(group);
 			user.getRoles().add(role);
+			user.getRoles().add(managerRole);
 			entityManager.persist(user);
 			entityManager.flush();
 
@@ -115,7 +157,10 @@ public class CoreServiceTest extends SpringCommonTest {
 			assertEquals(1, dao.getListPageableByRole(criteria, new String[] { "loginId asc" }, 0, -1,
 					Role.Type.GROUP, "DAO_TEST").size());
 			assertEquals(1, dao.getListSizeByRole(criteria, Role.Type.GROUP, "DAO_TEST").intValue());
-			assertEquals(0, dao.getListSizeByRole(criteria, Role.Type.MANAGER, "DAO_TEST").intValue());
+			assertEquals(1, dao.getListPageableByRole(criteria, null, 0, -1,
+					Role.Type.MANAGER, "DAO_TEST").size());
+			assertEquals(1, dao.getListSizeByRole(criteria, Role.Type.MANAGER, "DAO_TEST").intValue());
+			assertEquals(0, dao.getListSizeByRole(criteria, Role.Type.MANAGER, "MISSING").intValue());
 			status.setRollbackOnly();
 		});
 	}

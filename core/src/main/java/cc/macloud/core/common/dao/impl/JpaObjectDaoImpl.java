@@ -101,7 +101,11 @@ public class JpaObjectDaoImpl<T> implements ObjectDao<T> {
      */
     @Override
     public void delete(T obj) throws CoreException {
-        em.remove(em.contains(obj) ? obj : em.merge(obj));
+        if (obj == null) {
+            return;
+        }
+        T managed = em.contains(obj) ? obj : em.merge(obj);
+        em.remove(managed);
     }
 
     /**
@@ -156,8 +160,10 @@ public class JpaObjectDaoImpl<T> implements ObjectDao<T> {
      */
     @Override
     public void deleteByPK(Serializable oid) throws CoreException {
-        T obj = get(oid);
-        delete(obj);
+        if (oid == null) {
+            return;
+        }
+        delete(get(oid));
     }
 
     @Override

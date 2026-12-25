@@ -12,7 +12,7 @@ import java.security.KeyRep.Type;
 import java.util.Calendar;
 import java.util.List;
 
-import org.apache.commons.collections.ListUtils;
+import java.util.Collections;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -54,7 +54,7 @@ public class ContentAction extends AbstractAction {
 	@RequestMapping(value = "/list/{templateCode}.do")
 	public String list(@PathVariable("templateCode") String templateCode, Model model) {
 		model.addAttribute("pager", new SimplePager());
-		model.addAttribute("objs", ListUtils.EMPTY_LIST);
+		model.addAttribute("objs", Collections.emptyList());
 
 		model.addAttribute("templateCode", templateCode);
 		return returnList(model, templateCode, null, null);

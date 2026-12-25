@@ -18,7 +18,10 @@ import javax.crypto.spec.PBEParameterSpec;
  * @author jeff.ma
  * 
  */
+@Deprecated
 public class PasswordUtils {
+
+	// 僅保留舊資料相容；新密碼流程必須使用 Spring Security 的 BCryptPasswordEncoder。
 
 	private static String defaultKey = "qwert12345";
 	// Salt

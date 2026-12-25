@@ -146,11 +146,6 @@
 			<artifactId>javassist</artifactId>
 			<version>3.33.0-GA</version>
 		</dependency>
-		<dependency><!-- BeanFactory not initialized or already closed - call 'refresh' before accessing beans via the ApplicationContext -->
-			<groupId>cglib</groupId>
-			<artifactId>cglib</artifactId>
-			<version>3.3.0</version>
-		</dependency>
 		<dependency>
 			<groupId>junit</groupId>
 			<artifactId>junit</artifactId>
