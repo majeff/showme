@@ -7,7 +7,7 @@
 <script type="text/javascript" src="/js/jquery-1.7.2.min.js"></script>
 <script type="text/javascript" src="/js/jquery-ui-1.8.20.custom.min.js"></script>
 <script type="text/javascript" src="/js/jquery.datetimepicker.js"></script>
-<script type="text/javascript" src="/js/jquery.cookie.js"></script>
+<script type="text/javascript" src="/js/cookie.js"></script>
 <script type="text/javascript" src="/js/common.js"></script>
 <script type="text/javascript" src="/js/tiny_mce/jquery.tinymce.js"></script>
 <c:if test="${!empty validatorName}">
@@ -18,16 +18,16 @@
 <script type="text/javascript" src="/js/<c:out value='${moduleJS}' escapeXml='true' />"></script></c:if>
 <script type="text/javascript">
 	$(document).ready(function() {
-	  if ($.cookie('menu.hidden') == 'true' && $("#LeftBox").css('display') == 'block') {
+	  if (CmsCookie.get('menu.hidden') == 'true' && $("#LeftBox").css('display') == 'block') {
 		  $("#LeftBox").hide();
 		  $("#RightBox").css('marginLeft', '0');
 		  $("#Mobile").css('background', 'url(/images/center.gif)');
 	  }
 	  if ($("#mainFunc").html() == '') {
-		  $("#mainFunc").html($.cookie('menu.mainFunc'));
+		  $("#mainFunc").html(CmsCookie.get('menu.mainFunc'));
 	  }
 	  if ($("#secFunc").html() == '') {
-		  $("#secFunc").html($.cookie('menu.secFunc'));
+		  $("#secFunc").html(CmsCookie.get('menu.secFunc'));
 	  }
 	  $('.jqDatePicker').datepicker({
 	    showOn : "button",

@@ -11,14 +11,14 @@
 
 ### 模組與部署
 
-專案以 Maven 管理兩個模組，保留共用函式庫與 Web 應用程式分離：
+以 Maven 管理兩個專案，保留共用函式庫與 Web 應用程式分離：
 
 ```text
-core/   共用 Java 模組，產出 JAR
-cms/    CMS Web 模組，產出 WAR，依賴 core
+core/   共用 Java 專案，產出 JAR
+cms/    CMS Web 專案，產出 WAR，依賴 core
 ```
 
-- `core` 不承擔 CMS 頁面或 Web 部署責任；共用能力放在此模組，供 `cms` 使用。
+- `core` 不承擔 CMS 頁面或 Web 部署責任；共用能力放在此專案，供 `cms` 使用。
 - `cms` 負責 Web 入口、CMS 業務流程、頁面與部署描述檔。
 - 維持既有 Spring MVC 與 XML 為主的設定方式；除非另行討論，不改成 Spring Boot 或合併模組。
 - 編譯目標目前由 Maven 設為 Java 25。Servlet/JSP API 由部署容器提供；部署環境需與實際選用的 Jakarta Servlet/JSP API 世代相容。
@@ -58,8 +58,8 @@ showme/
 │       │   ├── tags/common/      可重用 JSP tag 檔案
 │       │   └── tld/              JSP tag library 描述檔
 │       ├── css/                  網站樣式與 tiny_mce 編輯器樣式
-│       ├── images/               網站圖片及 htmlbox、smoothness 元件圖片
-│       └── js/                   網站 JavaScript 與 htmlbox、tiny_mce、wymeditor
+│       ├── images/               網站圖片及 TinyMCE、smoothness 元件圖片
+│       └── js/                   網站 JavaScript 與實際使用的 TinyMCE 資產
 ```
 
 - `core/pom.xml` 定義共用 JAR 的 Maven 建置；`cms/pom.xml` 定義 Web WAR 建置並宣告對 `core` 的相依。
@@ -72,7 +72,7 @@ showme/
 
 ### 目前功能模組
 
-以下依目前 Java package 與來源檔案整理。這些是功能領域，不代表每個項目都是獨立 Maven artifact。
+以下依目前 Java package 與來源檔案整理。這些是功能領域。
 
 #### `core` Maven 專案（JAR）
 
@@ -210,7 +210,7 @@ public Content findContent(String contentId) {
 | 前端 | jQuery / jQuery UI | 1.7.2 / 1.8.20 | 舊版且被主版頁面載入；升級必須驗證 TinyMCE、datetimepicker、cookie 與既有頁面 API。 |
 | 前端 | TinyMCE | 3.5.2 | 舊版且被富文字欄位使用；需規劃至現行支援版本並保留插件／設定遷移。 |
 | 前端 | jQuery Timepicker Addon | 0.9.9 | 舊版且被日期時間欄位使用；升級需與 jQuery UI 整體評估。 |
-| 前端 | jquery.cookie | 未標示版本 | 被頁面載入；升級前需確認 cookie 使用範圍，或改用維護中的原生 Web API。 |
-| 前端 | WYMeditor / htmlbox | 1.0.0b1 / 0.3 等舊版 | 目前 JSP 未載入，列為待移除或重評估資產，不可直接覆蓋升級。 |
+| 前端 | 原生 Cookie 工具 | 專案內實作 | 已移除未標示版本的 jquery.cookie；使用 `CmsCookie` 限定讀寫選單偏好，並設定 `SameSite=Lax`，HTTPS 加入 `Secure`。 |
+| 前端 | WYMeditor / htmlbox | 已移除 | 確認無 JSP 或應用程式引用後移除，保留實際使用的 TinyMCE。 |
 
 如果有興趣歡迎找我哈啦 email: jeff@ma7.in
