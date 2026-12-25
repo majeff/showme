@@ -69,7 +69,7 @@ public class CommonCriteria implements Serializable {
 					hql.append(" and");
 				}
 				if (value != null) {
-					hql.append(" o." + key + "=?");
+					hql.append(" o." + key + "=?" + (values.size() + 1));
 					values.add(value);
 				} else {
 					hql.append(" o." + key + " is null");
@@ -85,7 +85,7 @@ public class CommonCriteria implements Serializable {
 					hql.append(" and");
 				}
 				if (value != null) {
-					hql.append(" o." + key + "!=?");
+					hql.append(" o." + key + "!=?" + (values.size() + 1));
 					values.add(value);
 				} else {
 					hql.append(" o." + key + " is not null");
@@ -101,7 +101,7 @@ public class CommonCriteria implements Serializable {
 					if (hql.length() > 0) {
 						hql.append(" and");
 					}
-					hql.append(" o." + key + ">=?");
+					hql.append(" o." + key + ">=?" + (values.size() + 1));
 					values.add(value);
 				}
 			}
@@ -115,7 +115,7 @@ public class CommonCriteria implements Serializable {
 					if (hql.length() > 0) {
 						hql.append(" and");
 					}
-					hql.append(" o." + key + "<=?");
+					hql.append(" o." + key + "<=?" + (values.size() + 1));
 					values.add(value);
 				}
 			}
@@ -129,7 +129,7 @@ public class CommonCriteria implements Serializable {
 					if (hql.length() > 0) {
 						hql.append(" and");
 					}
-					hql.append(" o." + key + " like ?");
+					hql.append(" o." + key + " like ?" + (values.size() + 1));
 					values.add(value + "%");
 				}
 			}
@@ -146,7 +146,7 @@ public class CommonCriteria implements Serializable {
 						if (subHql.length() > 0) {
 							subHql.append(" or");
 						}
-						subHql.append(" o." + key + " like ?");
+						subHql.append(" o." + key + " like ?" + (values.size() + 1));
 						values.add(o + "%");
 					}
 				}
@@ -168,9 +168,11 @@ public class CommonCriteria implements Serializable {
 						hql.append(" and");
 					}
 					hql.append(" o." + key + " in (");
-					for (int i = 0; i < value.size(); i++) {
-						hql.append(i == 0 ? "?" : ", ?");
-						values.add(value.toArray()[i]);
+					int index = 0;
+					for (Serializable item : value) {
+						hql.append(index++ == 0 ? "?" : ", ?");
+						hql.append(values.size() + 1);
+						values.add(item);
 					}
 					hql.append(")");
 				}

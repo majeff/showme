@@ -141,7 +141,7 @@ cc.macloud.[專案].[模組].[dao|entity|service|utils|web]
 | Maven 建置描述 | 各 Maven 專案的建置描述檔統一命名為 `pom.xml`。 | `core/pom.xml`、`cms/pom.xml` |
 | JSP 頁面 | 依功能領域放在 `WEB-INF/jsp/<領域>/`；頁面名稱採既有 lowerCamelCase，layout/include 則依目前檔名慣例使用底線分隔。 | `contentEdit.jsp`、`layout/include/main_head.jsp` |
 | Velocity 樣板 | 放在 `cms/src/main/java/velocity/` 下，呼叫端以相對 `velocity/` 的樣板名稱載入，檔案以 `.vm` 結尾；帳號樣板沿用 `<領域>/<類別>.<用途>.vm` 格式。 | `account/User.sidebar.vm` |
-| 設定／訊息資源 | 使用能表達用途的名稱，沿用既有 XML、properties 與語系後綴格式；共用或測試用設定分別放在其 classpath 資源目錄。 | `applicationContext.xml`、`macloud.properties`、`message_en.properties` |
+| 設定／訊息資源 | 使用能表達用途的名稱，沿用既有 XML、properties 與語系後綴格式；properties key 採「模組.用途或變數=值」格式，並將資料來源設定與 Hibernate 專屬設定分開。 | `datasource.test.jdbcurl`、`hibernate.dialect`、`applicationContext.xml`、`message_en.properties` |
 | 靜態資源 | 依資源類型放入 `css/`、`js/` 或 `images/`；新增自有檔案用能描述功能的名稱，第三方套件資源則保留其原有檔名與目錄結構。 | `style.css`、`common.js` |
 
 新檔案應先按責任放進對應目錄，再依表格採用一致命名；若既有元件或第三方套件有必要的專屬格式，優先維持該格式，不為統一檔名而改動外部資源或無關檔案。

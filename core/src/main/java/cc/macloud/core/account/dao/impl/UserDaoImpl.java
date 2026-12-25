@@ -38,7 +38,8 @@ public class UserDaoImpl extends JpaObjectDaoImpl<User> implements UserDao {
 	 * account.entity.Role)
 	 */
 	public List<User> getByRole(final Role role) throws CoreException {
-		return (List<User>) em.createNamedQuery("from User u where ? in elements(u.roles) order by u.username").setParameter(0, role).getResultList();
+		return em.createQuery("select u from User u join u.roles r where r = :role order by u.loginId", User.class)
+				.setParameter("role", role).getResultList();
 	}
 
 	public List<User> getListPageableByRole(final CommonCriteria cri, final String[] sortOrder, final int startNode,
@@ -47,81 +48,59 @@ public class UserDaoImpl extends JpaObjectDaoImpl<User> implements UserDao {
 			throw new CoreException(CoreException.ERROR_DB, "startNode less than zero");
 		}
 
-		List<User> result = null;
-		try {
-			List<Object> objs = new ArrayList<Object>();
-			StringBuffer hql = new StringBuffer();
-			hql.append("select distinct o ").append(this.buildHqlByRole(cri, null, objs, roleType, roleKey));
-			logger.debug("hql:{}, attrs:{}", hql, objs);
-
-			Query q = em.createQuery(hql.toString()); // Replace createQuery(String) with createQuery(String, Class)
-			for (int i = 0; i < objs.size(); i++) {
-				Object obj = objs.get(i);
-				q.setParameter(i, obj);
-			}
-			q.setFirstResult(startNode);
-			if (returnSize > 0) {
-				q.setMaxResults(returnSize);
-			}
-			result = q.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw new CoreException(CoreException.ERROR_DB, e);
+		List<Object> values = new ArrayList<>();
+		String hql = "select distinct o " + buildHqlByRole(cri, sortOrder, values, roleType, roleKey);
+		Query query = em.createQuery(hql, User.class);
+		bindParameters(query, values);
+		query.setFirstResult(startNode);
+		if (returnSize > 0) {
+			query.setMaxResults(returnSize);
 		}
-		return result;
+		return query.getResultList();
 	}
 
 	public Number getListSizeByRole(CommonCriteria cri, Role.Type roleType, String roleKey) throws CoreException {
-		Number result = null;
-		try {
-			List<Object> objs = new ArrayList<Object>();
-			StringBuffer hql = new StringBuffer();
-			hql.append("select count( distinct o) ").append(this.buildHqlByRole(cri, null, objs, roleType, roleKey));
-			List<Number> r = (List<Number>) em.createNamedQuery(hql.toString()).getResultList();
-			if ((r != null) && (r.size() > 0)) {
-				result = r.get(0);
-			} else {
-				result = Integer.valueOf(0);
-			}
-
-		} catch (Exception e) {
-			throw new CoreException(CoreException.ERROR_DB, e);
-		}
-		return result;
+		List<Object> values = new ArrayList<>();
+		String hql = "select count(distinct o) " + buildHqlByRole(cri, null, values, roleType, roleKey);
+		Query query = em.createQuery(hql);
+		bindParameters(query, values);
+		return (Number) query.getSingleResult();
 	}
 
 	private String buildHqlByRole(CommonCriteria cri, String[] sortOrder, List<Object> objs, Role.Type roleType,
 			String roleKey) {
-		StringBuffer hql = new StringBuffer(cri.buildHql(User.class.getName(), sortOrder, objs));
-		int index1 = hql.indexOf("User o");
-		hql.insert(index1 + 6, ",Role r");
-		int index2 = hql.indexOf("where", index1);
-		boolean hasMore = true;
-		if (index2 == -1) {
-			index2 = hql.indexOf("Role r");
-			hql.insert(index2 + 6, " where");
-			index2 = hql.indexOf("where", index1);
-			hasMore = false;
-		}
-		String str = null;
-		if (roleKey != null) {
-			str = " r in elements(o.roles) and r.key = ? ";
-			if (hasMore) {
-				str = str + " and ";
-			}
-			objs.add(0, roleKey);
-		}
+		CommonCriteria criteria = cri == null ? new CommonCriteria() : cri;
+		StringBuffer hql = new StringBuffer(criteria.buildHql(User.class.getName(), sortOrder, objs));
+		int fromEnd = hql.indexOf("User o") + "User o".length();
+		hql.insert(fromEnd, " join o.roles r");
+		StringBuilder filters = new StringBuilder();
 		if (roleType != null) {
-			str = " r in elements(o.roles) and r.type = ? ";
-			if (hasMore) {
-				str = str + " and ";
-			}
-			objs.add(0, roleType);
+			filters.append(" r.type = ?").append(objs.size() + 1);
+			objs.add(roleType);
 		}
-		hql.insert(index2 + 5, str);
-
+		if (roleKey != null) {
+			if (filters.length() > 0) {
+				filters.append(" and");
+			}
+			filters.append(" r.key = ?").append(objs.size() + 1);
+			objs.add(roleKey);
+		}
+		if (filters.length() > 0) {
+			int whereIndex = hql.indexOf(" where", fromEnd);
+			if (whereIndex >= 0) {
+				hql.insert(whereIndex + " where".length(), filters + " and");
+			} else {
+				int orderIndex = hql.indexOf(" order by", fromEnd);
+				hql.insert(orderIndex >= 0 ? orderIndex : hql.length(), " where" + filters);
+			}
+		}
 		return hql.toString();
+	}
 
+	private void bindParameters(Query query, List<Object> values) {
+		for (int i = 0; i < values.size(); i++) {
+			query.setParameter(i + 1, values.get(i));
+		}
 	}
 
 	@Override

@@ -70,7 +70,7 @@ public class ContentServiceImpl extends DomainServiceImpl<Content> implements Co
 				result.addElement(clone);
 			}
 			result.setParentUuid(entity.getUuid());
-			super.save(result);
+			result = super.save(result);
 
 			entity = get(entity.getUuid());
 			entity.setChildUuid(result.getUuid());

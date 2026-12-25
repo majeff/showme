@@ -9,12 +9,16 @@
 package cc.macloud.core.common.dao.impl;
 
 import java.io.Serializable;
+import java.lang.reflect.InvocationTargetException;
 import java.util.Collection;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.beanutils.BeanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.orm.jpa.SharedEntityManagerCreator;
 
 import cc.macloud.core.common.dao.ObjectDao;
 import cc.macloud.core.common.exception.CoreException;
@@ -61,7 +65,7 @@ public class JpaObjectDaoImpl<T> implements ObjectDao<T> {
     }
     public void setEntityManagerFactory(EntityManagerFactory emf) {
         this.emf = emf;
-        this.em = emf.createEntityManager();
+        this.em = SharedEntityManagerCreator.createSharedEntityManager(emf);
     }
 
     /**
@@ -86,8 +90,7 @@ public class JpaObjectDaoImpl<T> implements ObjectDao<T> {
      */
     @Override
     public T update(T obj) throws CoreException {
-        em.persist(obj);
-        return obj;
+        return em.merge(obj);
     }
 
     /**
@@ -98,7 +101,7 @@ public class JpaObjectDaoImpl<T> implements ObjectDao<T> {
      */
     @Override
     public void delete(T obj) throws CoreException {
-        em.remove(obj);
+        em.remove(em.contains(obj) ? obj : em.merge(obj));
     }
 
     /**
@@ -124,7 +127,7 @@ public class JpaObjectDaoImpl<T> implements ObjectDao<T> {
     @Override
     public void deleteBatch(Collection<T> objects) throws CoreException {
         for (T obj : objects) {
-            em.remove(obj);
+            delete(obj);
         }
     }
 
@@ -183,37 +186,48 @@ public class JpaObjectDaoImpl<T> implements ObjectDao<T> {
     @Override
     public List<T> getAttributesPageable(String[] attributeNames, CommonCriteria criteria, String[] sortOrder,
             int startNode, int returnSize) throws CoreException {
-        Query q = em.createNamedQuery(criteria.buildHql(className, sortOrder, null));
+        Query q = createCriteriaQuery(criteria, sortOrder);
         q.setFirstResult(startNode);
-        q.setMaxResults(returnSize);
+        if (returnSize > 0) {
+            q.setMaxResults(returnSize);
+        }
         throw new UnsupportedOperationException("Unimplemented method 'getAttributesPageable'");
     }
 
     @Override
     public List<T> getList(CommonCriteria criteria, String[] sortOrder) throws CoreException {
-        Query q = em.createNamedQuery(criteria.buildHql(className, sortOrder, null));
-        return q.getResultList();
+        return createCriteriaQuery(criteria, sortOrder).getResultList();
     }
 
     @Override
     public List<T> getListPageable(CommonCriteria criteria, String[] sortOrder, int startNode, int returnSize)
             throws CoreException {
-        Query q = em.createNamedQuery(criteria.buildHql(className, sortOrder, null));
+        Query q = createCriteriaQuery(criteria, sortOrder);
         q.setFirstResult(startNode);
-        q.setMaxResults(returnSize);
+        if (returnSize > 0) {
+            q.setMaxResults(returnSize);
+        }
         return q.getResultList();
     }
 
     @Override
     public Number getListSize(CommonCriteria criteria) throws CoreException {
-        Query q = em.createNamedQuery("select count(*) " + criteria.buildHql(className, null, null));
+        Query q = createCriteriaQuery(criteria, null, true);
         return (Number) q.getSingleResult();
     }
 
     @Override
     public Map<String, T> getMap(String mapKey, CommonCriteria criteria, String[] sortOrder) throws CoreException {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getMap'");
+        List<T> objects = getList(criteria, sortOrder);
+        Map<String, T> result = new java.util.HashMap<>();
+        try {
+            for (T object : objects) {
+                result.put(BeanUtils.getProperty(object, mapKey), object);
+            }
+        } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
+            throw new CoreException(CoreException.ERROR_DB, e);
+        }
+        return result;
     }
 
     /**
@@ -228,7 +242,22 @@ public class JpaObjectDaoImpl<T> implements ObjectDao<T> {
      */
     @Override
     public T getSingle(CommonCriteria criteria, String[] sortOrder) throws CoreException {
-        return (T) em.createQuery(criteria.buildHql(className, sortOrder, null)).getSingleResult();
+        return (T) createCriteriaQuery(criteria, sortOrder).getSingleResult();
+    }
+
+    private Query createCriteriaQuery(CommonCriteria criteria, String[] sortOrder) throws CoreException {
+        return createCriteriaQuery(criteria, sortOrder, false);
+    }
+
+    private Query createCriteriaQuery(CommonCriteria criteria, String[] sortOrder, boolean count) throws CoreException {
+        CommonCriteria queryCriteria = criteria == null ? new CommonCriteria() : criteria;
+        List<Object> values = new ArrayList<>();
+        String hql = queryCriteria.buildHql(className, sortOrder, values);
+        Query query = em.createQuery(count ? "select count(*) " + hql : hql);
+        for (int i = 0; i < values.size(); i++) {
+            query.setParameter(i + 1, values.get(i));
+        }
+        return query;
     }
 
     /**
@@ -257,8 +286,7 @@ public class JpaObjectDaoImpl<T> implements ObjectDao<T> {
      */
     @Override
     public T saveOrUpdate(T obj) throws CoreException {
-        em.persist(obj);
-        return obj;
+        return em.merge(obj);
     }
 
     /**
@@ -270,7 +298,7 @@ public class JpaObjectDaoImpl<T> implements ObjectDao<T> {
     @Override
     public void saveOrUpdateBatch(Collection<T> objs) throws CoreException {
         for (T obj : objs) {
-            em.persist(obj);
+            saveOrUpdate(obj);
         }
     }
 

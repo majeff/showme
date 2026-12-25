@@ -30,8 +30,6 @@ import jakarta.persistence.Table;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import org.hibernate.annotations.GenericGenerator;
-import org.hibernate.annotations.NotFound;
-import org.hibernate.annotations.NotFoundAction;
 
 import cc.macloud.core.common.entity.BaseEntity;
 
@@ -90,7 +88,6 @@ public class Role extends BaseEntity {
 	@OneToMany(cascade = { CascadeType.ALL }, fetch = FetchType.EAGER)
 	@MapKeyColumn(name = "MAP_KEY", length = 30, nullable = false)
 	@JoinTable(name = "CORE_ACC_ROLE_PERMISSION", joinColumns = @JoinColumn(name = "ROLE_KEY"), inverseJoinColumns = @JoinColumn(name = "PERMISSION_KEY"))
-	@NotFound(action = NotFoundAction.IGNORE)
 	private Map<String, Permission> permissions;
 
 	/** default constructors */

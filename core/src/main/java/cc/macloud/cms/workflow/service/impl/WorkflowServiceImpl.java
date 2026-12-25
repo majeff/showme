@@ -70,6 +70,15 @@ public class WorkflowServiceImpl extends DomainServiceImpl<Workflow> implements 
 		CommonCriteria cri = new CommonCriteria();
 		cri.addEq("workflow", entity);
 		List<FlowNode> nodes = flowNodeDao.getList(cri, null);
+
+		// 先清除 workflow 對節點的階層關聯，避免刪除節點後再 cascade merge 已刪除實體。
+		entity = getDao().get(entity.getCode());
+		if (entity.getStartNode() != null) {
+			entity.setStartNode(null);
+			entity = super.save(entity);
+			getDao().flush();
+		}
+
 		flowNodeDao.deleteBatch(nodes);
 		super.delete(entity);
 	}

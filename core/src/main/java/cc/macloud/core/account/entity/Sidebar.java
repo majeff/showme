@@ -59,7 +59,6 @@ public class Sidebar extends BaseEntity {
 	private int sortOrder = 0;
 
 	@OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL, mappedBy = "parent")
-	@NotFound(action = NotFoundAction.IGNORE)
 	private List<Sidebar> childData;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = true)

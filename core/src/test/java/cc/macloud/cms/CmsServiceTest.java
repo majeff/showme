@@ -15,7 +15,9 @@ import java.util.Map;
 
 import org.apache.velocity.tools.generic.NumberTool;
 import org.junit.BeforeClass;
+import org.junit.FixMethodOrder;
 import org.junit.Test;
+import org.junit.runners.MethodSorters;
 
 import cc.macloud.cms.content.entity.Content;
 import cc.macloud.cms.content.entity.ContentTemplate;
@@ -34,6 +36,7 @@ import cc.macloud.core.common.utils.JsonUtils;
  * @author jeffma
  *
  */
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
 public class CmsServiceTest extends SpringCommonTest {
 
 	/**
@@ -56,15 +59,16 @@ public class CmsServiceTest extends SpringCommonTest {
 		FlowNode node1 = new FlowNode(obj, Content.Status.EDITING.getDesc(), Content.Status.EDITING.getCode());
 		obj.setStartNode(node1);
 
-		service.save(obj);
+		obj = service.save(obj);
+		node1 = obj.getStartNode();
 
 		FlowNode node2 = new FlowNode(obj, Content.Status.PUBLISH.getDesc(), Content.Status.PUBLISH.getCode());
-		service.saveNode(node2);
+		node2 = service.saveNode(node2);
 		FlowAction action1 = new FlowAction(node2, node2.getStatus(), "TEST2");
 		node1.addAction(action1);
 
 		obj.setDescription("測試測試");
-		service.save(obj);
+		obj = service.save(obj);
 
 		service.delete(obj);
 	}
@@ -77,15 +81,13 @@ public class CmsServiceTest extends SpringCommonTest {
 			obj = new Workflow("PUBLISH_DIRECT", "直接發佈");
 		}
 		FlowNode node1 = new FlowNode(obj, Content.Status.EDITING.getDesc(), Content.Status.EDITING.getCode());
-		FlowNode node2 = null;
-		if ((obj.getStartNode() != null) && obj.getStartNode().getStatus().equals(Content.Status.PUBLISH.getCode())) {
-			node2 = obj.getStartNode();
-		} else {
-			node2 = new FlowNode(obj, Content.Status.PUBLISH.getDesc(), Content.Status.PUBLISH.getCode());
-		}
+		obj.setStartNode(node1);
+		obj = service.save(obj);
+		node1 = obj.getStartNode();
+		FlowNode node2 = service.saveNode(
+				new FlowNode(obj, Content.Status.PUBLISH.getDesc(), Content.Status.PUBLISH.getCode()));
 		FlowAction action1 = new FlowAction(node2, "publish", Content.Status.PUBLISH.getDesc());
 		node1.addAction(action1);
-		obj.setStartNode(node1);
 
 		service.save(obj);
 	}
@@ -149,9 +151,9 @@ public class CmsServiceTest extends SpringCommonTest {
 			Content content = new Content(template);
 			content.setTitle("測試" + numTool.format("000", i));
 			content.getElements().get("body").setClob("測試" + numTool.format("000", i));
-			service.save(content);
+			content = service.save(content);
 
-			service.publish(content, null, "save & publish");
+			service.publish(content, "publish", "save & publish");
 		}
 	}
 
