@@ -158,6 +158,7 @@ cc.macloud.[專案].[模組].[dao|entity|service|utils|web]
 ```
 
 - 不保留 `MODIFICATION HISTORY` 區塊；檔案變更與作者追蹤以 Git history / blame 為準。
+- 所有文字檔案統一使用 UTF-8 編碼，預設不使用 BOM；禁止使用 Big5、ANSI 或其他區域編碼，避免不同編輯器產生亂碼或無法合併的換行／編碼差異。
 - Java、JSP、XML、Velocity 與 Maven POM 的縮排使用 tab，每一層一個 tab；tab 顯示寬度統一為 4 欄，不混用空白與 tab 作為縮排。
 - 不留下行尾空白，檔案以換行字元結尾；延續行依所屬區塊縮排，避免為了對齊而混用空白。
 - 每個 class／interface 都應有類別 Javadoc，使用繁體中文簡述責任；檔案標頭的 `Module Description` 也不可留白，說明模組或類別用途。

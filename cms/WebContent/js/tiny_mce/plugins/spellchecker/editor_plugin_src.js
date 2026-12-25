@@ -167,7 +167,7 @@
 		},
 
 		_getSeparators : function() {
-			var re = '', i, str = this.editor.getParam('spellchecker_word_separator_chars', '\\s!"#$%&()*+,-./:;<=>?@[\]^_{|}§©«®±¶·¸»¼½¾¿×÷¤\u201d\u201c');
+			var re = '', i, str = this.editor.getParam('spellchecker_word_separator_chars', '\\s!"#$%&()*+,-./:;<=>?@[\]^_{|}\u00a0\u3000\u2014\u2013\u2026\u00ab\u00bb\u2039\u203a\u00a1\u00bf\u2018\u2019\u201c\u201d');
 
 			// Build word separator regexp
 			for (i=0; i<str.length; i++)
