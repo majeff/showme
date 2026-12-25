@@ -1,15 +1,10 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.utils.ImageUtils
-   Module Description   :
+   Module Description   : 共用基礎功能：圖片處理工具
 
    Date Created      : 2012/5/24
    Original Author   : jeffma
-   Team              : 
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
+   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.utils;
 

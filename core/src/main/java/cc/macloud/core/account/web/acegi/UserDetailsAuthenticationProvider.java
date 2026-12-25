@@ -1,15 +1,10 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.account.web.acegi.UserDetailsAuthenticationProvider
-   Module Description   :
+   Module Description   : 帳號與授權：安全認證與授權元件
 
    Date Created      : 2008/4/24
    Original Author   : jeffma
-   Team              : 
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
+   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.web.acegi;
 

@@ -1,10 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%><%@
-	page import="cc.macloud.core.account.utils.AdminHelper"%><%@ 
-	taglib uri='http://java.sun.com/jsp/jstl/core'
-	prefix="c"%><%@ 
-	taglib prefix="utils"
-	uri="/WEB-INF/tld/showmoney.tld"%><%@ 
-	taglib prefix="spring" uri="http://www.springframework.org/tags"%>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %><%@ page import="cc.macloud.core.account.utils.AdminHelper" %><%@ taglib uri='jakarta.tags.core' prefix="c" %><%@ taglib prefix="utils" uri="/WEB-INF/tld/showmoney.tld" %><%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
 		<div class="left01">
 			<div class="left01_right"></div>
@@ -46,11 +40,12 @@
 			<div class="left02top">
 				<div class="left02top_right"></div>
 				<div class="left01top_left"></div>
-				<div class="left02top_c">${sidebar.name}</div>
+				<div class="left02top_c"><c:out value="${sidebar.name}" escapeXml="true" /></div>
 			</div>
 			<div class="left02down"><c:forEach items="${sidebar.childData}" var="child">
 				<div class="left02down01">
-					<a href='#' onclick="go_func('${sidebar.name}','${child.name}','<c:url value="${child.url}"/>')"><div class="left0${count+index.index}down01_img"></div>${child.name}</a>
+					<c:url value="${child.url}" var="childUrl" />
+					<a href="#" data-sidebar-name="<c:out value='${sidebar.name}' escapeXml='true' />" data-child-name="<c:out value='${child.name}' escapeXml='true' />" data-child-url="<c:out value='${childUrl}' escapeXml='true' />" onclick="go_func(this.getAttribute('data-sidebar-name'),this.getAttribute('data-child-name'),this.getAttribute('data-child-url'))"><div class="left0${count+index.index}down01_img"></div><c:out value="${child.name}" escapeXml="true" /></a>
 				</div></c:forEach>
 			</div>
 		</div></c:forEach>

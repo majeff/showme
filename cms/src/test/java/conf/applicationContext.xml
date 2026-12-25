@@ -14,7 +14,7 @@
 	<!-- Cache End -->
 	<!-- Data source Start -->
 	<!--
-		<bean id="myDataSource" class="org.apache.commons.dbcp.BasicDataSource" destroy-method="close">
+		<bean id="myDataSource" class="org.apache.commons.dbcp2.BasicDataSource" destroy-method="close">
 		<property name="driverClassName"><value>${hibernate.driver}</value></property>
 		<property name="url"> <value>${ec.hibernate.jdbcurl}</value></property>
 		<property name="username"> <value>${ec.hibernate.username}</value></property>
@@ -24,7 +24,7 @@
 		<property name="jndiName"> <value>${ec.hibernate.jndi}</value> </property>
 		</bean>
 	-->
-	<bean id="myDataSource" class="org.apache.commons.dbcp.BasicDataSource" destroy-method="close">
+	<bean id="myDataSource" class="org.apache.commons.dbcp2.BasicDataSource" destroy-method="close">
 		<property name="driverClassName">
 			<value>${hibernate.driver}</value>
 		</property>

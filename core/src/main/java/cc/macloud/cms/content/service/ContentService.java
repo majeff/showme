@@ -1,15 +1,10 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.cms.content.service.ContentService
-   Module Description   :
+   Module Description   : CMS 內容管理：服務介面
 
    Date Created      : 2012/5/23
    Original Author   : jeffma
-   Team              : 
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
+   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.cms.content.service;
 

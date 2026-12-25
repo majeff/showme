@@ -1,15 +1,10 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.event.batch.UpdateEventJob
-   Module Description   :
+   Module Description   : 批次事件：批次工作
 
    Date Created      : 2011/3/29
    Original Author   : jeffma
    Team              : yaodian100
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.event.batch;
 

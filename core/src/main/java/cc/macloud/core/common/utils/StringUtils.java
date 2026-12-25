@@ -1,15 +1,10 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.utils.StringUtils
-   Module Description   :
+   Module Description   : 共用基礎功能：字串處理工具
 
    Date Created      : 2008/3/14
    Original Author   : jeffma
-   Team              : 
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
+   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.utils;
 
@@ -24,8 +19,6 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import net.sf.json.JSONSerializer;
-
 import org.apache.commons.betwixt.io.BeanWriter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,7 +28,7 @@ import cc.macloud.core.common.exception.CoreException;
 /**
  * @author jeffma
  */
-public final class StringUtils extends org.apache.commons.lang.StringUtils {
+public final class StringUtils extends org.apache.commons.lang3.StringUtils {
 
 	private static Logger logger = LoggerFactory.getLogger(StringUtils.class);
 
@@ -131,7 +124,7 @@ public final class StringUtils extends org.apache.commons.lang.StringUtils {
 	 * This method based on code from the String taglib at Apache Jakarta: http://cvs.apache.org/viewcvs/jakarta-taglibs/
 	 * string/src/org/apache/taglibs/string/util/StringW.java?rev=1.16&content-type=text/vnd.viewcvs-markup Copyright (c)
 	 * 1999 The Apache Software Foundation. Author: Henri Yandell bayard@generationjava.com
-	 * 
+	 *
 	 * @param str
 	 * @param lower
 	 * @param upper
@@ -207,7 +200,7 @@ public final class StringUtils extends org.apache.commons.lang.StringUtils {
 	/**
 	 * Remove occurences of html, defined as any text between the characters "&lt;" and "&gt;". Optionally replace HTML
 	 * tags with a space.
-	 * 
+	 *
 	 * @param str
 	 * @param addSpace
 	 * @return string
@@ -255,7 +248,7 @@ public final class StringUtils extends org.apache.commons.lang.StringUtils {
 
 	/**
 	 * Extract (keep) JUST the HTML from the String.
-	 * 
+	 *
 	 * @param str
 	 * @return string
 	 */
@@ -423,7 +416,7 @@ public final class StringUtils extends org.apache.commons.lang.StringUtils {
 	public static String toJSON(Object entity) throws CoreException {
 		String json = null;
 		try {
-			json = JSONSerializer.toJSON(entity).toString();
+			json = JsonUtils.toJSON(entity);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw new CoreException("to xml fail", e);

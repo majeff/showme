@@ -1,3 +1,11 @@
+/* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+   Module Name          : cc.macloud.core.common.dao.impl.JpaObjectDaoImpl
+   Module Description   : 共用基礎功能：資料存取實作
+
+   Date Created      :
+   Original Author   :
+   Team              :
+   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.dao.impl;
 
 import java.io.Serializable;

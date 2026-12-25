@@ -1,21 +1,16 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.CoreServiceTest
-   Module Description   :
+   Module Description   : Core 服務測試
 
    Date Created      : 2012/5/23
    Original Author   : jeffma
    Team              :
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core;
 
 import static org.junit.Assert.fail;
 
-import org.apache.commons.lang.math.RandomUtils;
+import java.util.concurrent.ThreadLocalRandom;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -234,7 +229,7 @@ public class CoreServiceTest extends SpringCommonTest {
 		ThreadService threadService = ctx.getBean(ThreadService.class);
 		threadService.setTimeout(5);
 		for (int i = 0; i < 10; i++) {
-			int sleep = RandomUtils.nextInt(12);
+			int sleep = ThreadLocalRandom.current().nextInt(12);
 			threadService.executeInBackground(new TestSleepJob("job" + i, sleep));
 		}
 		for (int i = 0; i < 12; i++) {

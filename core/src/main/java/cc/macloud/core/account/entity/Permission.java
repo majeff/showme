@@ -1,29 +1,24 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
- Module Name          : cc.macloud.core.account.entity.Permission
- Module Description   :
+   Module Name          : cc.macloud.core.account.entity.Permission
+   Module Description   : 帳號與授權：資料模型
 
- Date Created      : Apr 16, 2008
- Original Author   : jeffma
- Team              : 
- ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
- MODIFICATION HISTORY
- ------------------------------------------------------------------------------
- Date Modified       Modified by       Comments
- ------------------------------------------------------------------------------
- ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
+   Date Created      : 2008/4/16
+   Original Author   : jeffma
+   Team              :
+   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.entity;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.NamedQuery;
-import javax.persistence.Table;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.Table;
 
-import org.apache.commons.lang.builder.ToStringBuilder;
-import org.apache.commons.lang.builder.ToStringStyle;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
 import org.hibernate.annotations.GenericGenerator;
 
 import cc.macloud.core.common.entity.BaseEntity;

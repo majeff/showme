@@ -1,18 +1,11 @@
-/*
- * ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
- * Module Name : cc.macloud.core.account.service.impl.UserServiceImpl
- * Module Description :
- *
- * Date Created : 2008/4/24
- * Original Author : jeffma
- * Team :
- * ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
- * MODIFICATION HISTORY
- * ------------------------------------------------------------------------------
- * Date Modified Modified by Comments
- * ------------------------------------------------------------------------------
- * ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
- */
+/* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+   Module Name          : cc.macloud.core.account.service.impl.UserServiceImpl
+   Module Description   : 帳號與授權：服務實作
+
+   Date Created      : 2008/4/24
+   Original Author   : jeffma
+   Team              :
+   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.service.impl;
 
 import java.io.Serializable;

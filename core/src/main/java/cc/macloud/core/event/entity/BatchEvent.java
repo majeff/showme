@@ -1,34 +1,28 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.event.entity.BatchEvent
-   Module Description   :
+   Module Description   : 批次事件：資料模型
 
    Date Created      : 2011/2/9
    Original Author   : jeffma
    Team              : yaodian100
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.event.entity;
 
 import java.util.Calendar;
 import java.util.Date;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
-import javax.persistence.Transient;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
+import jakarta.persistence.Transient;
 
-import net.sf.json.JSONException;
-import net.sf.json.JSONObject;
+import com.fasterxml.jackson.databind.JsonNode;
 
 import org.hibernate.annotations.Formula;
 import org.hibernate.annotations.GenericGenerator;
@@ -36,11 +30,12 @@ import org.hibernate.annotations.GenericGenerator;
 import cc.macloud.core.common.entity.BaseEntity;
 import cc.macloud.core.common.entity.Option;
 import cc.macloud.core.common.utils.DateUtils;
+import cc.macloud.core.common.utils.JsonUtils;
 import cc.macloud.core.common.utils.StringUtils;
 
 /**
  * @author jeffma
- * 
+ *
  */
 @Entity
 @Table(name = "CORE_EVENT_MAIN")
@@ -173,15 +168,11 @@ public class BatchEvent extends BaseEntity {
 	public BatchEvent(Option option) {
 		super();
 		this.batchName = option.getCode();
-		JSONObject json = JSONObject.fromObject(option.getMemo2());
-		this.entityInfo = json.getString("entity");
-		this.type = Type.valueOf(json.getString("type"));
-		this.editAttributes = json.getString("editAttributes");
-		try {
-			this.executeGet = json.getString("executeGet");
-		} catch (JSONException e) {
-			this.executeGet = "get";
-		}
+		JsonNode json = JsonUtils.parse(option.getMemo2());
+		this.entityInfo = json.path("entity").asText();
+		this.type = Type.valueOf(json.path("type").asText());
+		this.editAttributes = json.path("editAttributes").asText();
+		this.executeGet = json.path("executeGet").asText("get");
 
 		this.setExecuteFunction(option.getMemo1());
 
@@ -507,7 +498,7 @@ public class BatchEvent extends BaseEntity {
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see java.lang.Object#toString()
 	 */
 	@Override

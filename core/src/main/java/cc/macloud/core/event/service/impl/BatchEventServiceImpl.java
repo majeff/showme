@@ -1,15 +1,10 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.event.service.impl.BatchEventServiceImpl
-   Module Description   :
+   Module Description   : 批次事件：服務實作
 
    Date Created      : 2011/2/9
    Original Author   : jeffma
    Team              : yaodian100
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.event.service.impl;
 
@@ -20,13 +15,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import net.sf.json.JSONObject;
-
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.ConstructorUtils;
 import org.apache.commons.beanutils.ConvertUtils;
 import org.apache.commons.beanutils.MethodUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -258,17 +251,17 @@ public class BatchEventServiceImpl extends DomainServiceImpl<BatchEvent> impleme
 					}
 				}
 				StringBuffer errorMsg = new StringBuffer();
-				Map<String, String> oldValueMap = jobDetail.getDataOldMap();
-				Map<String, String> newValueMap = jobDetail.getDataNewMap();
+				Map<String, Object> oldValueMap = jobDetail.getDataOldMap();
+				Map<String, Object> newValueMap = jobDetail.getDataNewMap();
 				if (BatchEvent.Type.UPDATE.equals(jobDetail.getBatchEvent().getType())) {
 					// 僅 UPDATE 需要比對
 					for (String attr : jobDetail.getBatchEvent().getEditAttributes().split(",")) {
 						Object oldValue = oldValueMap.get(attr);
 						if (BeanUtils.getProperty(obj, attr) == null) {
-							if ((oldValue instanceof JSONObject) && !((JSONObject) oldValue).isNullObject()) {
+							if ((oldValue instanceof Map<?, ?>) && !((Map<?, ?>) oldValue).isEmpty()) {
 								errorMsg.append("JSONnullattr:" + attr + ",old:" + oldValue + ",new:"
 										+ BeanUtils.getProperty(obj, attr) + ";");
-							} else if (!(oldValue instanceof JSONObject) && (oldValue != null) && !" ".equals(oldValue)
+							} else if (!(oldValue instanceof Map<?, ?>) && (oldValue != null) && !" ".equals(oldValue)
 									&& !"null".equals(oldValue)) {
 								errorMsg.append("nullattr:" + attr + ",old:" + oldValue + ",new:"
 										+ BeanUtils.getProperty(obj, attr) + ";");

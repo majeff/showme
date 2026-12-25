@@ -1,20 +1,17 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.cms.CmsServiceTest
-   Module Description   :
+   Module Description   : CMS 服務測試
 
    Date Created      : 2012/5/25
    Original Author   : jeffma
    Team              :
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.cms;
 
-import net.sf.json.JSONArray;
-import net.sf.json.JSONObject;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 import org.apache.velocity.tools.generic.NumberTool;
 import org.junit.BeforeClass;
@@ -31,6 +28,7 @@ import cc.macloud.cms.workflow.entity.FlowNode;
 import cc.macloud.cms.workflow.entity.Workflow;
 import cc.macloud.cms.workflow.service.WorkflowService;
 import cc.macloud.core.common.utils.SpringCommonTest;
+import cc.macloud.core.common.utils.JsonUtils;
 
 /**
  * @author jeffma
@@ -163,19 +161,15 @@ public class CmsServiceTest extends SpringCommonTest {
 	 */
 	@Test
 	public void testCreateContent() {
-		JSONObject json = new JSONObject();
-		JSONArray labels = new JSONArray();
-		JSONArray values = new JSONArray();
+		Map<String, Object> json = new LinkedHashMap<>();
+		List<String> labels = new ArrayList<>();
+		List<String> values = new ArrayList<>();
 		for (int i = 1; i <= 5; i++) {
 			labels.add("label" + i);
 			values.add("value" + i);
 		}
-		json.accumulate("labels", labels);
-		json.accumulate("values", values);
-		// .key("labels").array().object().key("l1").value("lable1").endObject().object().key("l2").value("lable2")
-		// .endObject().endArray();
-		// build.key("values").array().object().key("v1").value("value1").endObject().object().key("v2").value("value2")
-		// .endObject().endArray();
-		System.out.println("json:" + json.toString());
+		json.put("labels", labels);
+		json.put("values", values);
+		System.out.println("json:" + JsonUtils.toJSON(json));
 	}
 }

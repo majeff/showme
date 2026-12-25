@@ -1,3 +1,11 @@
+/* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+   Module Name          : cc.macloud.core.common.utils.convert.TimestampConverter
+   Module Description   : 共用基礎功能：型別轉換工具
+
+   Date Created      :
+   Original Author   :
+   Team              :
+   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.utils.convert;
 
 import java.text.DateFormat;

@@ -1,9 +1,4 @@
-<%@ taglib uri='http://java.sun.com/jsp/jstl/core' prefix="c"%><%@ 
-	taglib uri='http://java.sun.com/jsp/jstl/functions' prefix="fn"%><%@ tag pageEncoding="UTF-8"%><%@ 
-	attribute name="link" required="true"%><%@ 
-	attribute name="refreshZone" required="true"%><%@ 
-	attribute name="pagerObj" required="true"
-	type="com.showmoney.core.common.entity.SimplePager"%>
+<%@ taglib uri='jakarta.tags.core' prefix="c" %><%@ taglib uri='jakarta.tags.functions' prefix="fn" %><%@ tag pageEncoding="UTF-8" %><%@ attribute name="link" required="true" %><%@ attribute name="refreshZone" required="true" %><%@ attribute name="pagerObj" required="true" type="com.showmoney.core.common.entity.SimplePager" %>
 <c:choose>
 	<c:when test="${fn:indexOf(link,'?') == -1}">
 		<c:set var="symbol" value="?" />
@@ -15,19 +10,19 @@
 <div class="page-change pft">
 	<span>目前在第${pager.currentPage + 1 }页,资料共 ${pager.totalSize} 笔</span>
 	<c:if test="${pager.currentPage > 0}">
-		<a href="javascript:;" onclick="doAR('${link}${symbol}pager.currentPage=0','couponItemList')">&lt;&lt;</a>
+		<a href="javascript:;" data-page-url="<c:out value='${link}${symbol}pager.currentPage=0' escapeXml='true' />" onclick="doAR(this.getAttribute('data-page-url'),'couponItemList')">&lt;&lt;</a>
 	</c:if>
 	<c:if test="${pager.currentPage > 0}">
-		<a href="javascript:;" onclick="doAR('${link}${symbol}pager.currentPage=${pager.currentPage-1}','couponItemList')">&lt;</a>
+		<a href="javascript:;" data-page-url="<c:out value='${link}${symbol}pager.currentPage=${pager.currentPage-1}' escapeXml='true' />" onclick="doAR(this.getAttribute('data-page-url'),'couponItemList')">&lt;</a>
 	</c:if>
 	<c:forEach begin="${pager.startPage}" end="${pager.endPage}" varStatus="row" var="page">
-		<a href="javascript:;" onclick="doAR('${link}${symbol}pager.currentPage=${page-1}','couponItemList')"
+		<a href="javascript:;" data-page-url="<c:out value='${link}${symbol}pager.currentPage=${page-1}' escapeXml='true' />" onclick="doAR(this.getAttribute('data-page-url'),'couponItemList')"
 			${pager.currentPage == row.index-1 ? "class='pg-now'" : "" }>${page}</a>
 	</c:forEach>
 	<c:if test="${ pager.currentPage < pager.pageSize -1 }">
-		<a href="javascript:;" onclick="doAR('${link}${symbol}pager.currentPage=${pager.currentPage + 1}','couponItemList')">&gt;</a>
+		<a href="javascript:;" data-page-url="<c:out value='${link}${symbol}pager.currentPage=${pager.currentPage + 1}' escapeXml='true' />" onclick="doAR(this.getAttribute('data-page-url'),'couponItemList')">&gt;</a>
 	</c:if>
 	<c:if test="${ pager.currentPage != pager.pageSize -1 }">
-		<a href="javascript:;" onclick="doAR('${link}${symbol}pager.currentPage=${pager.pageSize-1}','couponItemList')">&gt;&gt;</a>
+		<a href="javascript:;" data-page-url="<c:out value='${link}${symbol}pager.currentPage=${pager.pageSize-1}' escapeXml='true' />" onclick="doAR(this.getAttribute('data-page-url'),'couponItemList')">&gt;&gt;</a>
 	</c:if>
 </div>

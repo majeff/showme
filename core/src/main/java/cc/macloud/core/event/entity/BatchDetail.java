@@ -1,15 +1,10 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.event.entity.BatchDetail
-   Module Description   :
+   Module Description   : 批次事件：資料模型
 
    Date Created      : 2011/2/9
    Original Author   : jeffma
    Team              : yaodian100
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.event.entity;
 
@@ -17,27 +12,26 @@ import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.persistence.Transient;
-
-import net.sf.json.JSONObject;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.NotFound;
 import org.hibernate.annotations.NotFoundAction;
 
+import cc.macloud.core.common.utils.JsonUtils;
 import cc.macloud.core.common.utils.StringUtils;
 
 /**
  * @author jeffma
- * 
+ *
  */
 @Entity
 @Table(name = "CORE_EVENT_DETAIL")
@@ -70,10 +64,10 @@ public class BatchDetail implements Serializable {
 	private String dataNew;
 	/** dataOldMap, 暂存用, 实际存放于 dataOld */
 	@Transient
-	private Map<String, String> dataOldMap;
+	private Map<String, Object> dataOldMap;
 	/** dataNewMap, 暂存用, 实际存放于 dataNew */
 	@Transient
-	private Map<String, String> dataNewMap;
+	private Map<String, Object> dataNewMap;
 
 	/**
 	 * executeStatus 执行状态<br/>
@@ -149,7 +143,7 @@ public class BatchDetail implements Serializable {
 	 * @return the dataOld
 	 */
 	public String getDataOld() {
-		dataOld = JSONObject.fromObject(getDataOldMap()).toString();
+		dataOld = JsonUtils.toJSON(getDataOldMap());
 		return dataOld;
 	}
 
@@ -157,10 +151,10 @@ public class BatchDetail implements Serializable {
 	 * @param dataOld
 	 *           the dataOld to set
 	 */
-	@SuppressWarnings({ "unused", "unchecked", "rawtypes" })
+	@SuppressWarnings("unused")
 	private void setDataOld(String dataOld) {
 		this.dataOld = dataOld;
-		dataOldMap = (Map) JSONObject.toBean(JSONObject.fromObject(dataOld), Map.class);
+		dataOldMap = JsonUtils.toMap(dataOld);
 	}
 
 	public void addDataOld(String key, String value) {
@@ -171,7 +165,7 @@ public class BatchDetail implements Serializable {
 	 * @return the dataNew
 	 */
 	public String getDataNew() {
-		dataNew = JSONObject.fromObject(getDataNewMap()).toString();
+		dataNew = JsonUtils.toJSON(getDataNewMap());
 		return dataNew;
 	}
 
@@ -229,13 +223,12 @@ public class BatchDetail implements Serializable {
 	/**
 	 * @return the dataOldMap
 	 */
-	@SuppressWarnings({ "unchecked", "rawtypes" })
-	public Map<String, String> getDataOldMap() {
+	public Map<String, Object> getDataOldMap() {
 		if ((dataOld != null) && (dataOldMap == null)) {
-			dataOldMap = (Map) JSONObject.toBean(JSONObject.fromObject(dataOld), Map.class);
+			dataOldMap = JsonUtils.toMap(dataOld);
 		}
 		if (dataOldMap == null) {
-			dataOldMap = new HashMap();
+			dataOldMap = new HashMap<>();
 		}
 		return dataOldMap;
 	}
@@ -243,20 +236,19 @@ public class BatchDetail implements Serializable {
 	/**
 	 * @return the dataNewMap
 	 */
-	@SuppressWarnings({ "unchecked", "rawtypes" })
-	public Map<String, String> getDataNewMap() {
+	public Map<String, Object> getDataNewMap() {
 		if ((dataNew != null) && (dataNewMap == null)) {
-			dataNewMap = (Map) JSONObject.toBean(JSONObject.fromObject(dataNew), Map.class);
+			dataNewMap = JsonUtils.toMap(dataNew);
 		}
 		if (dataNewMap == null) {
-			dataNewMap = new HashMap();
+			dataNewMap = new HashMap<>();
 		}
 		return dataNewMap;
 	}
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see java.lang.Object#toString()
 	 */
 	@Override

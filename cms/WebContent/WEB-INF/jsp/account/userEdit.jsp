@@ -1,14 +1,4 @@
-<%@page import="cc.macloud.core.account.utils.AdminHelper"%><%@ 
-	taglib uri='http://java.sun.com/jsp/jstl/core'
-	prefix="c"%><%@ 
-	taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%><%@ 
-	taglib prefix="spring"
-	uri="http://www.springframework.org/tags"%><%@ 
-	taglib prefix="form" uri="http://www.springframework.org/tags/form"%><%@ 
-	taglib prefix="utils"
-	uri="/WEB-INF/tld/showmoney.tld"%><%@ 
-	page language="java" contentType="text/html; charset=UTF-8"
-	pageEncoding="UTF-8"%>
+<%@ page import="cc.macloud.core.account.utils.AdminHelper" %><%@ taglib uri='jakarta.tags.core' prefix="c" %><%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %><%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %><%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %><%@ taglib prefix="utils" uri="/WEB-INF/tld/showmoney.tld" %><%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 
 <div class="contenttable">
 	<form:form method="post" commandName="user">
@@ -38,7 +28,7 @@
 					<td><spring:message code="msg.account.user.loginId" /></td>
 					<td><c:if test="${empty user.loginId}">
 							<form:input path="loginId" />
-						</c:if> <c:if test="${!empty user.loginId}">${user.loginId}<form:hidden path="loginId" />
+						</c:if> <c:if test="${!empty user.loginId}"><c:out value="${user.loginId}" escapeXml="true" /><form:hidden path="loginId" />
 						</c:if></td>
 				</tr>
 				<tr>
