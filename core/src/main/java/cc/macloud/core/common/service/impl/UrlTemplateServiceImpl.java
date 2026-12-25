@@ -8,19 +8,16 @@
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.service.impl;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.Serializable;
+import java.net.URI;
 import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
-
-import org.apache.http.HttpResponse;
-import org.apache.http.client.config.RequestConfig;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClientBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,8 +36,8 @@ public class UrlTemplateServiceImpl implements TemplateService, Serializable {
 	private static final long serialVersionUID = 4557788151654954161L;
 	/** logger */
 	private final Logger logger = LoggerFactory.getLogger(getClass());
-	/** encoding, default: big5 */
-	private String encoding = "big5";
+	/** response encoding */
+	private String encoding = "UTF-8";
 	/** templateMapping, for (template name, url) */
 	private Map<String, String> templateMapping = new HashMap<String, String>();
 	// /** PROXY_HOST, defaut: null (none use) */
@@ -86,66 +83,41 @@ public class UrlTemplateServiceImpl implements TemplateService, Serializable {
 	 */
 
 	public String format(String templateName, Map<String, Object> objs) throws CoreException {
-		String result = "";
-		HttpGet req = null;
 		try {
-			String uri = "";
-			if (templateMapping.get(templateName) != null) {
-				uri = templateMapping.get(templateName);
-			} else {
-				uri = templateName;
-			}
+			String uri = templateMapping.getOrDefault(templateName, templateName);
+			String charset = encoding == null ? "UTF-8" : encoding;
 			if (objs != null) {
-				Iterator<String> it = objs.keySet().iterator();
-				while (it.hasNext()) {
-					String key = it.next();
-					if (uri.indexOf("?") != -1) {
-						uri += ("&" + key + "=" + URLEncoder.encode(objs.get(key).toString(), encoding));
-					} else {
-						uri += ("?" + key + "=" + URLEncoder.encode(objs.get(key).toString(), encoding));
-					}
+				for (Map.Entry<String, Object> entry : objs.entrySet()) {
+					uri += (uri.contains("?") ? "&" : "?") + URLEncoder.encode(entry.getKey(), charset) + "="
+							+ URLEncoder.encode(String.valueOf(entry.getValue()), charset);
 				}
 			}
-			req = new HttpGet(uri);
-			if (encoding != null) {
-				req.addHeader("Content-Type", "text/html; charset=" + encoding);
-			}
 
-			CloseableHttpClient client = HttpClientBuilder.create().build();
+			HttpClient.Builder clientBuilder = HttpClient.newBuilder();
+			HttpRequest.Builder requestBuilder = HttpRequest.newBuilder(URI.create(uri)).GET();
 			if (timeout > 0) {
-				RequestConfig config = RequestConfig.custom().setConnectTimeout(timeout).setConnectionRequestTimeout(timeout)
-						.setSocketTimeout(timeout).build();
-				req.setConfig(config);
+				Duration duration = Duration.ofMillis(timeout);
+				clientBuilder.connectTimeout(duration);
+				requestBuilder.timeout(duration);
+			}
+			if (encoding != null) {
+				requestBuilder.header("Content-Type", "text/html; charset=" + encoding);
 			}
 
-			// if (StringUtils.isNotEmpty(proxyHost)) {
-			// client.getHostConfiguration().setProxy(proxyHost, proxyPort);
-			// }
 			logger.info("In:{}", uri);
-			HttpResponse res = client.execute(req);
-			if (res == null) {
-				throw new CoreException("errors.common.template.url", uri);
+			HttpResponse<byte[]> response = clientBuilder.build().send(requestBuilder.build(),
+					HttpResponse.BodyHandlers.ofByteArray());
+			String result = new String(response.body(), charset);
+			logger.debug("Out[status={}]:{}", response.statusCode(), result);
+			return result;
+		} catch (IOException | InterruptedException e) {
+			if (e instanceof InterruptedException) {
+				Thread.currentThread().interrupt();
 			}
-
-			ByteArrayOutputStream baos = new ByteArrayOutputStream();
-			res.getEntity().writeTo(baos);
-			baos.flush();
-
-			if (encoding == null) {
-				result = baos.toString();
-			} else {
-				result = baos.toString(encoding);
-			}
-			baos.close();
-
-			logger.debug("Out[{}]:{}", res, result);
-
-		} catch (IOException e) {
 			throw new CoreException("errors.common.template.url", e, templateName);
-		} finally {
-
+		} catch (IllegalArgumentException e) {
+			throw new CoreException("errors.common.template.url", e, templateName);
 		}
-		return result;
 	}
 
 	/*

@@ -9,18 +9,18 @@
 
 本文件描述目前理解的架構方向，作為後續修改的共同約束。若實際程式與本文不一致，先確認差異與遷移方案，再修改程式或更新本文；不要默默引入另一套架構。
 
-### 模組與部署
+### 專案與部署
 
-以 Maven 管理兩個專案，保留共用函式庫與 Web 應用程式分離：
+以 Maven 管理 `core` 與 `cms` 兩個專案，保留共用函式庫與 Web 應用程式分離：
 
 ```text
 core/   共用 Java 專案，產出 JAR
 cms/    CMS Web 專案，產出 WAR，依賴 core
 ```
 
-- `core` 不承擔 CMS 頁面或 Web 部署責任；共用能力放在此專案，供 `cms` 使用。
+- `core` 專案不承擔 CMS 頁面或 Web 部署責任；共用能力放在此專案，供 `cms` 專案使用。
 - `cms` 負責 Web 入口、CMS 業務流程、頁面與部署描述檔。
-- 維持既有 Spring MVC 與 XML 為主的設定方式；除非另行討論，不改成 Spring Boot 或合併模組。
+- 維持既有 Spring MVC 與 XML 為主的設定方式；除非另行討論，不改成 Spring Boot 或合併專案。
 - 編譯目標目前由 Maven 設為 Java 25。Servlet/JSP API 由部署容器提供；部署環境需與實際選用的 Jakarta Servlet/JSP API 世代相容。
 
 ### 目錄用途
@@ -72,9 +72,9 @@ showme/
 
 ### 目前功能模組
 
-以下依目前 Java package 與來源檔案整理。這些是功能領域。
+以下依目前 Java package 與來源檔案整理。這些是各專案內的功能模組。
 
-#### `core` Maven 專案（JAR）
+#### `core` 專案（JAR）
 
 | 功能模組 | 職責 |
 |---|---|
@@ -87,9 +87,9 @@ showme/
 | `cms.content` | CMS 內容、分類、內容元素與樣板模型及其服務。 |
 | `cms.workflow` | 工作流程、節點與動作模型及工作流程服務。 |
 
-#### `cms` Maven 專案（WAR）
+#### `cms` 專案（WAR）
 
-| 功能區域 | 職責 |
+| 功能模組 | 職責 |
 |---|---|
 | `cms.content.web` | 內容、分類與內容樣板的 Web controller；頁面位於 `WEB-INF/jsp/content`。 |
 | `cms.core.web` | 首頁、CMS view resolver，以及 CMS Web 呈現所需的共用功能。 |
@@ -114,7 +114,7 @@ Controller -> logical view name -> view resolver -> JSP（`cms/WebContent/WEB-IN
 
 - Controller 負責處理 Web 請求、驗證輸入、呼叫 Service，並回傳明確的結果或邏輯 view name；不在 Controller 中直接撰寫資料庫操作。
 - Service 負責可重用的業務規則與交易邊界；DAO/Repository 封裝持久層操作。
-- Entity 與持久層模型維持在共用模組可支援的範圍；頁面呈現與 HTTP 專屬行為留在 `cms`。
+- Entity 與持久層模型維持在 `core` 共用模組可支援的範圍；頁面呈現與 HTTP 專屬行為留在 `cms` 專案。
 - JSP 位於 `WEB-INF` 下，透過伺服器端 view resolver 呈現，不作為可直接公開存取的頁面。
 
 ### Java 套件命名
@@ -125,7 +125,7 @@ Java package 採用以下格式：
 cc.macloud.[專案].[模組].[dao|entity|service|utils|web]
 ```
 
-- `[專案]` 表示所屬專案命名空間，例如 `core` 或 `cms`；`[模組]` 表示其下的功能模組，例如 `account`、`content` 或 `common`。
+- `[專案]` 表示所屬專案，例如 `core` 或 `cms`；`[模組]` 表示專案內的功能模組，例如 `account`、`content` 或 `common`。
 - 最後一段依程式責任使用 `dao`、`entity`、`service`、`utils` 或 `web`，不要把不同層的職責混放在同一套件。
 - 例如：`cc.macloud.core.account.entity`、`cc.macloud.cms.content.web`、`cc.macloud.core.common.utils`。
 - 新增類別時依其責任選擇套件；既有類別若需移動套件，需同步更新引用、設定與測試，不因整理命名而擴大修改範圍。
@@ -197,7 +197,7 @@ public Content findContent(String contentId) {
 1. 維持 `core` JAR / `cms` WAR 與 Controller → Service → DAO/Repository → JPA 的責任邊界；若需求確實需要調整，先說明理由、影響及遷移路徑。
 2. 新功能優先沿用既有模組、設定與測試慣例，並遵守 `cc.macloud.[專案].[模組].[dao|entity|service|utils|web]` 套件命名。跨模組依賴須由 `cms` 明確依賴 `core`，不要讓共用模組反向依賴 CMS。
 3. 新增頁面時使用白名單 view name、既有 JSP 主版與 include 慣例；不得以任意請求值組合 JSP 檔案路徑。
-4. 升級 Spring、Spring Security、Hibernate 或 Jakarta API 時，視為相容性遷移：一併檢查 XML namespace/schema、Servlet/JSP descriptor、第三方整合、容器需求及所有模組的測試與建置結果。不得只更新版本號就宣告遷移完成。
+4. 升級 Spring、Spring Security、Hibernate 或 Jakarta API 時，視為相容性遷移：一併檢查 XML namespace/schema、Servlet/JSP descriptor、第三方整合、容器需求，以及 `core`、`cms` 兩個專案及其模組的測試與建置結果。不得只更新版本號就宣告遷移完成。
 5. 新增或更新依賴時，Java／Maven 與內嵌 JavaScript／CSS 資產都必須納入版本、維護狀態及安全公告檢查；不得只檢查 POM。確認其相容性，避免引入已停止維護或功能重疊的套件。前端資產需先確認實際被 JSP 載入、支援瀏覽器範圍及升級後 API 相容性；未使用的舊資產可分階段移除，但不得在未評估時直接覆蓋。升級結果需以可重現的建置、測試與部署驗證支持。
 6. 修正安全敏感行為時，同步檢查伺服器端授權、CSRF、輸出編碼／清理與 HTTP 方法語意，並為新增或修正的行為補上聚焦測試。
 7. 若程式現況、部署需求或已確認決策與本文不同，先更新架構決策與本文，再依決策實作；本文是共同約束，不代表尚未建置或部署驗證的遷移已完成。

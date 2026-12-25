@@ -125,11 +125,7 @@
 			<artifactId>ehcache-core</artifactId>
 			<version>2.6.11</version>
 		</dependency>
-		<dependency>
-			<groupId>org.apache.httpcomponents</groupId>
-			<artifactId>httpclient</artifactId>
-			<version>4.5.14</version>
-		</dependency> <!--
+		<!--
 		<dependency>
 		    <groupId>org.apache.velocity</groupId>
 		    <artifactId>velocity-engine-core</artifactId>
@@ -179,11 +175,6 @@
 			<groupId>commons-net</groupId>
 			<artifactId>commons-net</artifactId>
 			<version>3.13.0</version>
-		</dependency>
-		<dependency>
-			<groupId>commons-betwixt</groupId>
-			<artifactId>commons-betwixt</artifactId>
-			<version>0.8</version>
 		</dependency>
 		<dependency>
 			<groupId>commons-io</groupId>
