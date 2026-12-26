@@ -18,12 +18,13 @@ import org.springframework.util.StringUtils;
 
 /**
  * @author jeffma
- * 
+ *
  */
 public class DateEditor extends PropertyEditorSupport {
 
 	private final DateFormat dateFormat19 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 	private final DateFormat dateFormat16 = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+	private final DateFormat dateFormat16Local = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
 	private final DateFormat dateFormat10 = new SimpleDateFormat("yyyy-MM-dd");
 
 	private final boolean allowEmpty = true;
@@ -41,7 +42,7 @@ public class DateEditor extends PropertyEditorSupport {
 				if (text.length() == 10) {
 					setValue(this.dateFormat10.parse(text));
 				} else if (text.length() == 16) {
-					setValue(this.dateFormat16.parse(text));
+					setValue(text.indexOf('T') == 10 ? this.dateFormat16Local.parse(text) : this.dateFormat16.parse(text));
 				} else if (text.length() == 19) {
 					setValue(this.dateFormat19.parse(text));
 				} else {

@@ -51,10 +51,9 @@
 				</tr>
 				<tr>
 					<th><spring:message code="msn.content.publishDate" /></th>
-					<td><input type="text" name="startDate"
-						value="<fmt:formatDate pattern="yyyy-MM-dd" value="${content.startDate}"/>" class="jqDatePicker"> ~ <input
-						type="text" name="endDate" value="<fmt:formatDate pattern="yyyy-MM-dd" value="${content.endDate}"/>"
-						class="jqDatePicker"></td>
+					<td><input type="date" name="startDate"
+						value="<fmt:formatDate pattern="yyyy-MM-dd" value="${content.startDate}"/>"> ~ <input
+						type="date" name="endDate" value="<fmt:formatDate pattern="yyyy-MM-dd" value="${content.endDate}"/>"></td>
 				</tr>
 				<tr>
 					<th><spring:message code="msg.common.createDate" /> / <spring:message code="msg.common.createUser" /></th>
@@ -75,13 +74,13 @@
 									<form:textarea path="elements[${element.code}].clob" cols="80" rows="5" cssClass="jqRichEditor"/>
 								</c:when>
 								<c:when test="${'DATE' eq element.type}">
-									<input type="text" name="elements[<c:out value='${element.code}' escapeXml='true' />].text" value="<c:out value='${content.elements[element.code].text}' escapeXml='true' />" class="jqDatePicker">
+									<input type="date" name="elements[<c:out value='${element.code}' escapeXml='true' />].text" value="<c:out value='${content.elements[element.code].text}' escapeXml='true' />">
 								</c:when>
 								<c:when test="${'TIME' eq element.type}">
-									<input type="text" name="elements[<c:out value='${element.code}' escapeXml='true' />].text" value="<c:out value='${content.elements[element.code].text}' escapeXml='true' />" class="jqTimePicker">
+									<input type="time" step="600" name="elements[<c:out value='${element.code}' escapeXml='true' />].text" value="<c:out value='${content.elements[element.code].text}' escapeXml='true' />">
 								</c:when>
 								<c:when test="${'TIMESTAMP' eq element.type}">
-									<input type="text" name="elements[<c:out value='${element.code}' escapeXml='true' />].text" value="<c:out value='${content.elements[element.code].text}' escapeXml='true' />" class="jqDateTimePicker">
+									<input type="datetime-local" step="600" name="elements[<c:out value='${element.code}' escapeXml='true' />].text" value="<c:out value='${content.elements[element.code].text}' escapeXml='true' />">
 								</c:when>
 								<c:when test="${'CHECKBOX' eq element.type}">
 									<form:checkboxes path="elements[${element.code}].values" items="${element.labelValueMap}"/>

@@ -2,14 +2,10 @@
 <title><spring:message code="msg.system.common.title" text="管理介面" /></title>
 <link href="/css/style.css" rel="stylesheet" type="text/css" />
 <link href="/css/table.css" rel="stylesheet" type="text/css" />
-<link href="/css/jquery-ui-1.8.20.custom.css" rel="stylesheet" type="text/css" />
-<link href="/css/jquery.datetimepicker.css" rel="stylesheet" type="text/css" />
-<script type="text/javascript" src="/js/jquery-1.7.2.min.js"></script>
-<script type="text/javascript" src="/js/jquery-ui-1.8.20.custom.min.js"></script>
-<script type="text/javascript" src="/js/jquery.datetimepicker.js"></script>
+<script type="text/javascript" src="/js/jquery-4.1.0.min.js"></script>
+<script type="text/javascript" src="/js/tinymce/tinymce.min.js"></script>
 <script type="text/javascript" src="/js/cookie.js"></script>
 <script type="text/javascript" src="/js/common.js"></script>
-<script type="text/javascript" src="/js/tiny_mce/jquery.tinymce.js"></script>
 <c:if test="${!empty validatorName}">
 <script type="text/javascript" src="/js/form-validation.js"></script></c:if>
 <c:if test="${!empty moduleJS}">
@@ -27,29 +23,17 @@
 	  if ($("#secFunc").html() == '') {
 		  $("#secFunc").html(CmsCookie.get('menu.secFunc'));
 	  }
-	  $('.jqDatePicker').datepicker({
-	    showOn : "button",
-	    buttonImage : "/images/smoothness/calendar.gif",
-	    numberOfMonths : 2,
-	    dateFormat : 'yy-mm-dd'
-	  });
-	  $('.jqTimePicker').timepicker({
-	    showOn : "button",
-	    buttonImage : "/images/smoothness/calendar.gif",
-	    timeFormat : 'hh:mm',
-	    stepMinute : 10
-	  });
-	  $('.jqDateTimePicker').datetimepicker({
-	    showOn : "button",
-	    buttonImage : "/images/smoothness/calendar.gif",
-	    numberOfMonths : 2,
-	    dateFormat : 'yy-mm-dd',
-	    timeFormat : 'hh:mm',
-	    stepMinute : 10
-	  });
-	  $(".jqRichEditor").tinymce({
-	  	script_url : '/js/tiny_mce/tiny_mce.js',
-			content_css : "/css/tiny_mce/content.css"
+	  tinymce.init({
+	    selector : '.jqRichEditor',
+	    license_key : 'gpl',
+	    base_url : '/js/tinymce',
+	    skin : 'oxide',
+	    content_css : '/js/tinymce/skins/content/default/content.min.css',
+	    plugins : 'advlist autolink code image link lists table',
+	    toolbar : 'undo redo | blocks | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image table | code',
+	    promotion : false,
+	    branding : false,
+	    menubar : 'file edit view insert format tools table help'
 	  });
   });
 </script>

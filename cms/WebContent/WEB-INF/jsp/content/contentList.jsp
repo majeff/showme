@@ -8,11 +8,11 @@
 						<th><spring:message code="msg.content.startDate" />
 						</td>
 						<td>
-						<input type="text" name="startDate" class="jqDatePicker" value="<fmt:formatDate pattern="yyyy-MM-dd" value="${qryForm.startDate}" />">
+						<input type="date" name="startDate" value="<fmt:formatDate pattern="yyyy-MM-dd" value="${qryForm.startDate}" />">
 						</td>
 						<th><spring:message code="msg.content.endDate" />
 						</td>
-						<td><input type="text" name="endDate" class="jqDatePicker" value="<fmt:formatDate pattern="yyyy-MM-dd" value="${qryForm.endDate}" />"></td>
+						<td><input type="date" name="endDate" value="<fmt:formatDate pattern="yyyy-MM-dd" value="${qryForm.endDate}" />"></td>
 					</tr>
 					<tr>
 						<th><spring:message code="msg.content.status" />

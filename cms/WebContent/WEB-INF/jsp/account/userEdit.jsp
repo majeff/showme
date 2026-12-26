@@ -67,13 +67,13 @@
 				</tr>
 				<tr>
 					<td><spring:message code="msg.account.user.credentialsExpireDate" /></td>
-					<td><input type="text" name="credentialsExpireDate" class="jqDateTimePicker"
-						value="<fmt:formatDate pattern="yyyy-MM-dd HH:mm" value="${user.credentialsExpireDate}"/>"></td>
+					<td><input type="datetime-local" step="600" name="credentialsExpireDate"
+						value="<fmt:formatDate pattern="yyyy-MM-dd'T'HH:mm" value="${user.credentialsExpireDate}"/>"></td>
 				</tr>
 				<tr>
 					<td><spring:message code="msg.account.user.accountExpireDate" /></td>
-					<td><input type="text" name="accountExpireDate" class="jqDateTimePicker"
-						value="<fmt:formatDate pattern="yyyy-MM-dd HH:mm" value="${user.accountExpireDate}"/>"></td>
+					<td><input type="datetime-local" step="600" name="accountExpireDate"
+						value="<fmt:formatDate pattern="yyyy-MM-dd'T'HH:mm" value="${user.accountExpireDate}"/>"></td>
 				</tr>
 			</tbody>
 		</table>
