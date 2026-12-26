@@ -13,7 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.velocity.tools.generic.NumberTool;
+import cc.macloud.core.common.utils.TemplateNumberTool;
 import org.junit.BeforeClass;
 import org.junit.FixMethodOrder;
 import org.junit.Test;
@@ -150,7 +150,7 @@ public class CmsServiceTest extends SpringCommonTest {
 		ContentService service = ctx.getBean(ContentService.class);
 		ContentTemplateService tempService = ctx.getBean(ContentTemplateService.class);
 		ContentTemplate template = tempService.get("COMP_ANNOUNCE");
-		NumberTool numTool = new NumberTool();
+		TemplateNumberTool numTool = new TemplateNumberTool();
 		for (int i = 2; i < 5; i++) {
 			String expected = "測試" + numTool.format("000", i);
 			Content content = new Content(template);
