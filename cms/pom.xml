@@ -3,7 +3,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>cc.macloud</groupId>
 	<artifactId>cms</artifactId>
-	<version>1.0.2-SNAPSHOT</version>
+	<version>1.0.2</version>
 	<packaging>war</packaging>
 	<build>
 		<resources>
@@ -79,7 +79,7 @@
 		<dependency>
 			<groupId>cc.macloud</groupId>
 			<artifactId>core</artifactId>
-			<version>1.0.2-SNAPSHOT</version>
+			<version>1.0.2</version>
 		</dependency><!--
 		<dependency>
 			<groupId>cc.macloud</groupId>
