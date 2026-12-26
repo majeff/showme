@@ -117,6 +117,10 @@ public class ContentAction extends AbstractAction {
 			@PathVariable("contentUuid") String contentUuid, @ModelAttribute("content") Content form, Errors error,
 			Model model) {
 		ContentTemplate template = contentTemplateService.get(templateCode);
+		beanValidator.validate(form, error);
+		if (error.hasErrors()) {
+			return returnEdit(model, template, form);
+		}
 
 		Content content = null;
 		if (StringUtils.isNotBlank(form.getUuid())) {

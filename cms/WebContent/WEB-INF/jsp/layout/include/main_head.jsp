@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %><%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %><%@ taglib uri="jakarta.tags.core" prefix="c" %><%@ taglib uri="http://www.springmodules.org/tags/commons-validator" prefix="validator" %><%@ taglib prefix="showmoney" uri="/WEB-INF/tld/showmoney.tld" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %><%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %><%@ taglib uri="jakarta.tags.core" prefix="c" %><%@ taglib prefix="showmoney" uri="/WEB-INF/tld/showmoney.tld" %>
 <title><spring:message code="msg.system.common.title" text="管理介面" /></title>
 <link href="/css/style.css" rel="stylesheet" type="text/css" />
 <link href="/css/table.css" rel="stylesheet" type="text/css" />
@@ -11,9 +11,7 @@
 <script type="text/javascript" src="/js/common.js"></script>
 <script type="text/javascript" src="/js/tiny_mce/jquery.tinymce.js"></script>
 <c:if test="${!empty validatorName}">
-<script type="text/javascript" src="/js/validator.common.js"></script>
-<script type="text/javascript" src="/js/validator.function.js"></script>
-<validator:javascript formName="${validatorName}" dynamicJavascript="true" staticJavascript="false" xhtml="true" cdata="false" /></c:if>
+<script type="text/javascript" src="/js/form-validation.js"></script></c:if>
 <c:if test="${!empty moduleJS}">
 <script type="text/javascript" src="/js/<c:out value='${moduleJS}' escapeXml='true' />"></script></c:if>
 <script type="text/javascript">

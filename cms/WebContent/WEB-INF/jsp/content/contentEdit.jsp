@@ -11,7 +11,7 @@
 				<tr>
 					<td colspan="2"><input type="button" value="<spring:message code="msg.common.save"/>"
 						data-template-code="<c:out value='${templateCode}' escapeXml='true' />" data-content-uuid="<c:out value='${content.uuid}' escapeXml='true' />"
-						onclick="this.form.action='/cms/content/content/save/'+encodeURIComponent(this.getAttribute('data-template-code'))+'/'+encodeURIComponent(this.getAttribute('data-content-uuid'))+'.do';this.form.submit();"><input
+						onclick="if(validateContent(this.form)){this.form.action='/cms/content/content/save/'+encodeURIComponent(this.getAttribute('data-template-code'))+'/'+encodeURIComponent(this.getAttribute('data-content-uuid'))+'.do';this.form.submit();}"><input
 						type="button" value="<spring:message code="msg.common.delete"/>"
 						data-template-code="<c:out value='${templateCode}' escapeXml='true' />" data-content-uuid="<c:out value='${content.uuid}' escapeXml='true' />"
 						onclick="this.form.action='/cms/content/content/delete/'+encodeURIComponent(this.getAttribute('data-template-code'))+'/'+encodeURIComponent(this.getAttribute('data-content-uuid'))+'.do';if(confirm('<spring:message code="msg.common.confirmDelete"/>')) {this.form.submit();}">
@@ -25,7 +25,7 @@
 				<tr>
 					<td colspan="2"><input type="button" value="<spring:message code="msg.common.save"/>"
 						data-template-code="<c:out value='${templateCode}' escapeXml='true' />" data-content-uuid="<c:out value='${content.uuid}' escapeXml='true' />"
-						onclick="this.form.action='/cms/content/content/save/'+encodeURIComponent(this.getAttribute('data-template-code'))+'/'+encodeURIComponent(this.getAttribute('data-content-uuid'))+'.do';this.form.submit();"><input
+						onclick="if(validateContent(this.form)){this.form.action='/cms/content/content/save/'+encodeURIComponent(this.getAttribute('data-template-code'))+'/'+encodeURIComponent(this.getAttribute('data-content-uuid'))+'.do';this.form.submit();}"><input
 						type="button" value="<spring:message code="msg.common.delete"/>"
 						data-template-code="<c:out value='${templateCode}' escapeXml='true' />" data-content-uuid="<c:out value='${content.uuid}' escapeXml='true' />"
 						onclick="this.form.action='/cms/content/content/delete/'+encodeURIComponent(this.getAttribute('data-template-code'))+'/'+encodeURIComponent(this.getAttribute('data-content-uuid'))+'.do';if(confirm('<spring:message code="msg.common.confirmDelete"/>')) {this.form.submit();}">

@@ -16,7 +16,7 @@
 	<!-- Resolve logical view names to .jsp resources in the /WEB-INF/views directory -->
 	<bean id="viewResolver" class="cc.macloud.cms.core.web.CmsViewResolver"/>
 
-<!-- 
+<!--
 	<bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
 		<property name="prefix" value="/WEB-INF/jsp/"/>
 		<property name="suffix" value=".jsp"/>
@@ -43,16 +43,5 @@
 		</property>
 	</bean>
 
-	<bean id="validatorFactory" class="org.springmodules.validation.commons.DefaultValidatorFactory">
-		<property name="validationConfigLocations">
-			<list>
-				<value>/WEB-INF/conf/validation.xml</value>
-				<value>/WEB-INF/conf/validator-rules.xml</value>
-			</list>
-		</property>
-	</bean>
-
-	<bean id="beanValidator" class="org.springmodules.validation.commons.DefaultBeanValidator">
-		<property name="validatorFactory" ref="validatorFactory"/>
-	</bean>
+	<bean id="beanValidator" class="cc.macloud.core.common.web.CmsFormValidator"/>
 </beans>
