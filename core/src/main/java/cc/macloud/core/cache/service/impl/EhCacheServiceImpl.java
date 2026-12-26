@@ -8,9 +8,9 @@
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.cache.service.impl;
 
-import net.sf.ehcache.Cache;
-import net.sf.ehcache.CacheManager;
-import net.sf.ehcache.Element;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,54 +20,54 @@ import cc.macloud.core.cache.service.CacheService;
 
 /**
  * @author jeffma
- * 
+ *
  */
 @SuppressWarnings("rawtypes")
 public class EhCacheServiceImpl implements CacheService {
 
 	/** logger */
 	protected Logger logger = LoggerFactory.getLogger(getClass());
+	private static final ConcurrentMap<String, ConcurrentMap<String, Object>> CACHE_REGISTRY = new ConcurrentHashMap<>();
+
 	/** cache */
-	private Cache cache;
+	private final ConcurrentMap<String, Object> cache;
+	/** cache name */
+	private final String name;
 
 	/** default constructors */
 	public EhCacheServiceImpl(String name) {
-		CacheManager manager = CacheManager.getInstance();
-		cache = manager.getCache(name);
-		if (cache == null) {
-			manager.addCache(name);
-			cache = manager.getCache(name);
-		}
+		this.name = name;
+		this.cache = CACHE_REGISTRY.computeIfAbsent(name, key -> new ConcurrentHashMap<>());
 	}
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see cc.macloud.core.cache.service.CacheService#destroy()
 	 */
 
 	public void destroy() {
-		cache.removeAll();
+		cache.clear();
 	}
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see cc.macloud.core.cache.service.CacheService#get(java.lang.String)
 	 */
 
 	public Object get(String key) throws CacheException {
-		Element element = cache.get(key);
-		if (element == null) {
-			logger.debug("key: {} need refresh, cache:{}", key, cache.getName());
+		Object value = cache.get(key);
+		if (value == null) {
+			logger.debug("key: {} need refresh, cache:{}", key, name);
 			throw new CacheException("warns.cache.refresh");
 		}
-		return element.getValue();
+		return value;
 	}
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see cc.macloud.core.cache.service.CacheService#getCache()
 	 */
 
@@ -77,17 +77,17 @@ public class EhCacheServiceImpl implements CacheService {
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see cc.macloud.core.cache.service.CacheService#put(java.lang.String, java.lang.Object)
 	 */
 
 	public void put(String key, Object value) {
-		cache.put(new Element(key, value));
+		cache.put(key, value);
 	}
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see cc.macloud.core.cache.service.CacheService#remove(java.lang.String)
 	 */
 
@@ -97,11 +97,11 @@ public class EhCacheServiceImpl implements CacheService {
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see cc.macloud.core.cache.service.CacheService#update(java.lang.String, java.lang.Object)
 	 */
 
 	public void update(String key, Object value) {
-		cache.put(new Element(key, value));
+		cache.put(key, value);
 	}
 }

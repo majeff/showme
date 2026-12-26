@@ -202,15 +202,4 @@ public Content findContent(String contentId) {
 6. 修正安全敏感行為時，同步檢查伺服器端授權、CSRF、輸出編碼／清理與 HTTP 方法語意，並為新增或修正的行為補上聚焦測試。
 7. 若程式現況、部署需求或已確認決策與本文不同，先更新架構決策與本文，再依決策實作；本文是共同約束，不代表尚未建置或部署驗證的遷移已完成。
 
-### 目前第三方版本盤點
-
-| 類型 | 元件 | 目前版本 | 狀態／後續檢查 |
-|---|---|---|---|
-| Maven | Spring / Spring Security / Hibernate | 7.1.1 / 7.2.1 / 7.4.18.Final | 以 Java 25、H2 JPA 測試驗證；後續升級仍需整組檢查相容性。 |
-| 前端 | jQuery / jQuery UI | 1.7.2 / 1.8.20 | 舊版且被主版頁面載入；升級必須驗證 TinyMCE、datetimepicker、cookie 與既有頁面 API。 |
-| 前端 | TinyMCE | 3.5.2 | 舊版且被富文字欄位使用；需規劃至現行支援版本並保留插件／設定遷移。 |
-| 前端 | jQuery Timepicker Addon | 0.9.9 | 舊版且被日期時間欄位使用；升級需與 jQuery UI 整體評估。 |
-| 前端 | 原生 Cookie 工具 | 專案內實作 | 已移除未標示版本的 jquery.cookie；使用 `CmsCookie` 限定讀寫選單偏好，並設定 `SameSite=Lax`，HTTPS 加入 `Secure`。 |
-| 前端 | WYMeditor / htmlbox | 已移除 | 確認無 JSP 或應用程式引用後移除，保留實際使用的 TinyMCE。 |
-
 如果有興趣歡迎找我哈啦 email: jeff@ma7.in

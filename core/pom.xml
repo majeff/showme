@@ -120,11 +120,6 @@
 				</exclusion>
 			</exclusions>
 		</dependency>
-		<dependency>
-			<groupId>net.sf.ehcache</groupId>
-			<artifactId>ehcache-core</artifactId>
-			<version>2.6.11</version>
-		</dependency>
 		<!--
 		<dependency>
 		    <groupId>org.apache.velocity</groupId>
@@ -185,11 +180,6 @@
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-lang3</artifactId>
 			<version>3.22.0</version>
-		</dependency>
-		<dependency>
-			<groupId>commons-logging</groupId>
-			<artifactId>commons-logging</artifactId>
-			<version>1.4.0</version>
 		</dependency>
 		<dependency>
 			<groupId>com.sun.mail</groupId>
@@ -284,11 +274,6 @@
 			<artifactId>spring-jdbc</artifactId>
 			<version>${spring-version}</version>
 			<!-- scope>test</scope -->
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.data</groupId>
-			<artifactId>spring-data-commons</artifactId>
-			<version>4.2.1</version>
 		</dependency>
 		<dependency>
 			<groupId>jakarta.persistence</groupId>
