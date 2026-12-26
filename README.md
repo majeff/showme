@@ -57,7 +57,7 @@ showme/
 │       │   ├── msg/              預設／英文訊息與錯誤訊息 properties
 │       │   ├── tags/common/      可重用 JSP tag 檔案
 │       │   └── tld/              JSP tag library 描述檔
-│       ├── css/                  網站樣式與 tiny_mce 編輯器樣式
+│       ├── css/                  網站樣式
 │       ├── images/               網站圖片及 TinyMCE、smoothness 元件圖片
 │       └── js/                   網站 JavaScript 與實際使用的 TinyMCE 資產
 ```
