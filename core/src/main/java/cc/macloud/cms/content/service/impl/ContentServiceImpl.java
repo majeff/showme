@@ -1,22 +1,17 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.cms.content.service.impl.ContentServiceImpl
-   Module Description   :
+   Module Description   : CMS 內容管理：服務實作
 
    Date Created      : 2012/5/23
    Original Author   : jeffma
    Team              :
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.cms.content.service.impl;
 
 import java.io.Serializable;
 import java.util.List;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -75,7 +70,7 @@ public class ContentServiceImpl extends DomainServiceImpl<Content> implements Co
 				result.addElement(clone);
 			}
 			result.setParentUuid(entity.getUuid());
-			super.save(result);
+			result = super.save(result);
 
 			entity = get(entity.getUuid());
 			entity.setChildUuid(result.getUuid());

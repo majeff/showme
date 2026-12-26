@@ -1,32 +1,40 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.utils.StringUtils
-   Module Description   :
+   Module Description   : 共用基礎功能：字串處理工具
 
    Date Created      : 2008/3/14
    Original Author   : jeffma
-   Team              : 
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
+   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.utils;
 
-import java.io.ByteArrayOutputStream;
+import java.beans.IntrospectionException;
+import java.beans.Introspector;
+import java.beans.PropertyDescriptor;
+import java.io.StringWriter;
 import java.io.UnsupportedEncodingException;
+import java.lang.reflect.InvocationTargetException;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import net.sf.json.JSONSerializer;
+import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
 
-import org.apache.commons.betwixt.io.BeanWriter;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -35,7 +43,7 @@ import cc.macloud.core.common.exception.CoreException;
 /**
  * @author jeffma
  */
-public final class StringUtils extends org.apache.commons.lang.StringUtils {
+public final class StringUtils extends org.apache.commons.lang3.StringUtils {
 
 	private static Logger logger = LoggerFactory.getLogger(StringUtils.class);
 
@@ -131,7 +139,7 @@ public final class StringUtils extends org.apache.commons.lang.StringUtils {
 	 * This method based on code from the String taglib at Apache Jakarta: http://cvs.apache.org/viewcvs/jakarta-taglibs/
 	 * string/src/org/apache/taglibs/string/util/StringW.java?rev=1.16&content-type=text/vnd.viewcvs-markup Copyright (c)
 	 * 1999 The Apache Software Foundation. Author: Henri Yandell bayard@generationjava.com
-	 * 
+	 *
 	 * @param str
 	 * @param lower
 	 * @param upper
@@ -207,7 +215,7 @@ public final class StringUtils extends org.apache.commons.lang.StringUtils {
 	/**
 	 * Remove occurences of html, defined as any text between the characters "&lt;" and "&gt;". Optionally replace HTML
 	 * tags with a space.
-	 * 
+	 *
 	 * @param str
 	 * @param addSpace
 	 * @return string
@@ -255,7 +263,7 @@ public final class StringUtils extends org.apache.commons.lang.StringUtils {
 
 	/**
 	 * Extract (keep) JUST the HTML from the String.
-	 * 
+	 *
 	 * @param str
 	 * @return string
 	 */
@@ -400,30 +408,82 @@ public final class StringUtils extends org.apache.commons.lang.StringUtils {
 	}
 
 	public static String toXML(Object entity, boolean prettyPrint) throws CoreException {
-		String xml = null;
 		try {
-			ByteArrayOutputStream baos = new ByteArrayOutputStream();
-			BeanWriter beanWriter = new BeanWriter(baos);
-			if (prettyPrint) {
-				beanWriter.enablePrettyPrint();
-			}
-			beanWriter.write(entity);
-			xml = baos.toString();
-			beanWriter.flush();
-			baos.flush();
-			beanWriter.close();
-			baos.close();
+			DocumentBuilderFactory documentFactory = DocumentBuilderFactory.newInstance();
+			documentFactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+			documentFactory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+			documentFactory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+			documentFactory.setXIncludeAware(false);
+			documentFactory.setExpandEntityReferences(false);
+
+			Document document = documentFactory.newDocumentBuilder().newDocument();
+			Element root = document.createElement(xmlElementName(entity.getClass()));
+			root.setAttribute("id", "1");
+			document.appendChild(root);
+			appendXmlProperties(document, root, entity, new IdentityHashMap<>());
+
+			TransformerFactory transformerFactory = TransformerFactory.newInstance();
+			transformerFactory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+			transformerFactory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+			transformerFactory.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "");
+			Transformer transformer = transformerFactory.newTransformer();
+			transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+			transformer.setOutputProperty(OutputKeys.INDENT, prettyPrint ? "yes" : "no");
+			StringWriter writer = new StringWriter();
+			transformer.transform(new DOMSource(document), new StreamResult(writer));
+			return writer.toString();
 		} catch (Exception e) {
-			e.printStackTrace();
 			throw new CoreException("to xml fail", e);
 		}
-		return xml;
+	}
+
+	private static void appendXmlProperties(Document document, Element parent, Object entity,
+			IdentityHashMap<Object, Boolean> visited) throws IntrospectionException, InvocationTargetException,
+			IllegalAccessException {
+		boolean tracked = !isXmlSimpleValue(entity.getClass());
+		if (tracked && visited.put(entity, Boolean.TRUE) != null) {
+			throw new IllegalArgumentException("XML 序列化遇到循環參照");
+		}
+
+		try {
+			for (PropertyDescriptor descriptor : Introspector.getBeanInfo(entity.getClass()).getPropertyDescriptors()) {
+				if (descriptor.getReadMethod() == null || "class".equals(descriptor.getName())) {
+					continue;
+				}
+				Object value = descriptor.getReadMethod().invoke(entity);
+				if (value == null) {
+					continue;
+				}
+				Element property = document.createElement(descriptor.getName());
+				if (isXmlSimpleValue(value.getClass())) {
+					property.setTextContent(String.valueOf(value));
+				} else {
+					appendXmlProperties(document, property, value, visited);
+				}
+				parent.appendChild(property);
+			}
+		} finally {
+			if (tracked) {
+				visited.remove(entity);
+			}
+		}
+	}
+
+	private static boolean isXmlSimpleValue(Class<?> type) {
+		return type.isPrimitive() || type.isEnum() || Number.class.isAssignableFrom(type)
+				|| CharSequence.class.isAssignableFrom(type) || Boolean.class.isAssignableFrom(type)
+				|| Character.class.isAssignableFrom(type) || Date.class.isAssignableFrom(type);
+	}
+
+	private static String xmlElementName(Class<?> type) {
+		String name = type.getName();
+		return name.substring(name.lastIndexOf('.') + 1).replace("$", "");
 	}
 
 	public static String toJSON(Object entity) throws CoreException {
 		String json = null;
 		try {
-			json = JSONSerializer.toJSON(entity).toString();
+			json = JsonUtils.toJSON(entity);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw new CoreException("to xml fail", e);

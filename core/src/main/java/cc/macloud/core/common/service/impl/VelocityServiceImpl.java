@@ -1,15 +1,10 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.service.impl.VelocityServiceImpl
-   Module Description   :
+   Module Description   : 共用基礎功能：服務實作
 
    Date Created      : 2008/3/14
    Original Author   : jeffma
-   Team              : 
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
+   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.service.impl;
 
@@ -25,8 +20,6 @@ import org.apache.velocity.VelocityContext;
 import org.apache.velocity.app.Velocity;
 import org.apache.velocity.app.VelocityEngine;
 import org.apache.velocity.exception.ResourceNotFoundException;
-import org.apache.velocity.tools.generic.DateTool;
-import org.apache.velocity.tools.generic.NumberTool;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,11 +30,13 @@ import cc.macloud.core.common.exception.CoreException;
 import cc.macloud.core.common.service.TemplateService;
 import cc.macloud.core.common.utils.DateUtils;
 import cc.macloud.core.common.utils.StringUtils;
+import cc.macloud.core.common.utils.TemplateDateTool;
+import cc.macloud.core.common.utils.TemplateNumberTool;
 import cc.macloud.core.message.entity.Mail;
 
 /**
  * @author jeffma
- * 
+ *
  */
 public class VelocityServiceImpl implements TemplateService {
 
@@ -112,7 +107,7 @@ public class VelocityServiceImpl implements TemplateService {
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see cc.macloud.core.template.service.TemplateService#format(java.lang.String, java.util.Map)
 	 */
 
@@ -150,7 +145,7 @@ public class VelocityServiceImpl implements TemplateService {
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see cc.macloud.core.template.service.TemplateService#formatByString(java.lang.String, java.lang.String[],
 	 * java.lang.Object[])
 	 */
@@ -173,7 +168,7 @@ public class VelocityServiceImpl implements TemplateService {
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see cc.macloud.core.template.service.TemplateService#formatByStringTemplate(java.lang.String, java.util.Map)
 	 */
 
@@ -223,10 +218,10 @@ public class VelocityServiceImpl implements TemplateService {
 			context.put("format", new SimpleDateFormat());
 		}
 		if (context.get("numberTool") == null) {
-			context.put("numberTool", new NumberTool());
+			context.put("numberTool", new TemplateNumberTool());
 		}
 		if (context.get("dateTool") == null) {
-			context.put("dateTool", new DateTool());
+			context.put("dateTool", new TemplateDateTool());
 		}
 		if (messageSource != null) {
 			context.put("messageSource", messageSource);

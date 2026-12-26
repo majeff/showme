@@ -1,15 +1,10 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.cms.content.entity.Content
-   Module Description   :
+   Module Description   : CMS 內容管理：資料模型
 
    Date Created      : 2012/5/16
    Original Author   : jeffma
-   Team              : 
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
+   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.cms.content.entity;
 
@@ -17,20 +12,20 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.MapKeyColumn;
-import javax.persistence.OneToMany;
-import javax.persistence.OrderBy;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapKeyColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
 
 import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.NotFound;
@@ -41,7 +36,7 @@ import cc.macloud.core.common.utils.DateUtils;
 
 /**
  * 動態表單
- * 
+ *
  * @author jeffma
  */
 @Entity
@@ -53,7 +48,7 @@ public class Content extends BaseEntity {
 
 	/**
 	 * 動態表單預設狀態
-	 * 
+	 *
 	 * @author jeffma
 	 */
 	public enum Status {
@@ -77,7 +72,7 @@ public class Content extends BaseEntity {
 	};
 
 	/**
-	 * 
+	 *
 	 */
 	public Content() {
 		super();
@@ -133,7 +128,7 @@ public class Content extends BaseEntity {
 	private int sortOrder = 500;
 
 	/**
-	 * 
+	 *
 	 */
 	public Content(ContentTemplate template) {
 		super();
@@ -336,7 +331,7 @@ public class Content extends BaseEntity {
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see java.lang.Object#toString()
 	 */
 	@Override

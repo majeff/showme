@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+	<appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+		<encoder>
+			<pattern>%d{HH:mm:ss.SSS} %5level %class{1}.%method:%line - %msg%n</pattern>
+		</encoder>
+	</appender>
+
+	<logger name="com" level="WARN"/>
+	<logger name="org" level="WARN"/>
+	<logger name="freemarker" level="WARN"/>
+	<logger name="cc.macloud.core" level="INFO"/>
+	<logger name="cc.macloud.core.account.service.impl" level="DEBUG"/>
+	<logger name="cc.macloud" level="DEBUG"/>
+	<logger name="org.springframework" level="WARN"/>
+	<root level="DEBUG">
+		<appender-ref ref="STDOUT"/>
+	</root>
+</configuration>

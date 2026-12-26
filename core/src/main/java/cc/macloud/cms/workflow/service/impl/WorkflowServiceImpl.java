@@ -1,15 +1,10 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.cms.workflow.service.impl.WorkflowServiceImpl
-   Module Description   :
+   Module Description   : CMS 工作流程：服務實作
 
    Date Created      : 2012/5/24
    Original Author   : jeffma
    Team              :
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.cms.workflow.service.impl;
 
@@ -75,6 +70,15 @@ public class WorkflowServiceImpl extends DomainServiceImpl<Workflow> implements 
 		CommonCriteria cri = new CommonCriteria();
 		cri.addEq("workflow", entity);
 		List<FlowNode> nodes = flowNodeDao.getList(cri, null);
+
+		// 先清除 workflow 對節點的階層關聯，避免刪除節點後再 cascade merge 已刪除實體。
+		entity = getDao().get(entity.getCode());
+		if (entity.getStartNode() != null) {
+			entity.setStartNode(null);
+			entity = super.save(entity);
+			getDao().flush();
+		}
+
 		flowNodeDao.deleteBatch(nodes);
 		super.delete(entity);
 	}

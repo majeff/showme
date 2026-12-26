@@ -42,21 +42,21 @@ function show_menuB(numB) {
 }
 
 function go_func(mainFunc, secFunc, url) {
-	$.cookie('menu.mainFunc', mainFunc);
-	$.cookie('menu.secFunc', secFunc);
+	CmsCookie.set('menu.mainFunc', mainFunc);
+	CmsCookie.set('menu.secFunc', secFunc);
 	//$("#mainFunc").html(mainFunc);
 	//$("#secFunc").html(secFunc);
 	document.location=url+'?mainFunc='+mainFunc+"&secFunc="+secFunc;
 }
 
 function show_menuC() {
-	if ($.cookie('menu.hidden') == 'false') {
-		$.cookie('menu.hidden', 'true');
+	if (CmsCookie.get('menu.hidden') == 'false') {
+		CmsCookie.set('menu.hidden', 'true');
 		$("#LeftBox").hide();
 		$("#RightBox").css('marginLeft', '0');
 		$("#Mobile").css('background', 'url(/images/center.gif)');
 	} else {
-		$.cookie('menu.hidden', 'false');
+		CmsCookie.set('menu.hidden', 'false');
 		$("#LeftBox").show();
 		$("#RightBox").css('marginLeft', '222px');
 		$("#Mobile").css('background', 'url(/images/center0.gif)');

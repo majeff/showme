@@ -12,6 +12,7 @@ xsi:schemaLocation="http://www.springframework.org/schema/beans
 	<security:http security="none" pattern="/images/**"/>
 	<security:http security="none" pattern="/login.do"/>
 	<security:http use-expressions="true" auto-config="true">
+		<security:csrf/>
 		<security:custom-filter ref="sidebarSecurityFilter" before="FILTER_SECURITY_INTERCEPTOR"/>
 		<security:intercept-url pattern="/**/*.do" access="hasRole('SYSTEM_USER')"/>
 		<security:form-login login-processing-url="/j_spring_security_check" login-page="/login.do"

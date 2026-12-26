@@ -1,18 +1,11 @@
-/*
- * ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
- * Module Name : cc.macloud.core.account.service.impl.UserServiceImpl
- * Module Description :
- *
- * Date Created : 2008/4/24
- * Original Author : jeffma
- * Team :
- * ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
- * MODIFICATION HISTORY
- * ------------------------------------------------------------------------------
- * Date Modified Modified by Comments
- * ------------------------------------------------------------------------------
- * ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
- */
+/* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+   Module Name          : cc.macloud.core.account.service.impl.UserServiceImpl
+   Module Description   : 帳號與授權：服務實作
+
+   Date Created      : 2008/4/24
+   Original Author   : jeffma
+   Team              :
+   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.service.impl;
 
 import java.io.Serializable;
@@ -183,7 +176,7 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 			user.setPassword(passwordEncoder.encode(newPassword));
 			user.setNeedChangePassword(false);
 			// 直接 update 不用 resetPermission
-			super.save(user);
+			user = super.save(user);
 		} else {
 			throw new CoreException("errors.account.user.password");
 		}
@@ -202,9 +195,9 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 		}
 		user.setPassword(passwordEncoder.encode(password));
 		user.setNeedChangePassword(true);
-		logger.debug("reset password, user:{}, password:{}", user.getLoginId(), password);
+		logger.debug("reset password, user:{}", user.getLoginId());
 		// 直接 update 不用 resetPermission
-		super.save(user);
+		user = super.save(user);
 		if (sendEmail) {
 			Map<String, Object> m = new HashMap<String, Object>();
 			m.put("userObj", user);
@@ -228,7 +221,7 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 		boolean update = false;
 
 		valid = passwordEncoder.matches(user.getPassword(), password);
-		logger.debug("userId:" + user.getUsername() + ",input:" + password + ",passwd:" + user.getPassword());
+		logger.debug("validate password, user:{}", user.getUsername());
 		if (valid && (user.getErrorCount() > 0)) {
 			user.setErrorCount(0);
 			update = true;

@@ -1,21 +1,16 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.account.web.UserAction
-   Module Description   :
+   Module Description   : 帳號與授權：Web 請求處理元件
 
    Date Created      : 2012/5/31
    Original Author   : jeffma
    Team              :
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.web;
 
 import java.util.List;
 
-import org.apache.commons.collections.ListUtils;
+import java.util.Collections;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -24,6 +19,7 @@ import org.springframework.validation.Errors;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import cc.macloud.core.account.entity.Group;
@@ -56,7 +52,7 @@ public class UserAction extends AbstractAction {
 	public String list(@ModelAttribute("qryForm") User qry, @ModelAttribute("pager") SimplePager pager, Errors result,
 			Model model) {
 		model.addAttribute("pager", new SimplePager());
-		model.addAttribute("users", ListUtils.EMPTY_LIST);
+		model.addAttribute("users", Collections.emptyList());
 		return returnList(model, null, null);
 	}
 
@@ -107,7 +103,7 @@ public class UserAction extends AbstractAction {
 		return returnEdit(model, user);
 	}
 
-	@RequestMapping(value = "/resetPwd/{loginId}.do")
+	@RequestMapping(value = "/resetPwd/{loginId}.do", method = RequestMethod.POST)
 	public String resetPassword(@PathVariable("loginId") String loginId, @ModelAttribute("user") User form,
 			Errors result, Model model) {
 		User user = userService.get(loginId);
@@ -120,7 +116,7 @@ public class UserAction extends AbstractAction {
 		return returnEdit(model, new User());
 	}
 
-	@RequestMapping(value = "/save/{loginId}.do")
+	@RequestMapping(value = "/save/{loginId}.do", method = RequestMethod.POST)
 	public String save(@PathVariable("loginId") String loginId, @ModelAttribute("user") User form, Errors result,
 			Model model) {
 		User user = userService.get(loginId);

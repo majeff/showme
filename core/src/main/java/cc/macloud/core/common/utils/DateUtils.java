@@ -1,3 +1,11 @@
+/* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+   Module Name          : cc.macloud.core.common.utils.DateUtils
+   Module Description   : 共用基礎功能：日期處理工具
+
+   Date Created      :
+   Original Author   :
+   Team              :
+   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.utils;
 
 import java.text.ParseException;

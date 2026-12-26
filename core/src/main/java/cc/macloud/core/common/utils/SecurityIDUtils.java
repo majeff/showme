@@ -1,3 +1,11 @@
+/* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+   Module Name          : cc.macloud.core.common.utils.SecurityIDUtils
+   Module Description   : 共用基礎功能：身分識別碼處理工具
+
+   Date Created      :
+   Original Author   :
+   Team              :
+   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.utils;
 
 import java.util.HashMap;

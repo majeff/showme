@@ -1,3 +1,11 @@
+/* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+   Module Name          : cc.macloud.core.common.utils.BytesUtils
+   Module Description   : 共用基礎功能：位元組資料處理工具
+
+   Date Created      :
+   Original Author   :
+   Team              :
+   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.utils;
 
 import java.io.ByteArrayInputStream;

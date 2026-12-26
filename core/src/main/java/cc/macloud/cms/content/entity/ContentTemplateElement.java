@@ -1,15 +1,10 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.cms.content.entity.ContentTemplateElement
-   Module Description   :
+   Module Description   : CMS 內容管理：資料模型
 
    Date Created      : 2012/5/16
    Original Author   : jeffma
-   Team              : 
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
+   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.cms.content.entity;
 
@@ -17,29 +12,28 @@ import java.io.Serializable;
 import java.util.Map;
 import java.util.TreeMap;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.FetchType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
-
-import net.sf.json.JSONObject;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 import org.hibernate.annotations.GenericGenerator;
 
 import cc.macloud.core.common.utils.StringUtils;
+import cc.macloud.core.common.utils.JsonUtils;
 
 /**
  * 動態表單欄位定義
- * 
+ *
  * @author jeffma
- * 
+ *
  */
 @Entity
 @Table(name = "CMS_TEMP_ELEMENT", uniqueConstraints = @UniqueConstraint(columnNames = { "TEMP_CODE", "ELEMENT_CODE" }))
@@ -105,7 +99,7 @@ public class ContentTemplateElement implements Serializable {
 	private String jsonMenu;
 
 	/**
-	 * 
+	 *
 	 */
 	public ContentTemplateElement() {
 		super();
@@ -321,21 +315,11 @@ public class ContentTemplateElement implements Serializable {
 	}
 
 	public String[] getLabels() {
-		String[] result = new String[] {};
-		if (StringUtils.isNotBlank(jsonMenu)) {
-			JSONObject json = JSONObject.fromObject(jsonMenu);
-			result = (String[]) json.getJSONArray("labels").toArray(result);
-		}
-		return result;
+		return StringUtils.isNotBlank(jsonMenu) ? JsonUtils.readStringArray(jsonMenu, "labels") : new String[] {};
 	}
 
 	public String[] getValues() {
-		String[] result = new String[] {};
-		if (StringUtils.isNotBlank(jsonMenu)) {
-			JSONObject json = JSONObject.fromObject(jsonMenu);
-			result = (String[]) json.getJSONArray("values").toArray(result);
-		}
-		return result;
+		return StringUtils.isNotBlank(jsonMenu) ? JsonUtils.readStringArray(jsonMenu, "values") : new String[] {};
 	}
 
 	public Map<String, String> getLabelValueMap() {

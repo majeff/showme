@@ -1,8 +1,4 @@
-<%@ taglib uri='http://java.sun.com/jsp/jstl/core' prefix="c"%><%@ 
-	page language="java"
-	contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%><%@ 
-	taglib prefix="spring"
-	uri="http://www.springframework.org/tags"%>
+<%@ taglib uri='jakarta.tags.core' prefix="c" %><%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %><%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %><%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <html>
 <head>
@@ -44,6 +40,7 @@ body {
 					<tr>
 						<td height="95">
 							<form action="/cms/j_spring_security_check" name="login" method="post">
+								<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
 								<table width="100%" border="0" cellspacing="0" cellpadding="0">
 									<tr>
 										<td width="424" height="95" background="/images/login_06.gif">&nbsp;</td>

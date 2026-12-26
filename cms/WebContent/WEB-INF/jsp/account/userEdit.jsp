@@ -1,14 +1,4 @@
-<%@page import="cc.macloud.core.account.utils.AdminHelper"%><%@ 
-	taglib uri='http://java.sun.com/jsp/jstl/core'
-	prefix="c"%><%@ 
-	taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%><%@ 
-	taglib prefix="spring"
-	uri="http://www.springframework.org/tags"%><%@ 
-	taglib prefix="form" uri="http://www.springframework.org/tags/form"%><%@ 
-	taglib prefix="utils"
-	uri="/WEB-INF/tld/showmoney.tld"%><%@ 
-	page language="java" contentType="text/html; charset=UTF-8"
-	pageEncoding="UTF-8"%>
+<%@ page import="cc.macloud.core.account.utils.AdminHelper" %><%@ taglib uri='jakarta.tags.core' prefix="c" %><%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %><%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %><%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %><%@ taglib prefix="utils" uri="/WEB-INF/tld/showmoney.tld" %><%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 
 <div class="contenttable">
 	<form:form method="post" commandName="user">
@@ -38,7 +28,7 @@
 					<td><spring:message code="msg.account.user.loginId" /></td>
 					<td><c:if test="${empty user.loginId}">
 							<form:input path="loginId" />
-						</c:if> <c:if test="${!empty user.loginId}">${user.loginId}<form:hidden path="loginId" />
+						</c:if> <c:if test="${!empty user.loginId}"><c:out value="${user.loginId}" escapeXml="true" /><form:hidden path="loginId" />
 						</c:if></td>
 				</tr>
 				<tr>
@@ -77,13 +67,13 @@
 				</tr>
 				<tr>
 					<td><spring:message code="msg.account.user.credentialsExpireDate" /></td>
-					<td><input type="text" name="credentialsExpireDate" class="jqDateTimePicker"
-						value="<fmt:formatDate pattern="yyyy-MM-dd HH:mm" value="${user.credentialsExpireDate}"/>"></td>
+					<td><input type="datetime-local" step="600" name="credentialsExpireDate"
+						value="<fmt:formatDate pattern="yyyy-MM-dd'T'HH:mm" value="${user.credentialsExpireDate}"/>"></td>
 				</tr>
 				<tr>
 					<td><spring:message code="msg.account.user.accountExpireDate" /></td>
-					<td><input type="text" name="accountExpireDate" class="jqDateTimePicker"
-						value="<fmt:formatDate pattern="yyyy-MM-dd HH:mm" value="${user.accountExpireDate}"/>"></td>
+					<td><input type="datetime-local" step="600" name="accountExpireDate"
+						value="<fmt:formatDate pattern="yyyy-MM-dd'T'HH:mm" value="${user.accountExpireDate}"/>"></td>
 				</tr>
 			</tbody>
 		</table>

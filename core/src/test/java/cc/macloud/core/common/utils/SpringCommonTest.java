@@ -1,15 +1,10 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.utils.SpringCommonTest
-   Module Description   :
+   Module Description   : Spring 共用基礎功能測試
 
    Date Created      : 2008/12/24
    Original Author   : jeffma
    Team              :
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.utils;
 
@@ -24,8 +19,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import cc.macloud.core.account.entity.User;
 
 /**
- * @author jeffma
+ * 提供 Spring 整合測試共用的應用程式內容與認證初始化。
  *
+ * @author jeffma
  */
 @Ignore
 public class SpringCommonTest {
@@ -35,27 +31,28 @@ public class SpringCommonTest {
 	private static SessionFactory sessionFactory;
 	protected static ClassPathXmlApplicationContext ctx = null;
 
+	/**
+	 * 載入 Spring 測試設定並初始化測試使用者的認證內容。
+	 *
+	 * @throws org.springframework.beans.BeansException 載入 Spring 設定失敗時拋出
+	 */
 	public static void configCtx() {
-		try {
-			ctx = new ClassPathXmlApplicationContext(new String[] { "classpath*:conf/applicationContext.xml",
-					"classpath*:conf/applicationContext-*.xml" });
-			String username = System.getenv("USERNAME");
-			if (StringUtils.isBlank(username)) {
-				username = System.getenv("USER");
-			}
-			if (StringUtils.isBlank(username)) {
-				username = "test00";
-			}
-			if ((ctx != null) && (ctx.getBean(SessionFactory.class) != null)) {
-				sessionFactory = ctx.getBean(SessionFactory.class);
-			}
-			User tester = new User(username);
-			tester.setGroupCode("A-00-000-000");
-			SecurityContextHolder.getContext()
-					.setAuthentication(new UsernamePasswordAuthenticationToken(tester, "password"));
-		} catch (Throwable e) {
-			e.printStackTrace();
+		ctx = new ClassPathXmlApplicationContext(new String[] { "classpath*:conf/applicationContext.xml",
+				"classpath*:conf/applicationContext-*.xml" });
+		String username = System.getenv("USERNAME");
+		if (StringUtils.isBlank(username)) {
+			username = System.getenv("USER");
 		}
+		if (StringUtils.isBlank(username)) {
+			username = "test00";
+		}
+		if (ctx.getBean(SessionFactory.class) != null) {
+			sessionFactory = ctx.getBean(SessionFactory.class);
+		}
+		User tester = new User(username);
+		tester.setGroupCode("A-00-000-000");
+		SecurityContextHolder.getContext()
+				.setAuthentication(new UsernamePasswordAuthenticationToken(tester, "password"));
 	}
 
 //	@Before

@@ -1,18 +1,11 @@
-/*
- * ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
- * Module Name : cc.macloud.core.account.service.UserService
- * Module Description :
- *
- * Date Created : Apr 16, 2008
- * Original Author : jeffma
- * Team :
- * ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
- * MODIFICATION HISTORY
- * ------------------------------------------------------------------------------
- * Date Modified Modified by Comments
- * ------------------------------------------------------------------------------
- * ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
- */
+/* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+   Module Name          : cc.macloud.core.account.service.UserService
+   Module Description   : 帳號與授權：服務介面
+
+   Date Created      : 2008/4/16
+   Original Author   : jeffma
+   Team              :
+   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.service;
 
 import java.util.List;

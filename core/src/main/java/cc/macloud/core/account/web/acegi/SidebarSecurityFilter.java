@@ -1,15 +1,10 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.account.web.acegi.SidebarSecurityFilter
-   Module Description   :
+   Module Description   : 帳號與授權：安全認證與授權元件
 
    Date Created      : 2011/4/21
    Original Author   : jeffma
    Team              :
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.web.acegi;
 
@@ -46,7 +41,7 @@ public class SidebarSecurityFilter extends GenericFilterBean {
 
 	protected final Logger logger = LoggerFactory.getLogger(getClass());
 
-	@Autowired(required = false)
+	@Autowired
 	private SidebarService sidebarService;
 	/** sidebarLastModify, 蝝���� sidebar entity 銝� modifyDate ������ */
 	private Date sidebarLastModify = new Date(100l);;
@@ -82,36 +77,33 @@ public class SidebarSecurityFilter extends GenericFilterBean {
 	 */
 	public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain) throws IOException,
 			ServletException {
-		try {
-			HttpServletRequest request = (HttpServletRequest) req;
-			HttpServletResponse response = (HttpServletResponse) res;
-			User user = AdminHelper.getUser();
-			if ((user != null) && (sidebarService != null)) {
-				String url = request.getRequestURI();
-				logger.debug("user:{},url:{}", new Object[] { user.getUsername(), url });
-				List sideBars = sidebarService.getTop();
-				req.setAttribute("sideBars", sideBars);
-				if (sidebarService.getLastModify().after(sidebarLastModify)) {
-					sidebarLastModify = sidebarService.getLastModify();
-					permissionMap = rebuildRequestMap(sideBars);
-				}
+		HttpServletRequest request = (HttpServletRequest) req;
+		HttpServletResponse response = (HttpServletResponse) res;
+		User user = AdminHelper.getUser();
+		if (user != null) {
+			String url = request.getRequestURI();
+			logger.debug("user:{},url:{}", new Object[] { user.getUsername(), url });
+			List sideBars = sidebarService.getTop();
+			req.setAttribute("sideBars", sideBars);
+			if (sidebarService.getLastModify().after(sidebarLastModify)) {
+				sidebarLastModify = sidebarService.getLastModify();
+				permissionMap = rebuildRequestMap(sideBars);
+			}
 
-				url = StringUtils.removeStart(url, request.getContextPath());
-				for (String checkUrl : permissionMap.keySet()) {
-					if (url.startsWith(checkUrl) && StringUtils.isNotBlank(permissionMap.get(checkUrl))) {
-						boolean hasPermission = AdminHelper.hasPermissions(user, permissionMap.get(checkUrl));
+			url = StringUtils.removeStart(url, request.getContextPath());
+			for (String checkUrl : permissionMap.keySet()) {
+				if (url.startsWith(checkUrl) && StringUtils.isNotBlank(permissionMap.get(checkUrl))) {
+					boolean hasPermission = AdminHelper.hasPermissions(user, permissionMap.get(checkUrl));
 
-						if (!hasPermission) {
-							logger.error("�����, user:" + user.getUsername() + ",url:" + url + ",permission:"
-									+ permissionMap.get(checkUrl));
-							response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "User " + user.getUsername()
-									+ " not permission");
-						}
+					if (!hasPermission) {
+						logger.error("�����, user:" + user.getUsername() + ",url:" + url + ",permission:"
+								+ permissionMap.get(checkUrl));
+						response.sendError(HttpServletResponse.SC_FORBIDDEN, "User " + user.getUsername()
+								+ " not permission");
+						return;
 					}
 				}
 			}
-		} catch (Exception e) {
-			e.printStackTrace();
 		}
 		chain.doFilter(req, res);
 	}

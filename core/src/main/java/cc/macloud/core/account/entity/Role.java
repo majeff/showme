@@ -1,42 +1,35 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
- Module Name          : cc.macloud.core.account.entity.Role
- Module Description   :
+   Module Name          : cc.macloud.core.account.entity.Role
+   Module Description   : 帳號與授權：資料模型
 
- Date Created      : Apr 16, 2008
- Original Author   : jeffma
- Team              : 
- ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
- MODIFICATION HISTORY
- ------------------------------------------------------------------------------
- Date Modified       Modified by       Comments
- ------------------------------------------------------------------------------
- ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
+   Date Created      : 2008/4/16
+   Original Author   : jeffma
+   Team              :
+   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.entity;
 
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.persistence.Cacheable;
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.FetchType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.JoinTable;
-import javax.persistence.ManyToOne;
-import javax.persistence.MapKeyColumn;
-import javax.persistence.OneToMany;
-import javax.persistence.Table;
+import jakarta.persistence.Cacheable;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapKeyColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 
-import org.apache.commons.lang.builder.ToStringBuilder;
-import org.apache.commons.lang.builder.ToStringStyle;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
 import org.hibernate.annotations.GenericGenerator;
-import org.hibernate.annotations.NotFound;
-import org.hibernate.annotations.NotFoundAction;
 
 import cc.macloud.core.common.entity.BaseEntity;
 
@@ -95,7 +88,6 @@ public class Role extends BaseEntity {
 	@OneToMany(cascade = { CascadeType.ALL }, fetch = FetchType.EAGER)
 	@MapKeyColumn(name = "MAP_KEY", length = 30, nullable = false)
 	@JoinTable(name = "CORE_ACC_ROLE_PERMISSION", joinColumns = @JoinColumn(name = "ROLE_KEY"), inverseJoinColumns = @JoinColumn(name = "PERMISSION_KEY"))
-	@NotFound(action = NotFoundAction.IGNORE)
 	private Map<String, Permission> permissions;
 
 	/** default constructors */

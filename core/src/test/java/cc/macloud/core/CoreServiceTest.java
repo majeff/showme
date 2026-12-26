@@ -1,24 +1,28 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.CoreServiceTest
-   Module Description   :
+   Module Description   : Core 服務測試
 
    Date Created      : 2012/5/23
    Original Author   : jeffma
    Team              :
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core;
 
-import static org.junit.Assert.fail;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
-import org.apache.commons.lang.math.RandomUtils;
+import java.io.Serializable;
+import java.util.Arrays;
+import java.util.concurrent.ThreadLocalRandom;
 import org.junit.BeforeClass;
 import org.junit.Test;
+import org.springframework.orm.jpa.SharedEntityManagerCreator;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
+import cc.macloud.core.account.dao.impl.UserDaoImpl;
 import cc.macloud.core.account.entity.Group;
 import cc.macloud.core.account.entity.Permission;
 import cc.macloud.core.account.entity.Role;
@@ -30,12 +34,16 @@ import cc.macloud.core.account.service.RoleService;
 import cc.macloud.core.account.service.SidebarService;
 import cc.macloud.core.account.service.UserService;
 import cc.macloud.core.common.entity.Menu;
+import cc.macloud.core.common.dao.impl.JpaObjectDaoImpl;
 import cc.macloud.core.common.service.MenuService;
 import cc.macloud.core.common.service.ThreadService;
 import cc.macloud.core.common.utils.SpringCommonTest;
 import cc.macloud.core.common.utils.StringUtils;
+import cc.macloud.core.common.utils.dao.CommonCriteria;
 import cc.macloud.core.message.entity.Mail;
 import cc.macloud.core.message.service.MailService;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
 
 /**
  * @author jeffma
@@ -49,6 +57,112 @@ public class CoreServiceTest extends SpringCommonTest {
 	@BeforeClass
 	public static void setUpBeforeClass() throws Exception {
 		configCtx();
+	}
+
+	/**
+	 * 驗證查詢參數、分頁、對照表與交易回滾。
+	 *
+	 * @throws Exception 初始化資料存取物件失敗時拋出
+	 */
+	@Test
+	public void testJpaCriteriaAndRollback() throws Exception {
+		EntityManagerFactory factory = ctx.getBean(EntityManagerFactory.class);
+		EntityManager entityManager = SharedEntityManagerCreator.createSharedEntityManager(factory);
+		JpaObjectDaoImpl<Permission> dao = new JpaObjectDaoImpl<>(Permission.class.getName());
+		dao.setEntityManagerFactory(factory);
+		TransactionTemplate transaction = new TransactionTemplate(ctx.getBean(PlatformTransactionManager.class));
+		transaction.executeWithoutResult(status -> {
+			dao.saveOrUpdate(new Permission("DAO_TEST_A", "first", Permission.Type.OTHER));
+			dao.saveOrUpdate(new Permission("DAO_TEST_B", "second", Permission.Type.OTHER));
+			entityManager.flush();
+
+			CommonCriteria criteria = new CommonCriteria()
+					.addEq("type", Permission.Type.OTHER)
+					.addRlike("key", "DAO_TEST_")
+					.addIn("key", Arrays.<Serializable>asList("DAO_TEST_A", "DAO_TEST_B"));
+			assertEquals(2, dao.getListSize(criteria).intValue());
+			assertEquals(2, dao.getListPageable(criteria, null, 0, -1).size());
+			assertEquals(1, dao.getListPageable(criteria, null, 0, 1).size());
+			assertEquals("DAO_TEST_A", dao.getMap("key", criteria, null).get("DAO_TEST_A").getKey());
+			assertTrue(dao.getList(null, null).size() >= 2);
+			assertTrue(dao.getList(new CommonCriteria(), null).size() >= 2);
+			assertTrue(dao.getList(new CommonCriteria().addEq("description", null), null).isEmpty());
+			assertTrue(dao.getList(new CommonCriteria().addNe("description", null), null).size() >= 2);
+			status.setRollbackOnly();
+		});
+		assertNull(dao.get("OTHER_DAO_TEST_A"));
+	}
+
+	/**
+	 * 驗證角色類型、代碼與其他條件同時篩選使用者。
+	 *
+	 * @throws Exception 初始化資料存取物件失敗時拋出
+	 */
+	@Test
+	public void testJpaDetachedMergeDeleteAndBatchRollback() throws Exception {
+		EntityManagerFactory factory = ctx.getBean(EntityManagerFactory.class);
+		JpaObjectDaoImpl<Permission> dao = new JpaObjectDaoImpl<>(Permission.class.getName());
+		dao.setEntityManagerFactory(factory);
+		TransactionTemplate transaction = new TransactionTemplate(ctx.getBean(PlatformTransactionManager.class));
+
+		Permission managed = transaction.execute(status -> dao.saveOrUpdate(
+				new Permission("DAO_MERGE", "before", Permission.Type.OTHER)));
+		managed.setDescription("after");
+		Permission merged = transaction.execute(status -> dao.update(managed));
+		assertEquals("after", merged.getDescription());
+
+		transaction.executeWithoutResult(status -> {
+			dao.saveOrUpdateBatch(Arrays.asList(
+					new Permission("DAO_BATCH_A", "batch-a", Permission.Type.OTHER),
+					new Permission("DAO_BATCH_B", "batch-b", Permission.Type.OTHER)));
+			dao.flush();
+			assertEquals(2, dao.getList(new CommonCriteria().addRlike("key", "DAO_BATCH_"), null).size());
+			dao.deleteByPK(merged.getName());
+			dao.flush();
+			assertNull(dao.get(merged.getName()));
+			status.setRollbackOnly();
+		});
+		assertNotNull(dao.get(merged.getName()));
+		assertEquals(0, dao.getListSize(new CommonCriteria().addRlike("key", "DAO_BATCH_")).intValue());
+		transaction.executeWithoutResult(status -> dao.deleteByPK(merged.getName()));
+	}
+
+	/**
+	 * 驗證角色類型、代碼與其他條件同時篩選使用者。
+	 *
+	 * @throws Exception 初始化資料存取物件失敗時拋出
+	 */
+	@Test
+	public void testJpaRoleQueryParameters() throws Exception {
+		EntityManagerFactory factory = ctx.getBean(EntityManagerFactory.class);
+		EntityManager entityManager = SharedEntityManagerCreator.createSharedEntityManager(factory);
+		UserDaoImpl dao = new UserDaoImpl();
+		dao.setEntityManagerFactory(factory);
+		TransactionTemplate transaction = new TransactionTemplate(ctx.getBean(PlatformTransactionManager.class));
+		transaction.executeWithoutResult(status -> {
+			Group group = new Group("DAO_TEST", "test");
+			entityManager.persist(group);
+			Role role = group.getRole();
+			Role managerRole = group.getManager();
+			User user = new User("dao-test-user");
+			user.setPassword("test");
+			user.setGroup(group);
+			user.getRoles().add(role);
+			user.getRoles().add(managerRole);
+			entityManager.persist(user);
+			entityManager.flush();
+
+			CommonCriteria criteria = new CommonCriteria().addEq("loginId", "dao-test-user");
+			assertEquals(1, dao.getByRole(role).size());
+			assertEquals(1, dao.getListPageableByRole(criteria, new String[] { "loginId asc" }, 0, -1,
+					Role.Type.GROUP, "DAO_TEST").size());
+			assertEquals(1, dao.getListSizeByRole(criteria, Role.Type.GROUP, "DAO_TEST").intValue());
+			assertEquals(1, dao.getListPageableByRole(criteria, null, 0, -1,
+					Role.Type.MANAGER, "DAO_TEST").size());
+			assertEquals(1, dao.getListSizeByRole(criteria, Role.Type.MANAGER, "DAO_TEST").intValue());
+			assertEquals(0, dao.getListSizeByRole(criteria, Role.Type.MANAGER, "MISSING").intValue());
+			status.setRollbackOnly();
+		});
 	}
 
 	/**
@@ -87,7 +201,7 @@ public class CoreServiceTest extends SpringCommonTest {
 		Permission p = permissionService.get("USER", Permission.Type.SYSTEM);
 		if (p == null) {
 			p = new Permission("USER", "可登入会员", Permission.Type.SYSTEM);
-			permissionService.save(p);
+			p = permissionService.save(p);
 		}
 
 		GroupService groupService = ctx.getBean(GroupService.class);
@@ -155,25 +269,25 @@ public class CoreServiceTest extends SpringCommonTest {
 	public void testCRUDRole() {
 		RoleService roleService = ctx.getBean(RoleService.class);
 		Role r = new Role("TEST1", "測試1", Role.Type.OTHER);
-		roleService.save(r);
+		r = roleService.save(r);
 		logger.debug("role:{}", StringUtils.toJSON(r));
 
 		r.setDescription("測試測試");
-		roleService.save(r);
+		r = roleService.save(r);
 		logger.debug("role:{}", StringUtils.toJSON(r));
 
 		PermissionService permissionService = ctx.getBean(PermissionService.class);
-		Permission p = null;
-		if (permissionService.get("TEST1") == null) {
+		Permission p = permissionService.get("TEST1");
+		if (p == null) {
 			p = new Permission("TEST1", "測試1", Permission.Type.OTHER);
-			permissionService.save(p);
+			p = permissionService.save(p);
 		}
 		r.getPermissions().put("TEST1", p);
-		roleService.save(r);
+		r = roleService.save(r);
 		logger.debug("role:{}", StringUtils.toJSON(r));
 
 		r.getPermissions().remove("TEST1");
-		roleService.save(r);
+		r = roleService.save(r);
 		logger.debug("role:{}", StringUtils.toJSON(r));
 
 		roleService.delete(r);
@@ -183,11 +297,11 @@ public class CoreServiceTest extends SpringCommonTest {
 	public void testCRUDGroup() {
 		GroupService groupService = ctx.getBean(GroupService.class);
 		Group g = new Group("TEST1", "測試1");
-		groupService.save(g);
+		g = groupService.save(g);
 		logger.debug("group:{}", StringUtils.toJSON(g));
 
 		g.setDescription("測試測試");
-		groupService.save(g);
+		g = groupService.save(g);
 		logger.debug("group:{}", StringUtils.toJSON(g));
 
 		groupService.delete(g);
@@ -197,24 +311,24 @@ public class CoreServiceTest extends SpringCommonTest {
 	public void testCRUDMenu() {
 		MenuService menuService = ctx.getBean(MenuService.class);
 		Menu m = new Menu("TEST", "測試");
-		menuService.save(m);
+		m = menuService.save(m);
 		logger.debug("menu:{}", m);
 
 		m.setDescription("測試測試");
-		menuService.save(m);
+		m = menuService.save(m);
 		logger.debug("menu:{}", m);
 
 		m.addOption("OPT1", "測試OPT1");
-		menuService.save(m);
+		m = menuService.save(m);
 		logger.debug("menu:{}", m);
 
 		m.getOptions().values().iterator().next().setMemo1("OPT1 meno1");
 		m.addOption("OPT2", "測試OPT2");
-		menuService.save(m);
+		m = menuService.save(m);
 		logger.debug("menu:{}", m);
 
 		m.getOptions().remove("OPT1");
-		menuService.save(m);
+		m = menuService.save(m);
 		logger.debug("menu:{}", m);
 
 		menuService.delete(m);
@@ -234,7 +348,7 @@ public class CoreServiceTest extends SpringCommonTest {
 		ThreadService threadService = ctx.getBean(ThreadService.class);
 		threadService.setTimeout(5);
 		for (int i = 0; i < 10; i++) {
-			int sleep = RandomUtils.nextInt(12);
+			int sleep = ThreadLocalRandom.current().nextInt(12);
 			threadService.executeInBackground(new TestSleepJob("job" + i, sleep));
 		}
 		for (int i = 0; i < 12; i++) {
@@ -254,7 +368,8 @@ public class CoreServiceTest extends SpringCommonTest {
 	 */
 	@Test
 	public void testGetByRole() {
-		fail("Not yet implemented");
+		UserService service = ctx.getBean(UserService.class);
+		assertEquals(0, service.getByRole("DAO_ROLE_MISSING", Role.Type.OTHER, null).size());
 	}
 
 	/**

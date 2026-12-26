@@ -1,15 +1,10 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.content.web.ContentAction
-   Module Description   :
+   Module Description   : CMS 內容管理：Web 請求處理元件
 
    Date Created      : 2012/5/31
    Original Author   : jeffma
    Team              :
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.cms.content.web;
 
@@ -17,13 +12,14 @@ import java.security.KeyRep.Type;
 import java.util.Calendar;
 import java.util.List;
 
-import org.apache.commons.collections.ListUtils;
+import java.util.Collections;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.Errors;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -58,7 +54,7 @@ public class ContentAction extends AbstractAction {
 	@RequestMapping(value = "/list/{templateCode}.do")
 	public String list(@PathVariable("templateCode") String templateCode, Model model) {
 		model.addAttribute("pager", new SimplePager());
-		model.addAttribute("objs", ListUtils.EMPTY_LIST);
+		model.addAttribute("objs", Collections.emptyList());
 
 		model.addAttribute("templateCode", templateCode);
 		return returnList(model, templateCode, null, null);
@@ -116,11 +112,15 @@ public class ContentAction extends AbstractAction {
 		return returnEdit(model, template, new Content(template));
 	}
 
-	@RequestMapping(value = "/save/{templateCode}/{contentUuid}.do")
+	@RequestMapping(value = "/save/{templateCode}/{contentUuid}.do", method = RequestMethod.POST)
 	public String save(@PathVariable("templateCode") String templateCode,
 			@PathVariable("contentUuid") String contentUuid, @ModelAttribute("content") Content form, Errors error,
 			Model model) {
 		ContentTemplate template = contentTemplateService.get(templateCode);
+		beanValidator.validate(form, error);
+		if (error.hasErrors()) {
+			return returnEdit(model, template, form);
+		}
 
 		Content content = null;
 		if (StringUtils.isNotBlank(form.getUuid())) {
@@ -152,7 +152,7 @@ public class ContentAction extends AbstractAction {
 		return returnView(model, template, content);
 	}
 
-	@RequestMapping(value = "/delete/{templateCode}/{contentUuid}.do")
+	@RequestMapping(value = "/delete/{templateCode}/{contentUuid}.do", method = RequestMethod.POST)
 	public String delete(@PathVariable("templateCode") String templateCode,
 			@PathVariable("contentUuid") String contentUuid, Model model) {
 		Content content = null;
@@ -163,7 +163,7 @@ public class ContentAction extends AbstractAction {
 		return returnList(model, templateCode, null, null);
 	}
 
-	@RequestMapping(value = "/publish/{templateCode}/{contentUuid}.do")
+	@RequestMapping(value = "/publish/{templateCode}/{contentUuid}.do", method = RequestMethod.POST)
 	public String publish(@PathVariable("templateCode") String templateCode,
 			@PathVariable("contentUuid") String contentUuid, @RequestParam(value = "actionCode") String actionCode,
 			@RequestParam(value = "publishCommand", required = false) String command, Model model) {

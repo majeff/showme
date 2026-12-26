@@ -1,24 +1,27 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.cms.CmsServiceTest
-   Module Description   :
+   Module Description   : CMS 服務測試
 
    Date Created      : 2012/5/25
    Original Author   : jeffma
    Team              :
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   MODIFICATION HISTORY
-   ------------------------------------------------------------------------------
-   Date Modified       Modified by       Comments
-   ------------------------------------------------------------------------------
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.cms;
 
-import net.sf.json.JSONArray;
-import net.sf.json.JSONObject;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
-import org.apache.velocity.tools.generic.NumberTool;
+import cc.macloud.core.common.utils.TemplateNumberTool;
 import org.junit.BeforeClass;
+import org.junit.FixMethodOrder;
 import org.junit.Test;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+import org.junit.runners.MethodSorters;
 
 import cc.macloud.cms.content.entity.Content;
 import cc.macloud.cms.content.entity.ContentTemplate;
@@ -31,11 +34,13 @@ import cc.macloud.cms.workflow.entity.FlowNode;
 import cc.macloud.cms.workflow.entity.Workflow;
 import cc.macloud.cms.workflow.service.WorkflowService;
 import cc.macloud.core.common.utils.SpringCommonTest;
+import cc.macloud.core.common.utils.JsonUtils;
 
 /**
  * @author jeffma
  *
  */
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
 public class CmsServiceTest extends SpringCommonTest {
 
 	/**
@@ -58,15 +63,16 @@ public class CmsServiceTest extends SpringCommonTest {
 		FlowNode node1 = new FlowNode(obj, Content.Status.EDITING.getDesc(), Content.Status.EDITING.getCode());
 		obj.setStartNode(node1);
 
-		service.save(obj);
+		obj = service.save(obj);
+		node1 = obj.getStartNode();
 
 		FlowNode node2 = new FlowNode(obj, Content.Status.PUBLISH.getDesc(), Content.Status.PUBLISH.getCode());
-		service.saveNode(node2);
+		node2 = service.saveNode(node2);
 		FlowAction action1 = new FlowAction(node2, node2.getStatus(), "TEST2");
 		node1.addAction(action1);
 
 		obj.setDescription("測試測試");
-		service.save(obj);
+		obj = service.save(obj);
 
 		service.delete(obj);
 	}
@@ -79,15 +85,13 @@ public class CmsServiceTest extends SpringCommonTest {
 			obj = new Workflow("PUBLISH_DIRECT", "直接發佈");
 		}
 		FlowNode node1 = new FlowNode(obj, Content.Status.EDITING.getDesc(), Content.Status.EDITING.getCode());
-		FlowNode node2 = null;
-		if ((obj.getStartNode() != null) && obj.getStartNode().getStatus().equals(Content.Status.PUBLISH.getCode())) {
-			node2 = obj.getStartNode();
-		} else {
-			node2 = new FlowNode(obj, Content.Status.PUBLISH.getDesc(), Content.Status.PUBLISH.getCode());
-		}
+		obj.setStartNode(node1);
+		obj = service.save(obj);
+		node1 = obj.getStartNode();
+		FlowNode node2 = service.saveNode(
+				new FlowNode(obj, Content.Status.PUBLISH.getDesc(), Content.Status.PUBLISH.getCode()));
 		FlowAction action1 = new FlowAction(node2, "publish", Content.Status.PUBLISH.getDesc());
 		node1.addAction(action1);
-		obj.setStartNode(node1);
 
 		service.save(obj);
 	}
@@ -142,18 +146,28 @@ public class CmsServiceTest extends SpringCommonTest {
 	}
 
 	@Test
-	public void test2() {
+	public void test2SaveAndPublishContent() {
 		ContentService service = ctx.getBean(ContentService.class);
 		ContentTemplateService tempService = ctx.getBean(ContentTemplateService.class);
 		ContentTemplate template = tempService.get("COMP_ANNOUNCE");
-		NumberTool numTool = new NumberTool();
-		for (int i = 2; i < 100; i++) {
+		TemplateNumberTool numTool = new TemplateNumberTool();
+		for (int i = 2; i < 5; i++) {
+			String expected = "測試" + numTool.format("000", i);
 			Content content = new Content(template);
-			content.setTitle("測試" + numTool.format("000", i));
-			content.getElements().get("body").setClob("測試" + numTool.format("000", i));
-			service.save(content);
+			content.setTitle(expected);
+			content.getElements().get("body").setClob(expected);
+			content = service.save(content);
+			assertNotNull(content.getUuid());
 
-			service.publish(content, null, "save & publish");
+			Content published = service.publish(content, "publish", "save & publish");
+			Content persisted = service.get(published.getUuid());
+			assertNotNull(persisted);
+			assertEquals(Content.Status.PUBLISH.getCode(), persisted.getStatus());
+			assertEquals(expected, persisted.getTitle());
+			assertEquals(expected, persisted.getElements().get("body").getClob());
+			assertFalse(persisted.isDelete());
+			assertNotNull(persisted.getElements().get("body").getUuid());
+			assertTrue(service.getPublishSize("COMP_ANNOUNCE").intValue() >= 1);
 		}
 	}
 
@@ -163,19 +177,15 @@ public class CmsServiceTest extends SpringCommonTest {
 	 */
 	@Test
 	public void testCreateContent() {
-		JSONObject json = new JSONObject();
-		JSONArray labels = new JSONArray();
-		JSONArray values = new JSONArray();
+		Map<String, Object> json = new LinkedHashMap<>();
+		List<String> labels = new ArrayList<>();
+		List<String> values = new ArrayList<>();
 		for (int i = 1; i <= 5; i++) {
 			labels.add("label" + i);
 			values.add("value" + i);
 		}
-		json.accumulate("labels", labels);
-		json.accumulate("values", values);
-		// .key("labels").array().object().key("l1").value("lable1").endObject().object().key("l2").value("lable2")
-		// .endObject().endArray();
-		// build.key("values").array().object().key("v1").value("value1").endObject().object().key("v2").value("value2")
-		// .endObject().endArray();
-		System.out.println("json:" + json.toString());
+		json.put("labels", labels);
+		json.put("values", values);
+		System.out.println("json:" + JsonUtils.toJSON(json));
 	}
 }
