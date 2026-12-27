@@ -119,9 +119,10 @@ public class ContentAction extends AbstractAction {
 		}
 
 		Content content = null;
-		if (StringUtils.isNotBlank(form.getUuid())) {
-			content = contentService.get(form.getUuid());
-		} else {
+		if (StringUtils.isNotBlank(contentUuid)) {
+			content = contentService.get(contentUuid);
+		}
+		if (content == null) {
 			content = new Content(template);
 		}
 		try {

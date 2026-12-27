@@ -111,8 +111,8 @@ public class ContentServiceImpl extends DomainServiceImpl<Content> implements Co
 				} else if ((content.getElements().get(te.getCode()) != null)
 						&& (parent.getElements().get(te.getCode()) == null)) {
 					ContentElement ce = new ContentElement(parent, te);
-					BeanUtils.copyProperties(content.getElements().get(te.getCode()),
-							parent.getElements().get(te.getCode()), new String[] { "content", "uuid" });
+					BeanUtils.copyProperties(content.getElements().get(te.getCode()), ce,
+							new String[] { "content", "uuid" });
 					parent.addElement(ce);
 				} else if ((content.getElements().get(te.getCode()) == null)
 						&& (parent.getElements().get(te.getCode()) == null)) {

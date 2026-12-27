@@ -114,7 +114,8 @@ public class ContentTemplateAction extends AbstractAction {
 					"createUser", "code", "elements" });
 			// 先檢查有沒有被移掉的 element
 			Iterator<ContentTemplateElement> iterator = template.getElements().iterator();
-			for (ContentTemplateElement fe : template.getElements()) {
+			while (iterator.hasNext()) {
+				ContentTemplateElement fe = iterator.next();
 				boolean removeObj = true;
 				for (ContentTemplateElement te : form.getElements()) {
 					if (te.getCode().equals(fe.getCode())) {

@@ -207,6 +207,51 @@ public class ContentServiceImplTest {
 		verify(dao).saveOrUpdate(draft);
 	}
 
+	@Test
+	public void keepsStatusWhenWorkflowActionDoesNotMatch() throws Exception {
+		Content content = new Content(template);
+		content.setStatus(Content.Status.EDITING.getCode());
+		FlowNode editing = mock(FlowNode.class);
+		FlowAction action = mock(FlowAction.class);
+		when(action.getCode()).thenReturn("REJECT");
+		when(editing.getActions()).thenReturn(Collections.singletonList(action));
+		Map<String, FlowNode> nodes = new LinkedHashMap<>();
+		nodes.put(Content.Status.EDITING.getCode(), editing);
+		when(workflowService.getNodes("FLOW")).thenReturn(nodes);
+		when(dao.saveOrUpdate(content)).thenReturn(content);
+
+		assertSame(content, service.publish(content, "PUBLISH", "command"));
+		assertEquals(Content.Status.EDITING.getCode(), content.getStatus());
+		verify(dao).saveOrUpdate(content);
+	}
+
+	@Test
+	public void createsMissingParentElementWhenMergingDraft() throws Exception {
+		Content parent = new Content(template);
+		parent.setUuid("parent-id");
+		parent.setChildUuid("draft-id");
+		parent.getElements().clear();
+		Content draft = new Content(template);
+		draft.setUuid("draft-id");
+		draft.setParentUuid("parent-id");
+		draft.setStatus(Content.Status.EDITING.getCode());
+		draft.getElements().get("title").setValue("new value");
+		FlowNode editing = mock(FlowNode.class);
+		FlowAction action = mock(FlowAction.class);
+		FlowNode published = mock(FlowNode.class);
+		when(action.getCode()).thenReturn("PUBLISH");
+		when(action.getActionNode()).thenReturn(published);
+		when(published.getStatus()).thenReturn(Content.Status.PUBLISH.getCode());
+		when(editing.getActions()).thenReturn(Collections.singletonList(action));
+		when(workflowService.getNodes("FLOW"))
+				.thenReturn(Collections.singletonMap(Content.Status.EDITING.getCode(), editing));
+		when(dao.get("parent-id")).thenReturn(parent);
+		when(dao.saveOrUpdate(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+		assertSame(parent, service.publish(draft, "PUBLISH", null));
+		assertEquals("new value", parent.getElements().get("title").getValue());
+	}
+
 	private void setField(Object target, String name, Object value) throws Exception {
 		Field field = target.getClass().getDeclaredField(name);
 		field.setAccessible(true);

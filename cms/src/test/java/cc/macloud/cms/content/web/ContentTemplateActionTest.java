@@ -13,6 +13,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import org.mockito.ArgumentCaptor;
+
 import java.lang.reflect.Field;
 import java.util.Collections;
 
@@ -28,6 +30,7 @@ import cc.macloud.cms.content.entity.ContentTemplateElement;
 import cc.macloud.cms.content.service.ContentTemplateService;
 import cc.macloud.cms.workflow.service.WorkflowService;
 import cc.macloud.core.common.entity.SimplePager;
+import cc.macloud.core.common.utils.dao.CommonCriteria;
 
 /** 驗證內容樣板 controller 的查詢、編輯、元素合併與 service 委派。 */
 public class ContentTemplateActionTest {
@@ -118,6 +121,38 @@ public class ContentTemplateActionTest {
 		ExtendedModelMap model = new ExtendedModelMap();
 		assertEquals("content.content.list", action.delete("NEWS", model));
 		verify(templateService).delete(template);
+	}
+
+	@Test
+	public void buildsActiveAndInactiveSearchCriteria() throws Exception {
+		Content query = new Content();
+		when(templateService.getListSize(any())).thenReturn(0L);
+		when(templateService.getList(anyInt(), anyInt(), any(), any())).thenReturn(Collections.emptyList());
+		ArgumentCaptor<CommonCriteria> criteria = ArgumentCaptor.forClass(CommonCriteria.class);
+
+		action.search(new SimplePager(), query, "true", errors(query, "qryForm"), new ExtendedModelMap());
+		verify(templateService).getListSize(criteria.capture());
+		assertEquals(java.security.KeyRep.Type.PUBLIC.name(), criteria.getValue().getEq().get("status"));
+
+		action.search(new SimplePager(), query, "false", errors(query, "qryForm"), new ExtendedModelMap());
+		verify(templateService, org.mockito.Mockito.times(2)).getListSize(criteria.capture());
+		assertEquals(java.security.KeyRep.Type.PUBLIC.name(), criteria.getValue().getNe().get("status"));
+	}
+
+	@Test
+	public void removesElementsMissingFromSubmittedTemplate() throws Exception {
+		ContentTemplate existing = new ContentTemplate("NEWS", "News", false, "FLOW");
+		existing.addElement(element("body", "Body"));
+		existing.addElement(element("legacy", "Legacy"));
+		when(templateService.get("NEWS")).thenReturn(existing);
+		when(templateService.save(existing)).thenReturn(existing);
+		ContentTemplate form = new ContentTemplate("NEWS", "News", false, "FLOW");
+		form.addElement(element("body", "Updated body"));
+
+		action.save("NEWS", form, errors(form, "template"), new ExtendedModelMap());
+		assertEquals(1, existing.getElements().size());
+		assertEquals("body", existing.getElements().get(0).getCode());
+		verify(templateService).save(existing);
 	}
 
 	private ContentTemplateElement element(String code, String description) {

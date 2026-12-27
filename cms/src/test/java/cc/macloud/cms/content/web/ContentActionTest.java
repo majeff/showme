@@ -151,6 +151,26 @@ public class ContentActionTest {
 		verify(contentService).publish(content, "PUBLISH", "release");
 	}
 
+	@Test
+	public void updatesExistingContentWithoutReplacingProtectedFields() throws Exception {
+		Content persisted = new Content(template);
+		persisted.setUuid("content-id");
+		persisted.setStatus(Content.Status.PUBLISH.getCode());
+		Content form = new Content(template);
+		form.setTitle("updated");
+		form.getElements().get("body").setValue("updated body");
+		when(contentService.get("content-id")).thenReturn(persisted);
+		when(contentService.save(persisted)).thenReturn(persisted);
+		ExtendedModelMap model = new ExtendedModelMap();
+
+		assertEquals("content.content.view",
+				action.save("NEWS", "content-id", form, errors(form, "content"), model));
+		assertEquals("content-id", persisted.getUuid());
+		assertEquals("updated", persisted.getTitle());
+		assertEquals("updated body", persisted.getElements().get("body").getValue());
+		verify(contentService).save(persisted);
+	}
+
 	private Errors errors(Object target, String name) {
 		return new BeanPropertyBindingResult(target, name);
 	}
