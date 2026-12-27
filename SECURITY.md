@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Security fixes are provided for the latest `1.0.4-SNAPSHOT` development branch. Released versions may receive fixes when the issue applies and a patch is practical.
+Security fixes are provided for the latest released version. Older released versions may receive fixes when the issue applies and a patch is practical.
 
 ## Reporting a Vulnerability
 
