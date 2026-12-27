@@ -164,7 +164,6 @@ public class JpaObjectDaoImpl<T> implements ObjectDao<T> {
 
     @Override
     public int executeUpdate(String queryName, Map<String, Serializable> attrs) throws CoreException {
-        // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'executeUpdate'");
     }
 
@@ -181,7 +180,6 @@ public class JpaObjectDaoImpl<T> implements ObjectDao<T> {
     @Override
     public List getAttributes(String[] attributeNames, CommonCriteria criteria, String[] sortOrder)
             throws CoreException {
-        // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'getAttributes'");
     }
 

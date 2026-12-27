@@ -22,5 +22,10 @@ public interface PermissionService extends DomainService<Permission> {
 	@Override
 	public void delete(Permission entity) throws CoreException;
 
+	/**
+	 * 依權限代碼與型別取得權限。
+	 *
+	 * @throws CoreException 查詢條件或資料存取失敗
+	 */
 	public Permission get(String key, Permission.Type type) throws CoreException;
 }

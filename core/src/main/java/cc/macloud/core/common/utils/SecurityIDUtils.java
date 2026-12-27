@@ -50,6 +50,9 @@ public class SecurityIDUtils {
 	 * @return true 表示格式與檢查碼正確，false 表示不正確
 	 */
 	public static boolean ckSecurityID(String securityID) {
+		if (securityID == null || !securityID.matches("[A-Za-z][0-9]{9}")) {
+			return false;
+		}
 		try {
 			String firstCode = charMap.get(securityID.substring(0, 1).toUpperCase());
 			if (firstCode == null) {

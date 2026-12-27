@@ -9,6 +9,7 @@ import java.util.List;
 
 import cc.macloud.core.account.entity.Sidebar;
 import cc.macloud.core.account.entity.User;
+import cc.macloud.core.common.exception.CoreException;
 import cc.macloud.core.common.service.DomainService;
 
 /**
@@ -22,19 +23,31 @@ public interface SidebarService extends DomainService<Sidebar> {
 	 *
 	 * @param user
 	 * @return sidebar html
+	 * @throws CoreException 樣板或資料存取失敗
 	 */
 	public String buildSidebar(User user);
 
+	/**
+	 * 取得已產生或重新產生的使用者 sidebar。
+	 *
+	 * @throws CoreException 樣板或資料存取失敗
+	 */
 	public String getSidebar(User user);
 
 	/**
 	 * 取得第一層的 Sidebar 物件（parent=null）
 	 *
-	 * @return
+	 * @return 第一層 sidebar
+	 * @throws CoreException 資料存取或查詢失敗
 	 */
 	public List<Sidebar> getTop();
 
 	public Date getLastModify();
 
+	/**
+	 * 更新 sidebar 最後修改時間。
+	 *
+	 * @throws CoreException 資料存取或查詢失敗
+	 */
 	public void checkLastModify();
 }

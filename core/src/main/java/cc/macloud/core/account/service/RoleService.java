@@ -10,5 +10,10 @@ import cc.macloud.core.common.service.DomainService;
 
 public interface RoleService extends DomainService<Role> {
 
+	/**
+	 * 依角色代碼與型別取得角色。
+	 *
+	 * @throws CoreException 查詢條件或資料存取失敗
+	 */
 	public Role get(String key, Role.Type type) throws CoreException;
 }

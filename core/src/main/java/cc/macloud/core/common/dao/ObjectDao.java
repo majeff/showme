@@ -84,6 +84,7 @@ public interface ObjectDao<T> {
      * @param attrs the attributes to be used in the query
      * @return the number of rows affected by the update
      * @throws CoreException if an error occurs during the execution of the query
+     * @throws UnsupportedOperationException if the implementation does not support named updates
      */
     public int executeUpdate(String queryName, Map<String, Serializable> attrs) throws CoreException;
 
@@ -102,6 +103,7 @@ public interface ObjectDao<T> {
      * @param sortOrder the sort order for the retrieved attributes
      * @return a list of objects with the specified attributes
      * @throws CoreException if an error occurs during attribute retrieval
+     * @throws UnsupportedOperationException if the implementation does not support attribute projections
      */
     public List getAttributes(String[] attributeNames, CommonCriteria criteria, String[] sortOrder) throws CoreException;
 
@@ -115,6 +117,7 @@ public interface ObjectDao<T> {
      * @param returnSize the number of objects to return in the pageable list
      * @return a list of objects with the specified attributes
      * @throws CoreException if an error occurs during attribute retrieval
+     * @throws UnsupportedOperationException if the implementation does not support attribute projections
      */
     public List<T> getAttributesPageable(String[] attributeNames, CommonCriteria criteria, String[] sortOrder,
 	    int startNode, int returnSize) throws CoreException;

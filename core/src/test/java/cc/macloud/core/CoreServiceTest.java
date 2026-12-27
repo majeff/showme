@@ -125,6 +125,35 @@ public class CoreServiceTest extends SpringCommonTest {
 	 * @throws Exception 初始化資料存取物件失敗時拋出
 	 */
 	@Test
+	public void testJpaAdditionalQueryAndDeletePaths() throws Exception {
+		EntityManagerFactory factory = ctx.getBean(EntityManagerFactory.class);
+		JpaObjectDaoImpl<Permission> dao = new JpaObjectDaoImpl<>(Permission.class.getName());
+		dao.setEntityManagerFactory(factory);
+		TransactionTemplate transaction = new TransactionTemplate(ctx.getBean(PlatformTransactionManager.class));
+
+		transaction.executeWithoutResult(status -> {
+			Permission first = dao.saveOrUpdate(new Permission("DAO_EXTRA_A", "first", Permission.Type.OTHER));
+			Permission second = dao.saveOrUpdate(new Permission("DAO_EXTRA_B", "second", Permission.Type.OTHER));
+			Permission third = dao.saveOrUpdate(new Permission("DAO_EXTRA_C", "third", Permission.Type.OTHER));
+			dao.flush();
+
+			assertEquals("first", dao.getSingle("key", "DAO_EXTRA_A").getDescription());
+			assertEquals(3, dao.getList(new CommonCriteria().addRlike("key", "DAO_EXTRA_"), null).size());
+			assertThrows(cc.macloud.core.common.exception.CoreException.class,
+					() -> dao.getMap("missingProperty", new CommonCriteria().addEq("key", "DAO_EXTRA_A"), null));
+
+			dao.deleteBatch(Arrays.asList(first, second));
+			assertEquals(1, dao.getListSize(new CommonCriteria().addRlike("key", "DAO_EXTRA_")).intValue());
+			assertEquals(1, dao.deleteByAttributes(new CommonCriteria().addEq("key", "DAO_EXTRA_C")));
+			assertEquals(0, dao.getListSize(new CommonCriteria().addRlike("key", "DAO_EXTRA_")).intValue());
+			dao.deleteByPK(null);
+			assertThrows(UnsupportedOperationException.class,
+					() -> dao.getAttributes(new String[] { "key" }, null, null));
+			status.setRollbackOnly();
+		});
+	}
+
+	@Test
 	public void testJpaDetachedMergeDeleteAndBatchRollback() throws Exception {
 		EntityManagerFactory factory = ctx.getBean(EntityManagerFactory.class);
 		JpaObjectDaoImpl<Permission> dao = new JpaObjectDaoImpl<>(Permission.class.getName());

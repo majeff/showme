@@ -50,8 +50,7 @@ public class UserActionTest {
 	public void returnsEmptyListView() {
 		ExtendedModelMap model = new ExtendedModelMap();
 		assertEquals("account.user.list", action.list(new User(), new SimplePager(), errors(new User(), "qryForm"), model));
-		assertEquals(Collections.emptyList(), model.get("users"));
-		assertEquals(null, model.get("objs"));
+		assertEquals(Collections.emptyList(), model.get("objs"));
 	}
 
 	@Test

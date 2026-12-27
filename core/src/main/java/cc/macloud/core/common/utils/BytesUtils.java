@@ -50,7 +50,7 @@ public class BytesUtils {
 
 	public static String md5Signature(String orgin) {
 		String result = null;
-		if (StringUtils.isNotEmpty(orgin)) {
+		if (orgin != null) {
 			try {
 				MessageDigest md = MessageDigest.getInstance("MD5");
 				result = bytesToHex(md.digest(orgin.getBytes("utf-8")));

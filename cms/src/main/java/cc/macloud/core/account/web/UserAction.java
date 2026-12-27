@@ -47,9 +47,7 @@ public class UserAction extends AbstractAction {
 	@RequestMapping(value = "/list.do")
 	public String list(@ModelAttribute("qryForm") User qry, @ModelAttribute("pager") SimplePager pager, Errors result,
 			Model model) {
-		model.addAttribute("pager", new SimplePager());
-		model.addAttribute("users", Collections.emptyList());
-		return returnList(model, null, null);
+		return returnList(model, new SimplePager(), Collections.emptyList());
 	}
 
 	@RequestMapping(value = "/search.do")

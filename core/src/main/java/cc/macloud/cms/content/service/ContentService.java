@@ -16,8 +16,18 @@ import cc.macloud.core.common.service.DomainService;
  */
 public interface ContentService extends DomainService<Content> {
 
+	/**
+	 * 執行內容流程並發佈內容。
+	 *
+	 * @throws CoreException 樣板、工作流程或資料存取失敗
+	 */
 	public Content publish(Content content, String actionCode, String command) throws CoreException;
 
+	/**
+	 * 依樣板建立內容草稿。
+	 *
+	 * @throws CoreException 樣板或資料存取失敗
+	 */
 	public Content createContent(String templateCode, String categoryUuid) throws CoreException;
 
 	public List<Content> getPublish(String templateCode, int firstResult, int maxResults, String[] sortOrder);
