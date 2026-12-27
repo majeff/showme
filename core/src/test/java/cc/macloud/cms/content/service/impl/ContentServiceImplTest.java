@@ -74,6 +74,33 @@ public class ContentServiceImplTest {
 	}
 
 	@Test
+	public void versionControlledPublishCreatesAndLinksDraft() throws Exception {
+		ContentTemplate versioned = new ContentTemplate("NEWS", "news", true, "FLOW");
+		versioned.addElement(new ContentTemplateElement("title", "title", "title",
+				ContentTemplateElement.Type.TEXT));
+		when(templateService.get("NEWS")).thenReturn(versioned);
+		Content published = new Content(versioned);
+		published.setUuid("published-id");
+		published.setStatus(Content.Status.PUBLISH.getCode());
+		published.getElements().get("title").setValue("published title");
+		when(dao.saveOrUpdate(any())).thenAnswer(invocation -> {
+			Content value = invocation.getArgument(0);
+			if ("published-id".equals(value.getParentUuid())) {
+				value.setUuid("draft-id");
+			}
+			return value;
+		});
+		when(dao.get("published-id")).thenReturn(published);
+
+		Content draft = service.save(published);
+		assertEquals("published-id", draft.getParentUuid());
+		assertEquals("published title", draft.getElements().get("title").getValue());
+		assertEquals("draft-id", published.getChildUuid());
+		verify(dao).saveOrUpdate(draft);
+		verify(dao).saveOrUpdate(published);
+	}
+
+	@Test
 	public void deletesRelatedDraftAndSoftDeletesPublishedContent() throws Exception {
 		Content child = new Content(template);
 		child.setUuid("child");
@@ -144,6 +171,40 @@ public class ContentServiceImplTest {
 		Content result = service.publish(content, "PUBLISH", null);
 		assertSame(content, result);
 		assertEquals(Content.Status.PUBLISH.getCode(), content.getStatus());
+	}
+
+	@Test
+	public void mergesPublishedDraftBackIntoParent() throws Exception {
+		Content parent = new Content(template);
+		parent.setUuid("parent-id");
+		parent.setChildUuid("draft-id");
+		Content draft = new Content(template);
+		draft.setUuid("draft-id");
+		draft.setParentUuid("parent-id");
+		draft.setStatus(Content.Status.EDITING.getCode());
+		draft.setTitle("updated");
+		draft.getElements().get("title").setValue("updated title");
+		FlowNode editing = mock(FlowNode.class);
+		FlowAction action = mock(FlowAction.class);
+		FlowNode published = mock(FlowNode.class);
+		when(action.getCode()).thenReturn("PUBLISH");
+		when(action.getActionNode()).thenReturn(published);
+		when(published.getStatus()).thenReturn(Content.Status.PUBLISH.getCode());
+		when(editing.getActions()).thenReturn(Collections.singletonList(action));
+		Map<String, FlowNode> nodes = new LinkedHashMap<>();
+		nodes.put(Content.Status.EDITING.getCode(), editing);
+		when(workflowService.getNodes("FLOW")).thenReturn(nodes);
+		when(dao.get("parent-id")).thenReturn(parent);
+		when(dao.saveOrUpdate(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+		Content result = service.publish(draft, "PUBLISH", null);
+		assertSame(parent, result);
+		assertEquals("updated", parent.getTitle());
+		assertEquals("updated title", parent.getElements().get("title").getValue());
+		assertNull(parent.getChildUuid());
+		assertTrue(draft.isDelete());
+		verify(dao).saveOrUpdate(parent);
+		verify(dao).saveOrUpdate(draft);
 	}
 
 	private void setField(Object target, String name, Object value) throws Exception {
