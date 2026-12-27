@@ -4,6 +4,8 @@
 
 - `core` 提供共用功能，例如帳號、郵件、樣板、批次與共用資料存取。
 - `cms` 提供內容管理、簡易工作流程、動態表單、版本控管與發佈介面。
+- 本專案以 [GNU GPL-3.0](LICENSE) 授權。
+- 安全性問題請依 [安全政策](SECURITY.md) 透過 GitHub private vulnerability reporting 回報。
 
 ## 架構草案
 
