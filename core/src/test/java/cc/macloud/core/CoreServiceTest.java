@@ -12,6 +12,7 @@ import static org.junit.Assert.assertTrue;
 
 import java.io.Serializable;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -32,6 +33,7 @@ import cc.macloud.core.account.service.SidebarService;
 import cc.macloud.core.account.service.UserService;
 import cc.macloud.core.common.entity.Menu;
 import cc.macloud.core.common.dao.impl.JpaObjectDaoImpl;
+import cc.macloud.core.common.exception.CoreException;
 import cc.macloud.core.common.service.MenuService;
 import cc.macloud.core.common.service.ThreadService;
 import cc.macloud.core.common.utils.SpringCommonTest;
@@ -137,7 +139,10 @@ public class CoreServiceTest extends SpringCommonTest {
 			Permission third = dao.saveOrUpdate(new Permission("DAO_EXTRA_C", "third", Permission.Type.OTHER));
 			dao.flush();
 
+			dao.delete(null);
 			assertEquals("first", dao.getSingle("key", "DAO_EXTRA_A").getDescription());
+			assertEquals("first", dao.getSingle(new CommonCriteria().addEq("key", "DAO_EXTRA_A"), null)
+					.getDescription());
 			assertEquals(3, dao.getList(new CommonCriteria().addRlike("key", "DAO_EXTRA_"), null).size());
 			assertThrows(cc.macloud.core.common.exception.CoreException.class,
 					() -> dao.getMap("missingProperty", new CommonCriteria().addEq("key", "DAO_EXTRA_A"), null));
@@ -148,7 +153,11 @@ public class CoreServiceTest extends SpringCommonTest {
 			assertEquals(0, dao.getListSize(new CommonCriteria().addRlike("key", "DAO_EXTRA_")).intValue());
 			dao.deleteByPK(null);
 			assertThrows(UnsupportedOperationException.class,
+					() -> dao.executeUpdate("unsupported", Map.of()));
+			assertThrows(UnsupportedOperationException.class,
 					() -> dao.getAttributes(new String[] { "key" }, null, null));
+			assertThrows(UnsupportedOperationException.class,
+					() -> dao.getAttributesPageable(new String[] { "key" }, null, null, 0, 1));
 			status.setRollbackOnly();
 		});
 	}
@@ -216,6 +225,13 @@ public class CoreServiceTest extends SpringCommonTest {
 					Role.Type.MANAGER, "DAO_TEST").size());
 			assertEquals(1, dao.getListSizeByRole(criteria, Role.Type.MANAGER, "DAO_TEST").intValue());
 			assertEquals(0, dao.getListSizeByRole(criteria, Role.Type.MANAGER, "MISSING").intValue());
+			assertEquals(1, dao.getListPageableByRole(criteria, null, 0, 1, Role.Type.GROUP, null).size());
+			assertEquals(1, dao.getListPageableByRole(criteria, null, 0, -1, null, "DAO_TEST").size());
+			assertTrue(dao.getListPageableByRole(null, new String[] { "loginId asc" }, 0, -1,
+					Role.Type.GROUP, null).size() >= 1);
+			assertTrue(dao.getListSizeByRole(null, null, null).intValue() >= 1);
+			assertThrows(CoreException.class,
+					() -> dao.getListPageableByRole(criteria, null, -1, -1, null, null));
 			status.setRollbackOnly();
 		});
 	}

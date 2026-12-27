@@ -1,6 +1,7 @@
 package cc.macloud.core.common.service.impl;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -35,6 +36,35 @@ public class TextTemplateServiceImplTest {
 		values.put("name", "測試");
 
 		assertEquals("使用者：測試", service.format("test/User", values));
+	}
+
+	@Test
+	public void formatsArraysNullsMailAndConfiguredPrefix() throws Exception {
+		assertEquals("", service.formatByStringTemplate(null, null));
+		assertEquals("a=1", service.formatByString("a=${a}", new String[] { "a" }, new Object[] { 1 }));
+		assertEquals("a=", service.formatByString("a=${missing}", null, null));
+		assertEquals("Taipei", service.formatByStringTemplate("${profile.address.city}",
+				Map.of("profile", Map.of("address", Map.of("city", "Taipei")))));
+
+		service.setPathPrefix("template/");
+		cc.macloud.core.message.entity.Mail mail = service.formatToMail("test/User", Map.of("name", "測試"));
+		assertEquals("使用者：測試", mail.getBody());
+	}
+
+	@Test
+	public void rejectsInvalidArrayAndTemplateInputs() throws Exception {
+		assertThrows(CoreException.class,
+				() -> service.formatByString("${a}", new String[] { "a" }, new Object[0]));
+		assertThrows(CoreException.class, () -> service.formatByString("${a}", null, new Object[0]));
+		assertThrows(CoreException.class, () -> service.formatByString("${a}", new String[0], null));
+		assertThrows(CoreException.class, () -> service.format("", Map.of()));
+		assertThrows(CoreException.class, () -> service.format("bad name", Map.of()));
+		assertThrows(CoreException.class, () -> service.format("/absolute", Map.of()));
+	}
+
+	@Test(expected = CoreException.class)
+	public void rejectsMissingTemplate() throws Exception {
+		service.format("missing", Map.of());
 	}
 
 	@Test(expected = CoreException.class)
