@@ -161,7 +161,7 @@ cc.macloud.[專案].[模組].[dao|entity|service|utils|web]
 - 所有文字檔案統一使用 UTF-8 編碼，預設不使用 BOM；禁止使用 Big5、ANSI 或其他區域編碼，避免不同編輯器產生亂碼或無法合併的換行／編碼差異。
 - Java、JSP、XML 與 Maven POM 的縮排使用 tab，每一層一個 tab；tab 顯示寬度統一為 4 欄，不混用空白與 tab 作為縮排。
 - 不留下行尾空白，檔案以換行字元結尾；延續行依所屬區塊縮排，避免為了對齊而混用空白。
-- 每個 class／interface 都應有類別 Javadoc，使用繁體中文簡述責任；檔案標頭的 `Module Description` 也不可留白，說明模組或類別用途。
+- 每個 class／interface 都應有類別 Javadoc，使用繁體中文或英文簡述責任；檔案標頭的 `Module Description` 也不可留白，說明模組或類別用途。
 - public／protected 方法及建構子應有方法 Javadoc，說明用途與重要前置條件；適用時以 `@param`、`@return`、`@throws` 說明參數、結果與例外。明確且無額外行為的 trivial getter/setter 不需重複描述。
 - 行內註解以繁體中文解釋不明顯的原因或限制，不重述程式碼；Java/API 名稱、標準標頭欄位名稱及必要的專有名詞維持原文。
 
@@ -191,6 +191,26 @@ public Content findContent(String contentId) {
 - 認證與授權由 Spring Security 及專案既有權限模型共同處理；新增或調整端點時，需檢查匿名存取、角色／功能權限與 CSRF 行為。
 - 會改變伺服器狀態的操作使用適當的非安全 HTTP 方法，並維持伺服器端授權與輸入驗證；不能只依賴頁面是否顯示操作按鈕。
 - 共用日誌、錯誤處理、快取及郵件等能力依現有共用服務抽象使用；避免在 Web 層重複建立平行實作。
+
+### 測試分層與覆蓋率
+
+Unit test 以 `service`、`dao`、`utils` 與 `controller` 為主要目標；測試 package 對應被測程式 package，類名以 `Test` 結尾。
+
+- **Service**：驗證業務規則、流程協調、狀態轉換、快取、權限與錯誤處理。應 mock DAO、SMTP、Scheduler、遠端服務與 Spring Context，不依賴網路或外部服務。
+- **DAO**：驗證 Criteria/HQL、CRUD、分頁、排序、null 條件及交易 rollback。預設使用測試用 H2；PostgreSQL、MySQL 與 SQL Server 設定保留供相容驗證，但不要求每次 unit test 同時連線。
+- **Utils**：只測自有、容易出錯或安全敏感的轉換、解析與檔案邏輯；不追求第三方函式庫自身方法的覆蓋率。
+- **Controller**：驗證輸入綁定、參數與權限檢查、service delegation、錯誤與 redirect/view 選擇；使用 mock request/response 與 service，避免啟動完整 Web 容器。JSP render、Servlet container 與 Spring wiring 不列入 unit test。
+- **Integration test**：需要驗證 Spring、JPA、交易或多 service 協作時，沿用 `CoreServiceTest`、`CmsServiceTest` 與測試 H2 設定，結果不可替代 service／DAO／controller unit test。
+- **非主要目標**：trivial getter/setter、單純代理方法、Spring wiring 與 JSP 不因追求 coverage 數字而加入低價值測試。
+- 每個測試必須包含明確 assertion；不得留下空測試、只呼叫方法或忽略例外。新功能與修正行為應至少補一個集中於上述三層的測試。
+
+根 `pom.xml` 將 `core` 與 `cms` 納入同一 Maven reactor；各專案收集 JaCoCo execution data，最後由根 aggregator 合併 class、source 與 execution data。執行：
+
+```powershell
+mvn clean verify
+```
+
+統一報告位於 `target/site/jacoco-aggregate/index.html`；不需要分別閱讀 `core` 與 `cms` 報告。評估時同時檢視 instruction、branch 與 line coverage，並優先處理 service、DAO、utils 與 controller 的重要未覆蓋分支。不設定硬性 coverage gate，避免只為百分比建立低價值測試。
 
 ### 後續修改與升級規範
 

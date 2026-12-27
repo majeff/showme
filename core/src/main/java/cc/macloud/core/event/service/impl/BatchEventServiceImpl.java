@@ -10,6 +10,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.ConstructorUtils;
@@ -55,6 +56,14 @@ public class BatchEventServiceImpl extends DomainServiceImpl<BatchEvent> impleme
 	private ThreadService threadService;
 	@Autowired
 	private MenuService menuService;
+
+	void setThreadService(ThreadService threadService) {
+		this.threadService = threadService;
+	}
+
+	void setMenuService(MenuService menuService) {
+		this.menuService = menuService;
+	}
 	// @Autowired
 	// private BaseManager baseManager;
 
@@ -130,7 +139,7 @@ public class BatchEventServiceImpl extends DomainServiceImpl<BatchEvent> impleme
 	public void delete(BatchEvent entity) throws CoreException {
 		User user = AdminHelper.getUser();
 		if ((entity != null) && (entity.getModifyDate() != null) && (user != null)) {
-			if (!(entity.getCreateUser().equals(user.getUsername()) || AdminHelper.hasPermission(user, "ADM", Type.SYSTEM))) {
+			if (!(Objects.equals(entity.getCreateUser(), user.getUsername()) || AdminHelper.hasPermission(user, "ADM", Type.SYSTEM))) {
 				// 非 owner 亦非 admin
 				throw new CoreException("errors.common.event.noowner", user.getUsername(), entity.getBatchName());
 			}
@@ -151,7 +160,7 @@ public class BatchEventServiceImpl extends DomainServiceImpl<BatchEvent> impleme
 		BatchEvent entity = super.get(oid);
 		User user = AdminHelper.getUser();
 		if ((entity != null) && (user != null)) {
-			if (!(entity.getCreateUser().equals(user.getUsername()) || AdminHelper.hasPermission(user, "ADM", Type.SYSTEM))) {
+			if (!(Objects.equals(entity.getCreateUser(), user.getUsername()) || AdminHelper.hasPermission(user, "ADM", Type.SYSTEM))) {
 				// 非 owner 亦非 admin
 				throw new CoreException("errors.common.event.noowner", user.getUsername(), entity.getBatchName());
 			}
@@ -170,7 +179,7 @@ public class BatchEventServiceImpl extends DomainServiceImpl<BatchEvent> impleme
 	public BatchEvent save(BatchEvent entity) throws CoreException {
 		User user = AdminHelper.getUser();
 		if ((entity != null) && (entity.getModifyDate() != null) && (user != null)) {
-			if (!(entity.getCreateUser().equals(user.getUsername()) || AdminHelper.hasPermission(user, "ADM", Type.SYSTEM))) {
+			if (!(Objects.equals(entity.getCreateUser(), user.getUsername()) || AdminHelper.hasPermission(user, "ADM", Type.SYSTEM))) {
 				// 非 owner 亦非 admin
 				throw new CoreException("errors.common.event.noowner", user.getUsername(), entity.getBatchName());
 			}

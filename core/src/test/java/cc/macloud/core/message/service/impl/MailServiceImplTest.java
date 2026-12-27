@@ -1,0 +1,84 @@
+/* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+   Module Name          : cc.macloud.core.message.service.impl.MailServiceImplTest
+   Module Description   : 測試服務、資料存取與 Web 行為
+   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
+package cc.macloud.core.message.service.impl;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.Properties;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.springframework.mail.javamail.JavaMailSender;
+
+import cc.macloud.core.common.dao.ObjectDao;
+import cc.macloud.core.message.entity.Mail;
+import jakarta.mail.Message;
+import jakarta.mail.Session;
+import jakarta.mail.internet.MimeMessage;
+
+/** 驗證郵件服務的訊息組裝、旗標與失敗處理。 */
+public class MailServiceImplTest {
+	private MailServiceImpl service;
+	private ObjectDao<Mail> dao;
+	private JavaMailSender mailSender;
+	private MimeMessage message;
+
+	@Before
+	@SuppressWarnings("unchecked")
+	public void setUp() {
+		service = new MailServiceImpl();
+		dao = mock(ObjectDao.class);
+		mailSender = mock(JavaMailSender.class);
+		message = new MimeMessage(Session.getInstance(new Properties()));
+		service.setDao(dao);
+		service.setMailSender(mailSender);
+		when(mailSender.createMimeMessage()).thenReturn(message);
+	}
+
+	@Test
+	public void marksAttachmentsWhenSaving() throws Exception {
+		Mail mail = new Mail("subject", "body", "to@example.com", null);
+		mail.getAttachments().put("a.txt", "a.txt");
+		when(dao.saveOrUpdate(mail)).thenReturn(mail);
+
+		service.save(mail);
+		assertTrue(mail.isHasAttachment());
+		verify(dao).saveOrUpdate(mail);
+	}
+
+	@Test
+	public void buildsAndSendsMimeMessage() throws Exception {
+		service.sendMail("to@example.com,second@example.com", "cc@example.com", "bcc@example.com",
+				"測試", "<b>body</b>", null, null, "from@example.com");
+
+		assertEquals(2, message.getRecipients(Message.RecipientType.TO).length);
+		assertEquals(1, message.getRecipients(Message.RecipientType.CC).length);
+		assertEquals(1, message.getRecipients(Message.RecipientType.BCC).length);
+		verify(mailSender).send(message);
+	}
+
+	@Test
+	public void recordsSuccessfulAndFailedSend() throws Exception {
+		Mail mail = new Mail("subject", "body", "to@example.com", null);
+		when(dao.saveOrUpdate(mail)).thenReturn(mail);
+		assertTrue(service.sendMail(mail));
+		assertTrue(mail.isSend());
+		assertEquals(1, mail.getRetry());
+
+		Mail failed = new Mail("subject", "body", "to@example.com", null);
+		doThrow(new RuntimeException("smtp down")).when(mailSender).send(message);
+		when(mailSender.createMimeMessage()).thenReturn(message);
+		when(dao.saveOrUpdate(failed)).thenReturn(failed);
+		assertFalse(service.sendMail(failed));
+		assertFalse(failed.isSend());
+		assertEquals(1, failed.getRetry());
+	}
+}
