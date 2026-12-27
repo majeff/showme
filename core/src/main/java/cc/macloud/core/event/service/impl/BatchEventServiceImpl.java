@@ -251,7 +251,7 @@ public class BatchEventServiceImpl extends DomainServiceImpl<BatchEvent> impleme
 							obj = MethodUtils.invokeMethod(service, jobDetail.getBatchEvent().getExecuteGet(),
 									Long.valueOf(jobDetail.getDataKey()));
 						} else {
-							throw new CoreException("Service 型态不正确, method:" + jobDetail.getBatchEvent().getExecuteGet());
+							throw new CoreException("Service 型態不正確, method:" + jobDetail.getBatchEvent().getExecuteGet());
 						}
 					}
 				}
@@ -301,14 +301,14 @@ public class BatchEventServiceImpl extends DomainServiceImpl<BatchEvent> impleme
 			} else {
 				// unknow function
 				jobDetail.setExecuteStatus(Boolean.FALSE);
-				jobDetail.setFailMessage(StringUtils.abbreviate("系统异常,function:" + function + ",exeType:"
+				jobDetail.setFailMessage(StringUtils.abbreviate("系統異常,function:" + function + ",exeType:"
 						+ jobDetail.getBatchEvent().getExecuteType(), 200));
 				detailDao.saveOrUpdate(jobDetail);
 			}
 		} catch (Exception e) {
 			logger.error("jobDetail:" + jobDetail, e);
 			jobDetail.setExecuteStatus(Boolean.FALSE);
-			jobDetail.setFailMessage(StringUtils.abbreviate("系统异常," + e.getMessage(), 200));
+			jobDetail.setFailMessage(StringUtils.abbreviate("系統異常," + e.getMessage(), 200));
 			detailDao.saveOrUpdate(jobDetail);
 		}
 	}
@@ -360,9 +360,9 @@ public class BatchEventServiceImpl extends DomainServiceImpl<BatchEvent> impleme
 	 */
 	@Override
 	@Transactional(readOnly = false)
-	public void updateBatchEvent(String eventOid, boolean fail) {
+	public void updateBatchEvent(String eventOid, boolean isFail) {
 		BatchEvent event = get(eventOid);
-		if (fail) {
+		if (isFail) {
 			CommonCriteria criteria = new CommonCriteria();
 			criteria.addEq("batchEvent", event);
 			criteria.addEq("executeStatus", null);
@@ -378,7 +378,7 @@ public class BatchEventServiceImpl extends DomainServiceImpl<BatchEvent> impleme
 				event.setEndDate(DateUtils.getCurrentTime());
 				for (BatchDetail detail : details) {
 					detail.setExecuteStatus(Boolean.FALSE);
-					detail.setFailMessage("系统异常,批次异常终止");
+					detail.setFailMessage("系統異常,批次異常終止");
 				}
 				saveOrUpdateDetails(details);
 				super.save(event);

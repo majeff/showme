@@ -13,7 +13,7 @@ import cc.macloud.core.common.exception.CoreException;
 import cc.macloud.core.common.utils.dao.CommonCriteria;
 
 /**
- * @author jeffma 由 Service Bane 自行決定操作的 entity
+ * @author jeffma 由 Service Bean 自行決定操作的 entity
  */
 @SuppressWarnings("rawtypes")
 public interface CoreDao {
@@ -208,32 +208,7 @@ public interface CoreDao {
 	 */
 	public Object getSingle(Class classObj, String key, Serializable value) throws CoreException;
 
-	// /**
-	//  * @param queryString
-	//  * @param attrs
-	//  * @param firstResult
-	//  * @param maxResults
-	//  * @return
-	//  * @throws CoreException
-	//  */
-	// public List getSQLQueryByList(String queryString, List attrs, int firstResult, int maxResults) throws CoreException;
 
-	// /**
-	//  * @param classObj
-	//  * @param oid hibernate id
-	//  * @return object instance
-	//  * @throws CoreException
-	//  */
-	// public Object load(Class classObj, Serializable oid) throws CoreException;
-
-	// /**
-	//  * Save object
-	//  *
-	//  * @param obj
-	//  * @return object instance
-	//  * @throws CoreException
-	//  */
-	// public Object save(Object obj) throws CoreException;
 
 	/**
 	 * Save or update object
@@ -249,14 +224,5 @@ public interface CoreDao {
 	 * @throws CoreException
 	 */
 	public void saveOrUpdateBatch(Collection objs) throws CoreException;
-
-	// /**
-	//  * Update object
-	//  *
-	//  * @param obj
-	//  * @return object instance
-	//  * @throws CoreException
-	//  */
-	// public Object update(Object obj) throws CoreException;
 
 }

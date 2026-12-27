@@ -163,6 +163,7 @@ cc.macloud.[專案].[模組].[dao|entity|service|utils|web]
 - 不留下行尾空白，檔案以換行字元結尾；延續行依所屬區塊縮排，避免為了對齊而混用空白。
 - 每個 class／interface 都應有類別 Javadoc，使用繁體中文或英文簡述責任；檔案標頭的 `Module Description` 也不可留白，說明模組或類別用途。
 - public／protected 方法及建構子應有方法 Javadoc，說明用途與重要前置條件；適用時以 `@param`、`@return`、`@throws` 說明參數、結果與例外。明確且無額外行為的 trivial getter/setter 不需重複描述。
+- method 傳入 `boolean` 型別的參數名稱應以 `is` 開頭，例如 `isSendEmail`、`isEnabled`；既有 API 若需改名，先評估呼叫端與相容性影響。
 - 行內註解以繁體中文解釋不明顯的原因或限制，不重述程式碼；Java/API 名稱、標準標頭欄位名稱及必要的專有名詞維持原文。
 
 ```java

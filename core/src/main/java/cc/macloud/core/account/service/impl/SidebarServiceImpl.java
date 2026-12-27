@@ -137,7 +137,7 @@ public class SidebarServiceImpl extends DomainServiceImpl<Sidebar> implements Si
 			// 取前五碼, 每 10min 更新一次
 			// checkDate = DateUtil.convertDateToString("ddHHmm", now).substring(0, 5);
 
-			// 测试中, 不切, 每分钟更新一次
+			// 測試中不切換，每分鐘更新一次
 			checkDate = DateUtils.convertDateToString("ddHHmm", now);
 		}
 		return activeSidebars;

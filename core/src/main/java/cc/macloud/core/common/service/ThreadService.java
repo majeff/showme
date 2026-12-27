@@ -5,6 +5,7 @@
 package cc.macloud.core.common.service;
 
 import cc.macloud.core.common.batch.AbstractRunJob;
+import cc.macloud.core.common.exception.CoreException;
 
 /**
  * @author jeffma
@@ -16,7 +17,8 @@ public interface ThreadService {
 	 * Execute runnable in background (asynchronously).
 	 *
 	 * @param runnable
-	 * @throws java.lang.InterruptedException
+	 * @throws CoreException
+	 *             `errors.common.thread.duplicate`：相同工作已在執行中
 	 */
 	public void executeInBackground(AbstractRunJob runnable);
 

@@ -37,7 +37,6 @@ import cc.macloud.core.common.entity.UserDetails;
 import cc.macloud.core.common.exception.CoreException;
 import cc.macloud.core.common.service.TemplateService;
 import cc.macloud.core.common.service.impl.DomainServiceImpl;
-import cc.macloud.core.common.utils.DateUtils;
 import cc.macloud.core.common.utils.StringUtils;
 import cc.macloud.core.common.utils.dao.CommonCriteria;
 import cc.macloud.core.message.entity.Mail;
@@ -185,7 +184,7 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 	 * @see cc.macloud.core.account.service.UserService#resetPassword(cc.macloud.core.account.entity.User, boolean)
 	 */
 	@Transactional(readOnly = false)
-	public User resetPassword(User user, String password, boolean sendEmail) throws CoreException {
+	public User resetPassword(User user, String password, boolean isSendEmail) throws CoreException {
 		if (StringUtils.isBlank(password)) {
 			password = getRandPassword();
 		}
@@ -194,7 +193,7 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 		logger.debug("reset password, user:{}", user.getLoginId());
 		// 直接 update 不用 resetPermission
 		user = super.save(user);
-		if (sendEmail) {
+		if (isSendEmail) {
 			Map<String, Object> m = new HashMap<String, Object>();
 			m.put("userObj", user);
 			m.put("newPassword", password);
@@ -254,22 +253,7 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 	 * cc.macloud.core.account.entity.Role.Type)
 	 */
 	public List<User> getByRole(String roleKey, Role.Type type, String groupCode) throws CoreException {
-		// List<User> result = null;
 		Role role = roleService.get(roleKey, type);
-		// if (role != null) {
-		// 	List<Object> attrs = new ArrayList<Object>();
-		// 	String hql = "from User u where ? in elements(u.roles) and u.accountNonLocked=? and u.accountExpireDate<?";
-		// 	attrs.add(role);
-		// 	attrs.add(Boolean.TRUE);
-		// 	attrs.add(DateUtils.getCurrentTime());
-		// 	if (StringUtils.isNotBlank(groupCode)) {
-		// 		hql += " and u.groupName=?";
-		// 		attrs.add(groupCode);
-		// 	}
-
-		// 	result = dao.getQueryByList(hql + " order by u.loginId", attrs, 0, -1);
-		// }
-
 		return dao.getByRole(role);
 	}
 
@@ -389,23 +373,6 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 	 * cc.macloud.core.account.entity.Permission.Type)
 	 */
 	public List<User> getByPermission(String permissionKey, Permission.Type type, String groupCode) {
-		// List<User> result = null;
-		// if (StringUtils.isNotBlank(permissionKey)) {
-		// 	List<String> param = new ArrayList<String>();
-		// 	StringBuffer hql = new StringBuffer()
-		// 			.append("from User u where u.permissions[?] is not null and u.accountNonLocked=?");
-		// 	param.add(type.name() + "_" + permissionKey);
-		// 	param.add("Y");
-		// 	if (StringUtils.isNotBlank(groupCode)) {
-		// 		param.add(groupCode);
-		// 		hql.append(" and u.groupName = ?");
-		// 	}
-		// 	if (StringUtils.isNotBlank(companyCode)) {
-		// 		hql.append(" and u.groupName like '" + companyCode + "%'");
-		// 	}
-		// 	result = getDao().getQueryByList(hql.toString(), param, 0, -1);
-		// }
-		// return result;
 		Permission p = permissionService.get(permissionKey, type);
 		return dao.getByPermission(p);
 	}
@@ -417,19 +384,19 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 	 * java.lang.String, java.lang.String, boolean)
 	 */
 	@Transactional(readOnly = false)
-	public User createUser(User entity, String password, String groupCode, boolean sendEmail) throws CoreException {
+	public User createUser(User entity, String password, String groupCode, boolean isSendEmail) throws CoreException {
 		if (StringUtils.isNotBlank(companyCode) && !groupCode.startsWith(companyCode)) {
 			throw new CoreException("errors.account.user.permissionDeny", entity.getUsername(), groupCode, companyCode);
 		}
 		entity.setLoginId(entity.getUsername().toLowerCase());
 
 		if (get(entity.getUsername()) != null) {
-			throw new CoreException("帐号重覆", entity.getUsername());
+			throw new CoreException("帳號重覆", entity.getUsername());
 		}
 
 		Group group = groupService.get(groupCode);
 		if (group == null) {
-			throw new CoreException("群组/部门不存在,请确认", groupCode);
+			throw new CoreException("群組/部門不存在，請確認", groupCode);
 		}
 		entity.setGroup(group);
 		entity.getRoles().add(group.getRole());
@@ -441,7 +408,7 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 		resetPermissions(entity);
 		entity = super.save(entity);
 
-		if (sendEmail) {
+		if (isSendEmail) {
 			Map<String, Object> m = new HashMap<String, Object>();
 			m.put("userObj", entity);
 			m.put("password", password);

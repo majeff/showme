@@ -36,12 +36,6 @@ public abstract class AbstractAction {
 	@Qualifier("beanValidator")
 	protected Validator beanValidator;
 
-	// @InitBinder
-	// public void initBinder(WebDataBinder binder) {
-	// SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-	// binder.registerCustomEditor(Date.class, new DateEditor(dateFormat, false));
-	// }
-
 	@InitBinder
 	public void prepare(HttpServletRequest request, WebDataBinder binder) {
 		binder.registerCustomEditor(Date.class, new DateEditor());

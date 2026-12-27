@@ -101,7 +101,7 @@ public class UserDetailsAuthenticationProvider extends AbstractUserDetailsAuthen
 					} else {
 						logger.warn("password incorrect, username:" + username + ",ip:" + remoteIp);
 					}
-					throw new BadCredentialsException(messages.getMessage("error.admin.badCredentials", "帐号/密码错误"));
+					throw new BadCredentialsException(messages.getMessage("error.admin.badCredentials", "帳號/密碼錯誤"));
 				}
 			}
 
@@ -117,11 +117,11 @@ public class UserDetailsAuthenticationProvider extends AbstractUserDetailsAuthen
 		} catch (CoreException e) {
 			if ("errors.account.lock".equals(e.getMessage())) {
 				logger.error("user locked, username:" + username + ",ip:" + remoteIp);
-				throw new LockedException(messages.getMessage(e.getMessage(), "帐号已被锁定, 请联络系统管理员"));
+				throw new LockedException(messages.getMessage(e.getMessage(), "帳號已被鎖定，請聯絡系統管理員"));
 			} else {
 				e.printStackTrace();
 				logger.error("exception, username:" + username + ",ip:" + remoteIp, e);
-				throw new BadCredentialsException(messages.getMessage(e.getMessage(), "帐号/密码错误"));
+				throw new BadCredentialsException(messages.getMessage(e.getMessage(), "帳號/密碼錯誤"));
 			}
 		}
 	}

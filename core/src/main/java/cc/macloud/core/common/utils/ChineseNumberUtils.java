@@ -136,7 +136,7 @@ public final class ChineseNumberUtils {
 	}
 
 	/**
-	 * 將字符ch轉成整型數
+	 * 將字元 ch 轉成整數
 	 *
 	 * @param ch
 	 * @return
@@ -146,10 +146,10 @@ public final class ChineseNumberUtils {
 	}
 
 	/**
-	 * 轉變整數部份的字符串成中文
+	 * 將整數部分的字串轉成中文
 	 *
-	 * @param sb_res 存放中文字符串的結果
-	 * @param nums 存放分割好的字符串的列表
+	 * @param sb_res 存放中文字串的結果
+	 * @param nums 存放分割好的字串列表
 	 * @param index 解析當前列表的下標
 	 * @param showZeroWord 回傳字串裡是否含"零"字，true = "包含": false = "不包含"
 	 */
@@ -170,13 +170,13 @@ public final class ChineseNumberUtils {
 	}
 
 	/**
-	 * 轉換整數部份的字符串成中文
+	 * 轉換整數部分的字串成中文
 	 *
-	 * @param begin 字符串的開始
-	 * @param end 字符串的結束
+	 * @param begin 字串的起點
+	 * @param end 字串的終點
 	 * @param sb 當前轉換的buffer
-	 * @param sb_res 存放中文字符串的結果
-	 * @param temp 當前解析的數字字符串
+	 * @param sb_res 存放中文字串的結果
+	 * @param temp 當前解析的數字字串
 	 * @param index 解析當前列表的下標
 	 * @param nums 解析的列表
 	 * @param showZeroWord 回傳字串裡是否含"零"字，true = "包含": false = "不包含"
@@ -184,29 +184,29 @@ public final class ChineseNumberUtils {
 	private static void subChange(int begin, int end, StringBuffer sb, StringBuffer sb_res, String temp, int index,
 			List<String> nums, boolean showZeroWord, String[] nums_Str, String[] wei_Str) {
 
-		// 從字符開始到結束一個一個的解析成中文
+		// 從字元起點到終點逐一解析成中文
 		for (int i = begin; i < end; i++) {
 			int num = changeChToInt(temp.charAt(i));
 			// 例如將 1 轉成壹
 			sb.append(nums_Str[num]);
-			// 如果數字大於0, 且不是最後一位, 加上如 "仟", "佰", "拾" ..
+			// 如果數字大於 0 且不是最後一位，加上「仟」、「佰」、「拾」等單位
 			if ((i < wei_Str.length) && (i < (end - 1)) && num > 0) {
 				sb.append(wei_Str[i]);
 			}
 		}
-		// 去除字符串中 如將零零轉成零
+		// 去除字串中重複的零
 		String tt = sb.toString().replaceAll("零+", (showZeroWord ? "零" : ""));
 		sb = new StringBuffer(tt);
 
-		// 如果字符串以零結尾將零去掉
+		// 如果字串以零結尾，移除該零
 		if (sb.toString().endsWith("零")) {
 			sb.deleteCharAt(sb.length() - 1);
 		}
-		// 將解析好的字符串加上如 "萬", "億", "兆" ..
+		// 將解析好的字串加上「萬」、「億」、「兆」等單位
 		if (index < nums.size() - 1) {
 			sb.append(ChineseNumberUtils.wei_1[nums.size() - 1 - index]);
 		}
-		// 將 buffer 中的字符串存放到 sb_res 中
+		// 將 buffer 中的字串存放到 sb_res 中
 		sb.append(sb_res);
 		sb_res.setLength(0);
 		sb_res.append(sb.toString());
@@ -217,17 +217,17 @@ public final class ChineseNumberUtils {
 	}
 
 	/**
-	 * 將字符串num每4個一組放入 res 列表中
+	 * 將字串 num 每 4 個一組放入 res 列表中
 	 *
-	 * @param num 將要分割的字符串
-	 * @param res 存放分割好的字符串的列表
+	 * @param num 要分割的字串
+	 * @param res 存放分割好的字串列表
 	 */
 	private static void splitNum(String num, List<String> res) { // NOPMD by jeffma on 4/22/08 2:24 PM
 		if (num == null || num.equals("")) {
 			return;
 		}
 		if (num.length() - 4 <= 0) {
-			// 如果字符串的長度小於4則前面補 0
+			// 如果字串長度小於 4，則在前方補 0
 			for (int i = num.length(); i < 4; i++) {
 				num = "0" + num;
 			}

@@ -23,7 +23,6 @@ import org.junit.Test;
 import cc.macloud.core.cache.exception.CacheException;
 import cc.macloud.core.cache.service.CacheService;
 import cc.macloud.core.common.dao.ObjectDao;
-import cc.macloud.core.common.exception.CoreException;
 import cc.macloud.core.common.utils.dao.CommonCriteria;
 
 /** 驗證 DomainService 的快取降級與 DAO 委派規則。 */

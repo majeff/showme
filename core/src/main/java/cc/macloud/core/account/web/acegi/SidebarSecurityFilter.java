@@ -19,7 +19,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.filter.GenericFilterBean;
 
@@ -39,7 +38,7 @@ public class SidebarSecurityFilter extends GenericFilterBean {
 
 	@Autowired
 	private SidebarService sidebarService;
-	/** sidebarLastModify, 蝝���� sidebar entity 銝� modifyDate ������ */
+	/** sidebarLastModify */
 	private Date sidebarLastModify = new Date(100l);;
 	/** permissionMap, cache <url pattern, permissions> */
 	private Map<String, String> permissionMap = new HashMap();
@@ -95,7 +94,7 @@ public class SidebarSecurityFilter extends GenericFilterBean {
 					boolean hasPermission = AdminHelper.hasPermissions(user, permissionMap.get(checkUrl));
 
 					if (!hasPermission) {
-						logger.error("�����, user:" + user.getUsername() + ",url:" + url + ",permission:"
+						logger.error("Permission denied, user:" + user.getUsername() + ",url:" + url + ",permission:"
 								+ permissionMap.get(checkUrl));
 						response.sendError(HttpServletResponse.SC_FORBIDDEN, "User " + user.getUsername()
 								+ " not permission");

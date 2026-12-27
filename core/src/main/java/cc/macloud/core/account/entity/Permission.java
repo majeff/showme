@@ -8,7 +8,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
@@ -30,12 +29,12 @@ public class Permission extends BaseEntity {
 	private static final long serialVersionUID = 2834792225210525456L;
 
 	public enum Type {
-		/** 系统 */
-		SYSTEM("系统"),
+		/** 系統 */
+		SYSTEM("系統"),
 		/** 角色 */
 		ROLE("角色"),
-		/** 群组 */
-		GROUP("群组"),
+		/** 群組 */
+		GROUP("群組"),
 		/** 其他 */
 		OTHER("其他"),
 		/** 主管 */

@@ -121,18 +121,6 @@ public class ImageUtils {
 		}
 		Color color = new Color(c[0], c[1], c[2]);
 
-		// for hsb(色彩HUE飽和度Saturation和亮度Brightness)
-		// float[] c = { 0.0f, 0.5f, 0.5f };
-		// c[0] = Math.abs(rand.nextInt(360));
-		// if (deep) {
-		// c[1] += Math.abs(rand.nextFloat() / 2);
-		// c[2] -= Math.abs(rand.nextFloat() / 3);
-		// } else {
-		// c[1] -= Math.abs(rand.nextFloat() / 2);
-		// c[2] += Math.abs(rand.nextFloat() / 2);
-		// }
-		// Color color = Color.getHSBColor(c[0], c[1], c[2]);
-		// logger.debug("color:{}/{}", color, c);
 		return color;
 	}
 

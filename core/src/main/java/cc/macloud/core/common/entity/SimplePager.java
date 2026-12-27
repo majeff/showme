@@ -16,7 +16,7 @@ public class SimplePager implements Serializable {
 
 	public final static int DISPLAY_NUM = 9;
 
-	/** pageRecord, 每頁筆数 */
+	/** pageRecord, 每頁筆數 */
 	private int pageRecord = 10;
 	/** currentPage, 目前頁數 */
 	private int currentPage = 0;
@@ -32,7 +32,7 @@ public class SimplePager implements Serializable {
 	/**
 	 * <pre>
 	 * pagerType: 0 (default)
-	 * 最多顯示 10頁, 優先置中, 左右最多各 5
+	 * 最多顯示 10 頁，優先置中，左右最多各 5 頁
 	 *
 	 * pagerType: 1
 	 * 固定顯示 1-10, 11-20, 21-30
@@ -91,7 +91,7 @@ public class SimplePager implements Serializable {
 				endPage = (startPage + DISPLAY_NUM);
 			}
 		} else {
-			// 最多顯示 10頁, 優先置中, 左右最多各 5
+			// 最多顯示 10 頁，優先置中，左右最多各 5 頁
 			if (currentPage > ((DISPLAY_NUM / 2) - 1)) {
 				startPage = currentPage - ((DISPLAY_NUM / 2) - 1);
 			} else {

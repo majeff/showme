@@ -21,6 +21,13 @@ public interface WorkflowService extends DomainService<Workflow> {
 
 	public Map<String, FlowNode> getNodes(String workflowCode) throws CoreException;
 
+	/**
+	 * 儲存流程節點。
+	 *
+	 * @param flowNode 流程節點
+	 * @return 已儲存的節點
+	 * @throws CoreException `errors.workflow.flownode.workflowNull`：節點未指定工作流程
+	 */
 	public FlowNode saveNode(FlowNode flowNode) throws CoreException;
 
 }

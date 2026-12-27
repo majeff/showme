@@ -42,7 +42,7 @@ public class RoleServiceImpl extends DomainServiceImpl<Role> implements RoleServ
 	@Override
 	@Transactional(readOnly = false)
 	public Role save(Role entity) throws CoreException {
-		entity.getMainPermission().setDescription(entity.getDescription() + " 权限");
+		entity.getMainPermission().setDescription(entity.getDescription() + " 權限");
 		return super.save(entity);
 	}
 }

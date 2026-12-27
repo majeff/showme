@@ -42,7 +42,7 @@ public class BatchEvent extends BaseEntity {
 	private static final long serialVersionUID = 8266567562391199842L;
 
 	public enum Status {
-		INIT("編輯中"), FINISH("待排程"), QUEUE("排程中"), RUNING("执行中"), END("已执行"), CANCEL("已取消"), FAIL("执行异常");
+		INIT("編輯中"), FINISH("待排程"), QUEUE("排程中"), RUNING("執行中"), END("已執行"), CANCEL("已取消"), FAIL("執行異常");
 		private String desc;
 
 		Status(String desc) {
@@ -85,8 +85,8 @@ public class BatchEvent extends BaseEntity {
 	private String uuid;
 
 	/**
-	 * batchName, 批次代码, <br/>
-	 * 建立批次时, 于 option.code 取得, 格式应为 domain/method <br/>
+	 * batchName, 批次代碼, <br/>
+	 * 建立批次時，於 option.code 取得，格式應為 domain/method <br/>
 	 * 例如 "product/delay" 或 "shelf/add"
 	 */
 	@Column(name = "BATCH_NAME", length = 50, nullable = false)
@@ -102,27 +102,27 @@ public class BatchEvent extends BaseEntity {
 	@Column(name = "END_DATE")
 	private Date endDate;
 
-	/** status, 批次状态 */
+	/** status, 批次狀態 */
 	@Enumerated(EnumType.STRING)
 	@Column(name = "BATCH_STATUS", length = 10, nullable = false)
 	private Status status = Status.INIT;
 	/**
-	 * type, 批次执行模式 <br/>
-	 * 新增(CREATE)不比对 oldData,<br/>
-	 * 修改(UPDATE)比对 oldData, <br/>
+	 * type, 批次執行模式 <br/>
+	 * 新增（CREATE）不比對 oldData,<br/>
+	 * 修改（UPDATE）比對 oldData, <br/>
 	 * 删除(DELETE)无 newData
 	 */
 	@Enumerated(EnumType.STRING)
 	@Column(name = "BATCH_TYPE", length = 10, nullable = false)
 	private Type type = Type.UPDATE;
 
-	/** recordSize, 批次笔数 */
+	/** recordSize, 批次筆數 */
 	@Formula("(select count(1) from CORE_EVENT_DETAIL bd where bd.PARENT_UUID=uuid)")
 	private long recordSize = 0;
-	/** successSize, 执行成功笔数 */
+	/** successSize, 執行成功筆數 */
 	@Formula("(select count(1) from CORE_EVENT_DETAIL bd where bd.PARENT_UUID=uuid and bd.RUN_STATUS=1)")
 	private long successSize = 0;
-	/** failSize, 执行失败笔数 */
+	/** failSize, 執行失敗筆數 */
 	@Formula("(select count(1) from CORE_EVENT_DETAIL bd where bd.PARENT_UUID=uuid and bd.RUN_STATUS=0)")
 	private long failSize = 0;
 

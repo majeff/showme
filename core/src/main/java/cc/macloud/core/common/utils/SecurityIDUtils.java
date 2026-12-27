@@ -46,14 +46,14 @@ public class SecurityIDUtils {
 	/**
 	 *
 	 *
-	 * @param securityID �����Ҧr��
-	 * @return true �q�L false ����
+	 * @param securityID 身分證字號
+	 * @return true 表示格式與檢查碼正確，false 表示不正確
 	 */
 	public static boolean ckSecurityID(String securityID) {
 		try {
 			String firstCode = charMap.get(securityID.substring(0, 1).toUpperCase());
 			if (firstCode == null) {
-				return false; // �Ĥ@�X���O �^��r
+				return false; // 第一碼必須是英文字母
 			}
 
 			String values = firstCode + securityID.substring(1);

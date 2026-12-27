@@ -36,7 +36,7 @@ public class ExecuteDetailJob extends AbstractRunJob {
 		} catch (Throwable e) {
 			e.printStackTrace();
 		} finally {
-			// 避免內存洩漏問題
+			// 避免記憶體洩漏問題
 			jobDetail = null;
 			service = null;
 		}

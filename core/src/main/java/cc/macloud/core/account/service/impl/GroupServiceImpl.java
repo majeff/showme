@@ -30,10 +30,10 @@ public class GroupServiceImpl extends DomainServiceImpl<Group> implements GroupS
 	@Override
 	@Transactional(readOnly = false)
 	public Group save(Group entity) throws CoreException {
-		entity.getManager().setDescription(entity.getDescription() + " 部门主管");
-		entity.getManager().getMainPermission().setDescription(entity.getDescription() + " 部门主管权限");
-		entity.getRole().setDescription(entity.getDescription() + " 部门成员");
-		entity.getRole().getMainPermission().setDescription(entity.getDescription() + " 部门成员权限");
+		entity.getManager().setDescription(entity.getDescription() + " 部門主管");
+		entity.getManager().getMainPermission().setDescription(entity.getDescription() + " 部門主管權限");
+		entity.getRole().setDescription(entity.getDescription() + " 部門成員");
+		entity.getRole().getMainPermission().setDescription(entity.getDescription() + " 部門成員權限");
 		return super.save(entity);
 	}
 }

@@ -14,7 +14,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
@@ -40,12 +39,12 @@ public class Role extends BaseEntity {
 	private static final long serialVersionUID = 3129346244295131533L;
 
 	public enum Type {
-		/** 系统 */
-		SYSTEM("系统"),
+		/** 系統 */
+		SYSTEM("系統"),
 		/** 其他 */
 		OTHER("其他"),
-		/** 群组 */
-		GROUP("群组"),
+		/** 群組 */
+		GROUP("群組"),
 		/** 主管 */
 		MANAGER("主管");
 

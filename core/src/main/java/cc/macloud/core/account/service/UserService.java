@@ -27,20 +27,20 @@ public interface UserService extends DomainService<User>, UserDetailsService {
 	 * @param newPassword
 	 * @param oldPassword
 	 * @throws CoreException
-	 *            errors.account.password 密码错误<br>
-	 *            errors.account.empty 帐号不存在<br>
-	 *            errors.account.status 状态不正确
+	 *            `errors.account.user.password`：舊密碼不正確<br>
+	 *            `errors.account.user.empty`：使用者不存在<br>
+	 *            `errors.account.user.status`：帳號狀態不允許變更密碼
 	 */
 	public User changePassword(User user, String newPassword, String oldPassword) throws CoreException;
 
 	/**
 	 * @param user
-	 * @param sendEmail
+	 * @param isSendEmail
 	 *           是否寄送電子郵件
 	 * @return
-	 * @throws CoreException
+	 * @throws CoreException 若密碼持久化或郵件儲存失敗
 	 */
-	public User resetPassword(User user, String password, boolean sendEmail) throws CoreException;
+	public User resetPassword(User user, String password, boolean isSendEmail) throws CoreException;
 
 	/**
 	 * 驗證密碼
@@ -53,7 +53,19 @@ public interface UserService extends DomainService<User>, UserDetailsService {
 	 */
 	public boolean validatePassword(User user, String password) throws CoreException;
 
-	public User createUser(User entity, String password, String groupCode, boolean sendEmail) throws CoreException;
+	/**
+	 * 建立使用者並設定群組、角色與權限。
+	 *
+	 * @param entity 使用者資料
+	 * @param password 初始密碼；空白時自動產生
+	 * @param groupCode 所屬群組代碼
+	 * @param isSendEmail 是否寄送建立通知
+	 * @return 已儲存的使用者
+	 * @throws CoreException
+	 *             `errors.account.user.permissionDeny`：群組不在允許範圍；
+	 *             使用者重複或群組不存在時亦拋出例外
+	 */
+	public User createUser(User entity, String password, String groupCode, boolean isSendEmail) throws CoreException;
 
 	public List<User> getByRole(String roleKey, Role.Type type, String groupCode) throws CoreException;
 

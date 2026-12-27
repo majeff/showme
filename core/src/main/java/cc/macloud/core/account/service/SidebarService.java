@@ -18,7 +18,7 @@ import cc.macloud.core.common.service.DomainService;
 public interface SidebarService extends DomainService<Sidebar> {
 
 	/**
-	 * 建立 user 的 sidebar html 资料
+	 * 建立 user 的 sidebar HTML 資料
 	 *
 	 * @param user
 	 * @return sidebar html
@@ -28,7 +28,7 @@ public interface SidebarService extends DomainService<Sidebar> {
 	public String getSidebar(User user);
 
 	/**
-	 * 取得第一层的 Sidebar 物件(parent=null)
+	 * 取得第一層的 Sidebar 物件（parent=null）
 	 *
 	 * @return
 	 */

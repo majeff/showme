@@ -36,44 +36,44 @@ public class BatchDetail implements Serializable {
 	/** serialVersionUID */
 	private static final long serialVersionUID = 3570902641823249449L;
 
-	/** uuid, PK 由 hibernate 自行定义 */
+	/** uuid, PK 由 Hibernate 自行定義 */
 	@Id
 	@CompactUuid
 	@Column(name = "OBJ_UUID", length = 32)
 	private String uuid;
 
-	/** batchEvent, 关联批次主档, lazy */
+	/** batchEvent, 關聯批次主檔, lazy */
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "PARENT_UUID")
 	@NotFound(action = NotFoundAction.IGNORE)
 	private BatchEvent batchEvent;
 
-	/** dataKey, 批次资料的 domain object id(PK), CREATE job 请丢 uuid */
+	/** dataKey, 批次資料的 domain object id（PK），CREATE job 請丟棄 uuid */
 	@Column(name = "DATA_KEY", length = 100)
 	private String dataKey;
-	/** dataOld, 原始资料资料, 以 json 格式存放 */
+	/** dataOld, 原始資料，以 JSON 格式存放 */
 	@Column(name = "DATA_OLD", length = 2000)
 	private String dataOld;
-	/** dataNew, 修改或新增资料, 以 json 格式存放 */
+	/** dataNew, 修改或新增資料，以 JSON 格式存放 */
 	@Column(name = "DATA_NEW", length = 2000)
 	private String dataNew;
-	/** dataOldMap, 暂存用, 实际存放于 dataOld */
+	/** dataOldMap, 暫存用，實際存放於 dataOld */
 	@Transient
 	private Map<String, Object> dataOldMap;
-	/** dataNewMap, 暂存用, 实际存放于 dataNew */
+	/** dataNewMap, 暫存用，實際存放於 dataNew */
 	@Transient
 	private Map<String, Object> dataNewMap;
 
 	/**
-	 * executeStatus 执行状态<br/>
+	 * executeStatus 執行狀態<br/>
 	 * null 表示未執行, True 為成功, False 為失敗
 	 */
 	@Column(name = "RUN_STATUS")
 	private Boolean executeStatus = null;
 	/**
-	 * failMessage 错误讯息<br/>
-	 * 格式为 错误型态,错误明细<br/>
-	 * 错误型态目前分 "原值不符", "系统错误"
+	 * failMessage 錯誤訊息<br/>
+	 * 格式為錯誤型態、錯誤明細<br/>
+	 * 錯誤型態目前分為「原值不符」、「系統錯誤」
 	 */
 	@Column(name = "FAIL_MSG", length = 200)
 	private String failMessage = null;
