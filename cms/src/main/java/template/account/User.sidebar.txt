@@ -2,7 +2,7 @@
 			<div class="left01_right"></div>
 			<div class="left01_left"></div>
 			<div class="left01_c">
-				帳號：${adminHelper.user.loginId}</div>
+				帳號：${html:adminHelper.user.loginId}</div>
 		</div>
 		<div class="left02">
 			<div class="left02top">

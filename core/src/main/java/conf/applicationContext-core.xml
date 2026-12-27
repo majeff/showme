@@ -67,6 +67,6 @@
 	<bean id="menuService" class="cc.macloud.core.common.service.impl.MenuServiceImpl">
 		<property name="dao" ref="menuDao"/>
 	</bean>
-	<bean id="velocityService" class="cc.macloud.core.common.service.impl.VelocityServiceImpl"/>
+	<bean id="templateService" class="cc.macloud.core.common.service.impl.TextTemplateServiceImpl"/>
 	<bean id="threadService" class="cc.macloud.core.common.service.impl.ThreadServiceImpl"/>
 </beans>

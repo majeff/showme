@@ -3,7 +3,7 @@
 <link href="/css/style.css" rel="stylesheet" type="text/css" />
 <link href="/css/table.css" rel="stylesheet" type="text/css" />
 <script type="text/javascript" src="/js/jquery-4.1.0.min.js"></script>
-<script type="text/javascript" src="/js/tinymce/tinymce.min.js"></script>
+<script type="text/javascript" src="/js/tinymce-8.12.0/tinymce.min.js"></script>
 <script type="text/javascript" src="/js/cookie.js"></script>
 <script type="text/javascript" src="/js/common.js"></script>
 <c:if test="${!empty validatorName}">
@@ -26,9 +26,9 @@
 	  tinymce.init({
 	    selector : '.jqRichEditor',
 	    license_key : 'gpl',
-	    base_url : '/js/tinymce',
+	    base_url : '/js/tinymce-8.12.0',
 	    skin : 'oxide',
-	    content_css : '/js/tinymce/skins/content/default/content.min.css',
+	    content_css : '/js/tinymce-8.12.0/skins/content/default/content.min.css',
 	    plugins : 'advlist autolink code image link lists table',
 	    toolbar : 'undo redo | blocks | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image table | code',
 	    promotion : false,

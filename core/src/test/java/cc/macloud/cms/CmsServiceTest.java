@@ -13,7 +13,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import cc.macloud.core.common.utils.TemplateNumberTool;
 import org.junit.BeforeClass;
 import org.junit.FixMethodOrder;
 import org.junit.Test;
@@ -150,9 +149,8 @@ public class CmsServiceTest extends SpringCommonTest {
 		ContentService service = ctx.getBean(ContentService.class);
 		ContentTemplateService tempService = ctx.getBean(ContentTemplateService.class);
 		ContentTemplate template = tempService.get("COMP_ANNOUNCE");
-		TemplateNumberTool numTool = new TemplateNumberTool();
 		for (int i = 2; i < 5; i++) {
-			String expected = "測試" + numTool.format("000", i);
+			String expected = String.format("測試%03d", i);
 			Content content = new Content(template);
 			content.setTitle(expected);
 			content.getElements().get("body").setClob(expected);

@@ -44,7 +44,7 @@ showme/
 │   ├── src/
 │   │   ├── main/java/
 │   │   │   ├── cc/macloud/       CMS controller、Web 共用元件與 endpoint
-│   │   │   └── velocity/         classpath Velocity 樣板（account/ 放帳號樣板）
+│   │   │   └── template/         classpath 文字樣板（account/ 放帳號樣板）
 │   │   └── test/java/
 │   │       ├── cc/macloud/       cms 的 Java 測試
 │   │       └── conf/             測試用 Spring 設定與 properties
@@ -65,10 +65,10 @@ showme/
 - `core/pom.xml` 定義共用 JAR 的 Maven 建置；`cms/pom.xml` 定義 Web WAR 建置並宣告對 `core` 的相依。
 - `.gitignore` 定義版本控制排除規則。
 - Java package 目錄位於 `src/main/java` 之下，依 package 名稱逐層排列；測試 package 原則上在 `src/test/java` 對應相同路徑。
-- 目前兩個 POM 都將 `src/main/java` 和 `src/test/java` 同時當作 Java 原始碼與資源目錄，並排除 `.java` 檔案作為資源。因此 `conf/`、`velocity/` 等非 Java 檔案是 classpath 資源，新增同類資源時放在相應目錄並維持此慣例。
-- `cms/src/main/java/velocity/` 是 Velocity 樣板資源，不是 Java package；`core` 的 `VelocityServiceImpl` 以 classpath `velocity/` 為預設路徑，依傳入樣板名稱載入並加上 `.vm` 副檔名。`velocity/account/` 放帳號相關樣板（例如 `User.sidebar.vm`），根目錄的 `VM_global_library.vm` 是共用樣板資源；Velocity 與 JSP 用途不同，不要把 `.vm` 樣板放進 `WebContent/WEB-INF/jsp/`。
+- 目前兩個 POM 都將 `src/main/java` 和 `src/test/java` 同時當作 Java 原始碼與資源目錄，並排除 `.java` 檔案作為資源。因此 `conf/`、`template/` 等非 Java 檔案是 classpath 資源，新增同類資源時放在相應目錄並維持此慣例。
+- `cms/src/main/java/template/` 是文字樣板資源，不是 Java package；`core` 的 `TextTemplateServiceImpl` 以 classpath `template/` 為預設路徑，依傳入樣板名稱載入並加上 `.txt` 副檔名。支援 `${name}`、`${user.loginId}` 有限屬性路徑，以及 `${html:name}` HTML escaping；不支援任意 method invocation、條件或迴圈；資料庫或檔案內容可直接交給 `formatByStringTemplate`。文字樣板與 JSP 用途不同，不要把 `.txt` 樣板放進 `WebContent/WEB-INF/jsp/`。
 - `cms/WebContent` 是 WAR plugin 指定的 Web 根目錄；`WEB-INF` 內的 JSP 不直接公開提供，靜態 CSS、JavaScript、圖片則依既有 Web 資源路徑放置。
-- `js/` 內含多個既有前端編輯器及其 plugin、theme、language、skin 等資源子目錄；維護或更新第三方元件時保留其相對目錄與檔名，新增自有程式才使用本專案的命名規則。
+- `js/` 內含第三方套件及 plugin、theme、skin 等資源。第三方單檔程式以 `套件-版本.min.js` 命名（例如 `jquery-4.1.0.min.js`）；完整套件以 `套件-版本/` 目錄命名（例如 `tinymce-8.12.0/`）。自有程式 `common.js`、`cookie.js`、`form-validation.js` 不帶版本號，隨專案 release 一起管理。
 
 ### 目前功能模組
 
@@ -140,7 +140,7 @@ cc.macloud.[專案].[模組].[dao|entity|service|utils|web]
 | Java 測試 | 測試類別使用 UpperCamelCase，驗證特定類別或行為時以 `Test` 結尾；測試 package 對應被測程式 package。 | `ContentHtmlSanitizerTest.java` |
 | Maven 建置描述 | 各 Maven 專案的建置描述檔統一命名為 `pom.xml`。 | `core/pom.xml`、`cms/pom.xml` |
 | JSP 頁面 | 依功能領域放在 `WEB-INF/jsp/<領域>/`；頁面名稱採既有 lowerCamelCase，layout/include 則依目前檔名慣例使用底線分隔。 | `contentEdit.jsp`、`layout/include/main_head.jsp` |
-| Velocity 樣板 | 放在 `cms/src/main/java/velocity/` 下，呼叫端以相對 `velocity/` 的樣板名稱載入，檔案以 `.vm` 結尾；帳號樣板沿用 `<領域>/<類別>.<用途>.vm` 格式。 | `account/User.sidebar.vm` |
+| 文字樣板 | 放在 `cms/src/main/java/template/` 下，呼叫端以相對 `template/` 的樣板名稱載入，檔案以 `.txt` 結尾；帳號樣板沿用 `<領域>/<類別>.<用途>.txt` 格式。 | `account/User.sidebar.txt` |
 | 設定／訊息資源 | 使用能表達用途的名稱，沿用既有 XML、properties 與語系後綴格式；properties key 採「模組.用途或變數=值」格式，並將資料來源設定與 Hibernate 專屬設定分開。 | `datasource.test.jdbcurl`、`hibernate.dialect`、`applicationContext.xml`、`message_en.properties` |
 | 靜態資源 | 依資源類型放入 `css/`、`js/` 或 `images/`；新增自有檔案用能描述功能的名稱，第三方套件資源則保留其原有檔名與目錄結構。 | `style.css`、`common.js` |
 
@@ -159,7 +159,7 @@ cc.macloud.[專案].[模組].[dao|entity|service|utils|web]
 
 - 不保留 `MODIFICATION HISTORY` 區塊；檔案變更與作者追蹤以 Git history / blame 為準。
 - 所有文字檔案統一使用 UTF-8 編碼，預設不使用 BOM；禁止使用 Big5、ANSI 或其他區域編碼，避免不同編輯器產生亂碼或無法合併的換行／編碼差異。
-- Java、JSP、XML、Velocity 與 Maven POM 的縮排使用 tab，每一層一個 tab；tab 顯示寬度統一為 4 欄，不混用空白與 tab 作為縮排。
+- Java、JSP、XML 與 Maven POM 的縮排使用 tab，每一層一個 tab；tab 顯示寬度統一為 4 欄，不混用空白與 tab 作為縮排。
 - 不留下行尾空白，檔案以換行字元結尾；延續行依所屬區塊縮排，避免為了對齊而混用空白。
 - 每個 class／interface 都應有類別 Javadoc，使用繁體中文簡述責任；檔案標頭的 `Module Description` 也不可留白，說明模組或類別用途。
 - public／protected 方法及建構子應有方法 Javadoc，說明用途與重要前置條件；適用時以 `@param`、`@return`、`@throws` 說明參數、結果與例外。明確且無額外行為的 trivial getter/setter 不需重複描述。
