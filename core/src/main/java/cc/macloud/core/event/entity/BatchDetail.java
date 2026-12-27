@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.event.entity.BatchDetail
    Module Description   : 批次事件：資料模型
-
-   Date Created      : 2011/2/9
-   Original Author   : jeffma
-   Team              : yaodian100
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.event.entity;
 
@@ -15,14 +11,14 @@ import java.util.Map;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 
-import org.hibernate.annotations.GenericGenerator;
+
+import cc.macloud.core.common.entity.CompactUuid;
 import org.hibernate.annotations.NotFound;
 import org.hibernate.annotations.NotFoundAction;
 
@@ -42,8 +38,7 @@ public class BatchDetail implements Serializable {
 
 	/** uuid, PK 由 hibernate 自行定义 */
 	@Id
-	@GeneratedValue(generator = "gen_uuid")
-	@GenericGenerator(name = "gen_uuid", strategy = "uuid")
+	@CompactUuid
 	@Column(name = "OBJ_UUID", length = 32)
 	private String uuid;
 

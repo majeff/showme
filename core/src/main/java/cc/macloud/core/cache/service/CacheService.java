@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.cache.service.CacheService
    Module Description   : 快取：服務介面
-
-   Date Created      : 2008/3/14
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.cache.service;
 
@@ -12,12 +8,12 @@ import cc.macloud.core.cache.exception.CacheException;
 
 /**
  * @author jeffma
- * 
+ *
  */
 public interface CacheService<T> {
 	/**
 	 * Get an item from the cache
-	 * 
+	 *
 	 * @param key
 	 * @return the cached object or <tt>null</tt>
 	 * @throws CacheException
@@ -26,7 +22,7 @@ public interface CacheService<T> {
 
 	/**
 	 * Add an item to the cache, nontransactionally, with failfast semantics
-	 * 
+	 *
 	 * @param key
 	 * @param value
 	 * @throws CacheException
@@ -35,7 +31,7 @@ public interface CacheService<T> {
 
 	/**
 	 * Add an item to the cache
-	 * 
+	 *
 	 * @param key
 	 * @param value
 	 * @throws CacheException
@@ -44,7 +40,7 @@ public interface CacheService<T> {
 
 	/**
 	 * Remove an item from the cache
-	 * 
+	 *
 	 * @param key
 	 * @throws CacheException
 	 */
@@ -52,7 +48,7 @@ public interface CacheService<T> {
 
 	/**
 	 * Clean up
-	 * 
+	 *
 	 * @throws CacheException
 	 */
 	public void destroy();

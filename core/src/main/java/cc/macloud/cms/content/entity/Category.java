@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.cms.content.entity.Category
    Module Description   : CMS 內容管理：資料模型
-
-   Date Created      : 2012/5/17
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.cms.content.entity;
 
@@ -15,12 +11,12 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.NotFound;
 import org.hibernate.annotations.NotFoundAction;
 
@@ -41,8 +37,7 @@ public class Category extends BaseEntity {
 
 	/** uuid, PK, 自動產生 */
 	@Id
-	@GeneratedValue(generator = "gen_uuid2")
-	@GenericGenerator(name = "gen_uuid2", strategy = "uuid2")
+	@GeneratedValue(strategy = GenerationType.UUID)
 	@Column(name = "OBJ_UUID", length = 36)
 	public UUID uuid;
 

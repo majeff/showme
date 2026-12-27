@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.cms.core.web.HomeController
    Module Description   : CMS Web：Web 請求處理元件
-
-   Date Created      : 2012/5/17
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.cms.core.web;
 

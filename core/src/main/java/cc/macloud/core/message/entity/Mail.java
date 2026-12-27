@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.message.entity.Mail
    Module Description   : 郵件：資料模型
-
-   Date Created      : 2008/12/22
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.message.entity;
 
@@ -25,8 +21,6 @@ import jakarta.persistence.Lob;
 import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 
 import cc.macloud.core.common.entity.BaseEntity;
 import cc.macloud.core.common.utils.StringUtils;
@@ -87,7 +81,6 @@ public class Mail extends BaseEntity {
 	private Map<String, String> attachments;
 	/** 寄送時間 */
 	@Column(name = "SEND_DATE")
-	@Temporal(TemporalType.TIMESTAMP)
 	private Date sendDT;
 	@Column(name = "MAIL_FUNC_CODE", length = 50)
 	private String functionCode;

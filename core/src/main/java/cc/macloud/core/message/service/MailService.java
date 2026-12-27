@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.message.service.MailService
    Module Description   : 郵件：服務介面
-
-   Date Created      : 2008/3/14
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.message.service;
 
@@ -17,13 +13,13 @@ import cc.macloud.core.message.entity.Mail;
 
 /**
  * @author jeffma
- * 
+ *
  */
 public interface MailService extends DomainService<Mail> {
 
 	/**
 	 * send mail to SMTP Server
-	 * 
+	 *
 	 * @param to
 	 * @param cc
 	 * @param bcc
@@ -39,7 +35,7 @@ public interface MailService extends DomainService<Mail> {
 
 	/**
 	 * send mail to SMTP Server
-	 * 
+	 *
 	 * @param mail
 	 * @return
 	 * @throws CoreException
@@ -48,7 +44,7 @@ public interface MailService extends DomainService<Mail> {
 
 	/**
 	 * 取得未寄送電子郵件
-	 * 
+	 *
 	 * @param firstResult
 	 * @param maxResults
 	 * @return
@@ -58,7 +54,7 @@ public interface MailService extends DomainService<Mail> {
 
 	/**
 	 * save mail entity for new tx
-	 * 
+	 *
 	 * @param entity
 	 * @return
 	 * @throws CoreException

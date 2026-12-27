@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.service.TemplateService
    Module Description   : 共用基礎功能：服務介面
-
-   Date Created      : 2008/3/14
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.service;
 
@@ -15,7 +11,7 @@ import cc.macloud.core.message.entity.Mail;
 
 /**
  * @author jeffma
- * 
+ *
  */
 public interface TemplateService {
 

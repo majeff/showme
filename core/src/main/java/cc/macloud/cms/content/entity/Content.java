@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.cms.content.entity.Content
    Module Description   : CMS 內容管理：資料模型
-
-   Date Created      : 2012/5/16
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.cms.content.entity;
 
@@ -16,7 +12,6 @@ import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -24,10 +19,9 @@ import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 
-import org.hibernate.annotations.GenericGenerator;
+
+import cc.macloud.core.common.entity.CompactUuid;
 import org.hibernate.annotations.NotFound;
 import org.hibernate.annotations.NotFoundAction;
 
@@ -80,8 +74,7 @@ public class Content extends BaseEntity {
 
 	/** uuid, PK, 自動產生 */
 	@Id
-	@GeneratedValue(generator = "gen_uuid")
-	@GenericGenerator(name = "gen_uuid", strategy = "uuid")
+	@CompactUuid
 	@Column(name = "OBJ_UUID", length = 32)
 	private String uuid;
 
@@ -116,11 +109,9 @@ public class Content extends BaseEntity {
 	@Column(name = "IS_DELETE")
 	private boolean delete = false;
 	/** startDate, 表單有效期限起始 */
-	@Temporal(TemporalType.TIMESTAMP)
 	@Column(name = "START_DATE")
 	private Date startDate;
 	/** endDate, 表單有效期限結束 */
-	@Temporal(TemporalType.TIMESTAMP)
 	@Column(name = "END_DATE")
 	private Date endDate;
 	/** sortOrder, 表單排序權重 */

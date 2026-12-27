@@ -1,13 +1,10 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.message.service.impl.MailServiceImpl
    Module Description   : 郵件：服務實作
-
-   Date Created      : 2009/3/14
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.message.service.impl;
 
+import java.net.URI;
 import java.net.URL;
 import java.util.Calendar;
 import java.util.Date;
@@ -209,7 +206,7 @@ public class MailServiceImpl extends DomainServiceImpl<Mail> implements MailServ
 					mimeBodyPart = new MimeBodyPart();
 					String str = inlines.get(contentid).toString();
 					if (str.indexOf("://") != -1) {
-						URL url = new URL(str);
+						URL url = URI.create(str).toURL();
 						mimeBodyPart.setDataHandler(new DataHandler(url));
 					} else {
 						FileDataSource fds = new FileDataSource(str);
@@ -234,7 +231,7 @@ public class MailServiceImpl extends DomainServiceImpl<Mail> implements MailServ
 					mimeBodyPart = new MimeBodyPart();
 					String str = attachments.get(filename).toString();
 					if (str.indexOf("://") != -1) {
-						URL url = new URL(str);
+						URL url = URI.create(str).toURL();
 						mimeBodyPart.setDataHandler(new DataHandler(url));
 					} else {
 						FileDataSource fds = new FileDataSource(str);

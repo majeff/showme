@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.account.service.impl.GroupServiceImpl
    Module Description   : 帳號與授權：服務實作
-
-   Date Created      : 2008/4/24
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.service.impl;
 
@@ -28,7 +24,7 @@ public class GroupServiceImpl extends DomainServiceImpl<Group> implements GroupS
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see cc.macloud.core.common.service.impl.DomainServiceImpl#save(java.lang.Object)
 	 */
 	@Override

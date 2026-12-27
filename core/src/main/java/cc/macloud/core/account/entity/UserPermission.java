@@ -1,33 +1,26 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.account.entity.UserPermission
    Module Description   : 帳號與授權：資料模型
-
-   Date Created      : 2008/12/19
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.entity;
 
+import cc.macloud.core.common.entity.CompactUuid;
 import java.util.Date;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 import jakarta.persistence.Transient;
 import jakarta.persistence.UniqueConstraint;
 
 import org.apache.commons.lang3.builder.CompareToBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
-import org.hibernate.annotations.GenericGenerator;
 import org.springframework.security.core.GrantedAuthority;
 
 import cc.macloud.core.common.utils.StringUtils;
@@ -43,8 +36,7 @@ public class UserPermission implements GrantedAuthority {
 	/** serialVersionUID */
 	private static final long serialVersionUID = -4644124967784324988L;
 	@Id
-	@GeneratedValue(generator = "gen_uuid")
-	@GenericGenerator(name = "gen_uuid", strategy = "uuid")
+	@CompactUuid
 	@Column(name = "OBJ_UUID", length = 32)
 	private String uuid;
 	@ManyToOne
@@ -56,7 +48,6 @@ public class UserPermission implements GrantedAuthority {
 	@Column(name = "PERMISSION_TYPE", length = 20, updatable = false, nullable = false)
 	private Permission.Type permissionType;
 	@Column(name = "END_DATE")
-	@Temporal(TemporalType.TIMESTAMP)
 	private Date endDate;
 
 	/** default constructors */
@@ -128,7 +119,8 @@ public class UserPermission implements GrantedAuthority {
 	public String getPermissionCode() {
 		String code = "";
 		if (StringUtils.isNotBlank(permissionKey) && (permissionType != null)) {
-			code = StringUtils.removeStart(permissionKey, permissionType.name() + "_");
+			String prefix = permissionType.name() + "_";
+			code = permissionKey.startsWith(prefix) ? permissionKey.substring(prefix.length()) : permissionKey;
 		}
 		return code;
 	}

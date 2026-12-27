@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.utils.MailUtils
    Module Description   : 共用基礎功能：郵件處理工具
-
-   Date Created      : 2008/3/14
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.utils;
 
@@ -72,10 +68,9 @@ public final class MailUtils {
 			email = String.valueOf(orgemail).trim();
 			if (orgemail.indexOf(" ") != -1) {
 				name = email.substring(0, email.lastIndexOf(" "));
-				name = StringUtils.remove(name, "\"");
+				name = name.replace("\"", "");
 				email = email.substring(email.lastIndexOf(" ") + 1);
-				email = StringUtils.remove(email, "<");
-				email = StringUtils.remove(email, ">");
+				email = email.replace("<", "").replace(">", "");
 				logger.debug("name:{}, email:{}", name, email);
 			} else {
 				email = orgemail;

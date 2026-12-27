@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.account.utils.AdminHelper
    Module Description   : 帳號與授權：管理功能輔助工具
-
-   Date Created      : 2008/12/23
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.utils;
 
@@ -33,7 +29,7 @@ public final class AdminHelper {
 	private static AdminHelper instance = new AdminHelper();
 
 	/**
-	 * 
+	 *
 	 */
 	private AdminHelper() {
 		super();
@@ -41,7 +37,7 @@ public final class AdminHelper {
 
 	/**
 	 * 取得 spring security UserDetails 物件
-	 * 
+	 *
 	 * @return
 	 */
 	public final static UserDetails getUserDetails() {
@@ -58,7 +54,7 @@ public final class AdminHelper {
 
 	/**
 	 * 取得 MemberDetails 物件
-	 * 
+	 *
 	 * @return
 	 */
 	public final static MemberDetails getMemberDetails() {
@@ -75,7 +71,7 @@ public final class AdminHelper {
 
 	/**
 	 * 取得 User 物件
-	 * 
+	 *
 	 * @return
 	 */
 	public final static User getUser() {
@@ -141,7 +137,7 @@ public final class AdminHelper {
 
 	/**
 	 * 判斷該 user 是否有此 permission
-	 * 
+	 *
 	 * @param user
 	 * @param permissionKey
 	 *           格式應當如 ROLE_PM, GROUP_RD
@@ -180,7 +176,7 @@ public final class AdminHelper {
 
 	/**
 	 * 判斷該 user 是否有此 role
-	 * 
+	 *
 	 * @param user
 	 * @param roleKey
 	 * @return

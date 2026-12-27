@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.cms.workflow.service.WorkflowService
    Module Description   : CMS 工作流程：服務介面
-
-   Date Created      : 2012/5/24
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.cms.workflow.service;
 
@@ -17,7 +13,7 @@ import cc.macloud.core.common.service.DomainService;
 
 /**
  * @author jeffma
- * 
+ *
  */
 public interface WorkflowService extends DomainService<Workflow> {
 

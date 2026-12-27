@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.account.web.acegi.UserDetailsAuthenticationProvider
    Module Description   : 帳號與授權：安全認證與授權元件
-
-   Date Created      : 2008/4/24
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.web.acegi;
 
@@ -64,7 +60,7 @@ public class UserDetailsAuthenticationProvider extends AbstractUserDetailsAuthen
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @seeorg.springframework.security.providers.dao. AbstractUserDetailsAuthenticationProvider
 	 * #additionalAuthenticationChecks(org .springframework.security.userdetails.UserDetails,
 	 * org.springframework.security .providers.UsernamePasswordAuthenticationToken)
@@ -76,7 +72,7 @@ public class UserDetailsAuthenticationProvider extends AbstractUserDetailsAuthen
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @seeorg.springframework.security.providers.dao.
 	 * AbstractUserDetailsAuthenticationProvider#retrieveUser(java.lang.String, org
 	 * .springframework.security.providers.UsernamePasswordAuthenticationToken)

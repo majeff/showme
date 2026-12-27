@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.account.dao.impl.UserDaoImpl
    Module Description   : 帳號與授權：資料存取實作
-
-   Date Created      : 2009/11/19
-   Original Author   : jeff.ma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.dao.impl;
 

@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.service.impl.ThreadServiceImpl
    Module Description   : 共用基礎功能：服務實作
-
-   Date Created      : 2008/6/2
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.service.impl;
 
@@ -23,7 +19,7 @@ import cc.macloud.core.common.service.ThreadService;
 
 /**
  * @author jeffma
- * 
+ *
  */
 public final class ThreadServiceImpl implements ThreadService, InitializingBean, DisposableBean {
 
@@ -72,7 +68,7 @@ public final class ThreadServiceImpl implements ThreadService, InitializingBean,
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see com.agenda.utils.thread.ThreadManager#executeInBackground(java.lang.Runnable )
 	 */
 	public void executeInBackground(AbstractRunJob runnable) {
@@ -103,7 +99,7 @@ public final class ThreadServiceImpl implements ThreadService, InitializingBean,
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see org.springframework.beans.factory.InitializingBean#afterPropertiesSet()
 	 */
 	public void afterPropertiesSet() throws Exception {
@@ -134,7 +130,7 @@ public final class ThreadServiceImpl implements ThreadService, InitializingBean,
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see org.springframework.beans.factory.DisposableBean#destroy()
 	 */
 	public void destroy() throws Exception {
@@ -143,7 +139,7 @@ public final class ThreadServiceImpl implements ThreadService, InitializingBean,
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see cc.macloud.core.thread.service.ThreadService#showInfo()
 	 */
 	public String showInfo() {

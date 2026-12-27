@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.entity.BaseEntity
    Module Description   : 共用基礎功能：資料模型
-
-   Date Created      : 2008/12/19
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.entity;
 
@@ -13,8 +9,6 @@ import java.util.Date;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 import jakarta.persistence.Version;
 
 /**
@@ -30,14 +24,12 @@ public abstract class BaseEntity implements Serializable {
 	@Column(name = "CREATE_USER", length = 30, updatable = false)
 	private String createUser;
 	@Column(name = "CREATE_DATE", updatable = false)
-	@Temporal(TemporalType.TIMESTAMP)
 	private Date createDate;
 
 	@Column(name = "MODIFY_USER", length = 30)
 	private String modifyUser;
 	@Version
 	@Column(name = "MODIFY_DATE")
-	@Temporal(TemporalType.TIMESTAMP)
 	private Date modifyDate;
 
 	@Column(name = "OWNER_GROUP", length = 50)

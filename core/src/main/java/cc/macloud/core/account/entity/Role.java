@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.account.entity.Role
    Module Description   : 帳號與授權：資料模型
-
-   Date Created      : 2008/4/16
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.entity;
 
@@ -29,7 +25,6 @@ import jakarta.persistence.Table;
 
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
-import org.hibernate.annotations.GenericGenerator;
 
 import cc.macloud.core.common.entity.BaseEntity;
 
@@ -72,8 +67,6 @@ public class Role extends BaseEntity {
 	@Column(name = "ROLE_KEY", length = 30)
 	private String key;
 	@Id
-	@GeneratedValue(generator = "assigned")
-	@GenericGenerator(name = "assigned", strategy = "assigned")
 	@Column(name = "ROLE_CODE", length = 50)
 	private String code;
 	@Column(name = "ROLE_DESC", length = 30)

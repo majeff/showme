@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.event.service.BatchEventService
    Module Description   : 批次事件：服務介面
-
-   Date Created      : 2011/2/9
-   Original Author   : jeffma
-   Team              : yaodian100
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.event.service;
 
@@ -17,13 +13,13 @@ import cc.macloud.core.event.entity.BatchEvent;
 
 /**
  * @author jeffma
- * 
+ *
  */
 public interface BatchEventService extends DomainService<BatchEvent> {
 
 	/**
 	 * remoteBatchJob 呼叫此 method, 将 detail 加入 queue 中.
-	 * 
+	 *
 	 * @param batchId
 	 * @return
 	 */
@@ -31,7 +27,7 @@ public interface BatchEventService extends DomainService<BatchEvent> {
 
 	/**
 	 * multi-thread 呼叫此 method 执行 job
-	 * 
+	 *
 	 * @param jobDetail
 	 */
 	public void executeJob(BatchDetail jobDetail);
@@ -39,7 +35,7 @@ public interface BatchEventService extends DomainService<BatchEvent> {
 	/**
 	 * 排程检核 detail 是否执行完毕(fail=false), <br/>
 	 * 系统启动时, 将已经进 Queue 的批次检核设定系统错误(fail=true)
-	 * 
+	 *
 	 * @param event
 	 * @param fail
 	 */
@@ -47,7 +43,7 @@ public interface BatchEventService extends DomainService<BatchEvent> {
 
 	/**
 	 * 由 batchId 取得所有的 job details
-	 * 
+	 *
 	 * @param batchId
 	 * @return
 	 */
@@ -55,14 +51,14 @@ public interface BatchEventService extends DomainService<BatchEvent> {
 
 	/**
 	 * 批次存 details
-	 * 
+	 *
 	 * @param details
 	 */
 	public void saveOrUpdateDetails(Collection<BatchDetail> details);
 
 	/**
 	 * 批次刪除傳入 details
-	 * 
+	 *
 	 * @param details
 	 *           預定刪除物件
 	 */

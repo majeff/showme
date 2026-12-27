@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.account.service.impl.RoleServiceImpl
    Module Description   : 帳號與授權：服務實作
-
-   Date Created      : 2008/12/24
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.service.impl;
 
@@ -18,7 +14,7 @@ import cc.macloud.core.common.service.impl.DomainServiceImpl;
 
 /**
  * @author jeffma
- * 
+ *
  */
 public class RoleServiceImpl extends DomainServiceImpl<Role> implements RoleService {
 
@@ -30,7 +26,7 @@ public class RoleServiceImpl extends DomainServiceImpl<Role> implements RoleServ
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see cc.macloud.core.account.service.RoleService#get(java.lang.String,
 	 * cc.macloud.core.account.entity.Role.Type)
 	 */
@@ -40,7 +36,7 @@ public class RoleServiceImpl extends DomainServiceImpl<Role> implements RoleServ
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see cc.macloud.core.common.service.impl.DomainServiceImpl#save(java.lang.Object)
 	 */
 	@Override

@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.account.service.impl.PermissionServiceImpl
    Module Description   : 帳號與授權：服務實作
-
-   Date Created      : 2008/12/24
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.service.impl;
 
@@ -18,7 +14,7 @@ import cc.macloud.core.common.service.impl.DomainServiceImpl;
 
 /**
  * @author jeffma
- * 
+ *
  */
 public class PermissionServiceImpl extends DomainServiceImpl<Permission> implements PermissionService {
 
@@ -30,7 +26,7 @@ public class PermissionServiceImpl extends DomainServiceImpl<Permission> impleme
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see cc.macloud.core.common.service.impl.DomainServiceImpl#delete(java.lang.Object)
 	 */
 	@Override
@@ -44,7 +40,7 @@ public class PermissionServiceImpl extends DomainServiceImpl<Permission> impleme
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see cc.macloud.core.account.service.PermissionService#get(java.lang.String,
 	 * cc.macloud.core.account.entity.Permission.Type)
 	 */

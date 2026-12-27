@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.utils.DateUtils
    Module Description   : 共用基礎功能：日期處理工具
-
-   Date Created      :
-   Original Author   :
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.utils;
 
@@ -18,11 +14,11 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Date Utility Class This is used to convert Strings to Dates and Timestamps
- * 
+ *
  * <p>
  * <a href="DateUtil.java.html"><i>View Source</i></a>
  * </p>
- * 
+ *
  * @author <a href="mailto:matt@raibledesigns.com">Matt Raible</a> Modified by <a href="mailto:dan@getrolling.com">Dan
  *         Kibler </a> to correct time pattern. Minutes should be mm not MM (MM is month).
  * @version $Revision: 1.7 $ $Date: 2005/05/04 04:57:41 $
@@ -86,13 +82,13 @@ public class DateUtils {
 
 	/**
 	 * This method generates a string representation of a date's date/time in the format you specify on input
-	 * 
+	 *
 	 * @param aMask
 	 *            the date pattern the string is in
 	 * @param aDate
 	 *            a date object
 	 * @return a formatted string representation of the date
-	 * 
+	 *
 	 * @see java.text.SimpleDateFormat
 	 */
 	public static final String getDateTime(String aMask, Date aDate) {
@@ -108,7 +104,7 @@ public class DateUtils {
 
 	/**
 	 * This method returns the current date in the format: MM/dd/yyyy
-	 * 
+	 *
 	 * @return the current date
 	 * @throws ParseException
 	 */
@@ -121,7 +117,7 @@ public class DateUtils {
 
 	/**
 	 * This method returns the current date add days in the format: MM/dd/yyyy
-	 * 
+	 *
 	 * @return the current date
 	 * @throws ParseException
 	 */
@@ -137,7 +133,7 @@ public class DateUtils {
 	 * field=Calendar.DAY_OF_MONTH 回傳 date 那一天最大, 重設 HHmmssSSS
 	 * field=Calendar.HOUR_OF_DAY 回傳 date 那一小時最大, 重設 mmssSSS
 	 * field=Calendar.MINUTE 回傳 date 那一分最大, 重設 ssSSS
-	 * 
+	 *
 	 * @param field
 	 * @param date
 	 * @return
@@ -178,7 +174,7 @@ public class DateUtils {
 	 * field=Calendar.DAY_OF_MONTH 回傳 date 那一天最小, 重設 HHmmssSSS
 	 * field=Calendar.HOUR_OF_DAY 回傳 date 那一小時最小, 重設 mmssSSS
 	 * field=Calendar.MINUTE 回傳 date 那一分最小, 重設 ssSSS
-	 * 
+	 *
 	 * @param field
 	 * @param date
 	 * @return
@@ -246,7 +242,7 @@ public class DateUtils {
 
 	/**
 	 * This method returns the current date add minutes
-	 * 
+	 *
 	 * @param minutes
 	 * @return
 	 */

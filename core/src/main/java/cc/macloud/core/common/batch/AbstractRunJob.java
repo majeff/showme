@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.batch.AbstractRunJob
    Module Description   : 共用基礎功能：批次工作
-
-   Date Created      : 2011/3/24
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.batch;
 
@@ -13,7 +9,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * @author jeffma
- * 
+ *
  */
 public abstract class AbstractRunJob implements Runnable {
 
@@ -36,7 +32,7 @@ public abstract class AbstractRunJob implements Runnable {
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see java.lang.Runnable#run()
 	 */
 	public void run() {
@@ -49,7 +45,7 @@ public abstract class AbstractRunJob implements Runnable {
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see java.lang.Object#toString()
 	 */
 	@Override
@@ -59,7 +55,7 @@ public abstract class AbstractRunJob implements Runnable {
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see java.lang.Object#equals(java.lang.Object)
 	 */
 	@Override

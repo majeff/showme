@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.utils.StringUtils
    Module Description   : 共用基礎功能：字串處理工具
-
-   Date Created      : 2008/3/14
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.utils;
 
@@ -43,7 +39,7 @@ import cc.macloud.core.common.exception.CoreException;
 /**
  * @author jeffma
  */
-public final class StringUtils extends org.apache.commons.lang3.StringUtils {
+public final class StringUtils {
 
 	private static Logger logger = LoggerFactory.getLogger(StringUtils.class);
 
@@ -57,6 +53,57 @@ public final class StringUtils extends org.apache.commons.lang3.StringUtils {
 
 	/** default constructors */
 	private StringUtils() {
+	}
+
+	public static boolean isEmpty(CharSequence value) {
+		return org.apache.commons.lang3.StringUtils.isEmpty(value);
+	}
+
+	public static boolean isNotEmpty(CharSequence value) {
+		return org.apache.commons.lang3.StringUtils.isNotEmpty(value);
+	}
+
+	public static boolean isBlank(CharSequence value) {
+		return org.apache.commons.lang3.StringUtils.isBlank(value);
+	}
+
+	public static boolean isNotBlank(CharSequence value) {
+		return org.apache.commons.lang3.StringUtils.isNotBlank(value);
+	}
+
+	public static String[] split(String value, String separatorChars) {
+		return org.apache.commons.lang3.StringUtils.split(value, separatorChars);
+	}
+
+	public static String join(Object[] values, String separator) {
+		return org.apache.commons.lang3.StringUtils.join(values, separator);
+	}
+
+	public static String join(Iterable<?> values, String separator) {
+		return org.apache.commons.lang3.StringUtils.join(values, separator);
+	}
+
+	public static String abbreviate(String value, int maxWidth) {
+		return org.apache.commons.lang3.StringUtils.abbreviate(value, maxWidth);
+	}
+
+	public static String remove(String value, CharSequence remove) {
+		if (value == null || remove == null || remove.length() == 0) {
+			return value;
+		}
+		return value.replace(String.valueOf(remove), "");
+	}
+
+	public static String remove(String value, char remove) {
+		return value == null ? null : value.replace(String.valueOf(remove), "");
+	}
+
+	public static String removeStart(String value, String prefix) {
+		return value != null && prefix != null && value.startsWith(prefix) ? value.substring(prefix.length()) : value;
+	}
+
+	public static boolean startsWith(CharSequence value, CharSequence prefix) {
+		return value != null && prefix != null && value.toString().startsWith(prefix.toString());
 	}
 
 	public static final Pattern titlePattern = Pattern.compile("<title>(.*)<\\/title>", Pattern.CASE_INSENSITIVE);// NOPMD

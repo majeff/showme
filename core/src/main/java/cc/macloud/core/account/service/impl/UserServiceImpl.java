@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.account.service.impl.UserServiceImpl
    Module Description   : 帳號與授權：服務實作
-
-   Date Created      : 2008/4/24
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.service.impl;
 
@@ -477,7 +473,7 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 			}
 
 			if (criteria.getRlike().get("groupName") != null) {
-				if (!StringUtils.startsWith(criteria.getRlike().get("groupName"), companyCode)) {
+				if (!criteria.getRlike().get("groupName").startsWith(companyCode)) {
 					logger.error("錯誤 companyCode, input:{}, companyCode:{}", criteria.getRlike().get("groupName"),
 							companyCode);
 					return null;
@@ -520,7 +516,7 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 			}
 
 			if (criteria.getRlike().get("groupName") != null) {
-				if (!StringUtils.startsWith(criteria.getRlike().get("groupName"), companyCode)) {
+				if (!criteria.getRlike().get("groupName").startsWith(companyCode)) {
 					logger.error("錯誤 companyCode, input:{}, companyCode:{}", criteria.getRlike().get("groupName"),
 							companyCode);
 					return null;

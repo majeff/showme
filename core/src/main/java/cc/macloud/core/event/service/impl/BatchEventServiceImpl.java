@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.event.service.impl.BatchEventServiceImpl
    Module Description   : 批次事件：服務實作
-
-   Date Created      : 2011/2/9
-   Original Author   : jeffma
-   Team              : yaodian100
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.event.service.impl;
 

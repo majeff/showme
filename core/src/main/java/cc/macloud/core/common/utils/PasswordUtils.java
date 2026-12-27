@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.utils.PasswordUtils
    Module Description   : 共用基礎功能：密碼處理工具
-
-   Date Created      : 2010/2/10
-   Original Author   : jeff.ma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.utils;
 
@@ -16,7 +12,7 @@ import javax.crypto.spec.PBEParameterSpec;
 
 /**
  * @author jeff.ma
- * 
+ *
  */
 @Deprecated
 public class PasswordUtils {

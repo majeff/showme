@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.entity.Menu
    Module Description   : 共用基礎功能：資料模型
-
-   Date Created      : 2009/10/20
-   Original Author   : jeff.ma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.entity;
 

@@ -1,17 +1,13 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.utils.SecurityIDUtils
    Module Description   : 共用基礎功能：身分識別碼處理工具
-
-   Date Created      :
-   Original Author   :
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.utils;
 
 import java.util.HashMap;
 
 /**
- * 
+ *
  */
 public class SecurityIDUtils {
 	private static final int[] keyAry = { 1, 9, 8, 7, 6, 5, 4, 3, 2, 1 };
@@ -48,8 +44,8 @@ public class SecurityIDUtils {
 	}
 
 	/**
-	 * 
-	 * 
+	 *
+	 *
 	 * @param securityID �����Ҧr��
 	 * @return true �q�L false ����
 	 */

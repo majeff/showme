@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.cms.workflow.entity.Workflow
    Module Description   : CMS 工作流程：資料模型
-
-   Date Created      : 2012/5/24
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.cms.workflow.entity;
 
@@ -19,7 +15,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.NotFound;
 import org.hibernate.annotations.NotFoundAction;
 
@@ -39,8 +34,6 @@ public class Workflow extends BaseEntity {
 	private static final long serialVersionUID = -6006367164262142823L;
 	/** code, PK, 由 ContentTemplate.workflowCode 指定對應工作流程 */
 	@Id
-	@GeneratedValue(generator = "assigned")
-	@GenericGenerator(name = "assigned", strategy = "assigned")
 	@Column(name = "WORKFLOW_CODE", length = 50)
 	private String code;
 	/** description, 簡單描述此工作流程 */

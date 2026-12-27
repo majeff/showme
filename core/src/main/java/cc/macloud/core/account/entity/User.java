@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.account.entity.User
    Module Description   : 帳號與授權：資料模型
-
-   Date Created      : 2008/4/16
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.entity;
 
@@ -31,10 +27,7 @@ import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 
-import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.NotFound;
 import org.hibernate.annotations.NotFoundAction;
 import org.springframework.security.core.GrantedAuthority;
@@ -56,8 +49,6 @@ public class User extends BaseEntity implements UserDetails {
 
 	/** loginId */
 	@Id
-	@GeneratedValue(generator = "assigned")
-	@GenericGenerator(name = "assigned", strategy = "assigned")
 	@Column(name = "LOGIN_ID", length = 30, updatable = false)
 	private String loginId;
 
@@ -98,14 +89,12 @@ public class User extends BaseEntity implements UserDetails {
 	private boolean needChangePassword = false;
 
 	@Column(name = "ACC_EXPIRE_DATE")
-	@Temporal(TemporalType.TIMESTAMP)
 	private Date accountExpireDate;
 
 	@Column(name = "IS_ACC_NOT_LOCK")
 	private boolean accountNonLocked = true;
 
 	@Column(name = "PWD_EXPIRE_DATE")
-	@Temporal(TemporalType.TIMESTAMP)
 	private Date credentialsExpireDate;
 
 	@Column(name = "NATIVE_NAME", length = 50, nullable = false)

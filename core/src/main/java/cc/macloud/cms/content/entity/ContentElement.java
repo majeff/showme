@@ -1,13 +1,10 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.cms.content.entity.ContentElement
    Module Description   : CMS 內容管理：資料模型
-
-   Date Created      : 2012/5/16
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.cms.content.entity;
 
+import cc.macloud.core.common.entity.CompactUuid;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
@@ -16,7 +13,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
@@ -25,7 +21,6 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
 import org.apache.commons.lang3.StringUtils;
-import org.hibernate.annotations.GenericGenerator;
 
 import cc.macloud.cms.content.entity.ContentTemplateElement.Type;
 
@@ -44,8 +39,7 @@ public class ContentElement implements Serializable {
 
 	/** uuid, PK, 自動產生 */
 	@Id
-	@GeneratedValue(generator = "gen_uuid")
-	@GenericGenerator(name = "gen_uuid", strategy = "uuid")
+	@CompactUuid
 	@Column(name = "OBJ_UUID", length = 32)
 	private String uuid;
 	/** content, 對應之表單, LAZY, 不應讀取, 純為關連使用 */

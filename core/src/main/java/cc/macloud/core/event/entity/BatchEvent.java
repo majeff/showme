@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.event.entity.BatchEvent
    Module Description   : 批次事件：資料模型
-
-   Date Created      : 2011/2/9
-   Original Author   : jeffma
-   Team              : yaodian100
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.event.entity;
 
@@ -15,19 +11,20 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 import jakarta.persistence.Transient;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
 import org.hibernate.annotations.Formula;
-import org.hibernate.annotations.GenericGenerator;
+
+
+import cc.macloud.core.common.entity.CompactUuid;
 
 import cc.macloud.core.common.entity.BaseEntity;
+
+
 import cc.macloud.core.common.entity.Option;
 import cc.macloud.core.common.utils.DateUtils;
 import cc.macloud.core.common.utils.JsonUtils;
@@ -83,8 +80,7 @@ public class BatchEvent extends BaseEntity {
 	}
 
 	@Id
-	@GeneratedValue(generator = "gen_uuid")
-	@GenericGenerator(name = "gen_uuid", strategy = "uuid")
+	@CompactUuid
 	@Column(name = "OBJ_UUID", length = 32)
 	private String uuid;
 
@@ -97,15 +93,12 @@ public class BatchEvent extends BaseEntity {
 	private String batchName;
 
 	/** startDate, 預計開始時間 */
-	@Temporal(TemporalType.TIMESTAMP)
 	@Column(name = "START_DATE")
 	private Date startDate;
 	/** runDate, 被加入 Queue 時間 */
-	@Temporal(TemporalType.TIMESTAMP)
 	@Column(name = "RUN_DATE")
 	private Date runDate;
 	/** endDate, 被監測到全部執行完畢 */
-	@Temporal(TemporalType.TIMESTAMP)
 	@Column(name = "END_DATE")
 	private Date endDate;
 

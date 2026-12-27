@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.utils.convert.TimestampConverter
    Module Description   : 共用基礎功能：型別轉換工具
-
-   Date Created      :
-   Original Author   :
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.utils.convert;
 
@@ -20,11 +16,11 @@ import cc.macloud.core.common.utils.StringUtils;
 /**
  * This class is converts a java.util.Date to a String and a String to a java.util.Date for use as a Timestamp. It is
  * used by BeanUtils when copying properties.
- * 
+ *
  * <p>
  * <a href="TimestampConverter.java.html"><i>View Source</i></a>
  * </p>
- * 
+ *
  * @author <a href="mailto:dan@getrolling.com">Dan Kibler</a>
  */
 @SuppressWarnings("rawtypes")

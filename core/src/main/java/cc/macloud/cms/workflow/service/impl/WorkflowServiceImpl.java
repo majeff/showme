@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.cms.workflow.service.impl.WorkflowServiceImpl
    Module Description   : CMS 工作流程：服務實作
-
-   Date Created      : 2012/5/24
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.cms.workflow.service.impl;
 

@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.form.entity.Template
    Module Description   : CMS 內容管理：資料模型
-
-   Date Created      : 2012/5/16
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.cms.content.entity;
 
@@ -22,7 +18,6 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
-import org.hibernate.annotations.GenericGenerator;
 
 import cc.macloud.core.common.entity.BaseEntity;
 
@@ -42,8 +37,6 @@ public class ContentTemplate extends BaseEntity {
 
 	/** code, PK, 樣板代碼 */
 	@Id
-	@GeneratedValue(generator = "assigned")
-	@GenericGenerator(name = "assigned", strategy = "assigned")
 	@Column(name = "TEMP_CODE", length = 50)
 	private String code;
 

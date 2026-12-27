@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.utils.ImageUtils
    Module Description   : 共用基礎功能：圖片處理工具
-
-   Date Created      : 2012/5/24
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.utils;
 
@@ -26,7 +22,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * @author jeffma
- * 
+ *
  */
 public class ImageUtils {
 

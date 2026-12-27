@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.account.entity.Permission
    Module Description   : 帳號與授權：資料模型
-
-   Date Created      : 2008/4/16
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.entity;
 
@@ -19,7 +15,6 @@ import jakarta.persistence.Table;
 
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
-import org.hibernate.annotations.GenericGenerator;
 
 import cc.macloud.core.common.entity.BaseEntity;
 
@@ -65,8 +60,6 @@ public class Permission extends BaseEntity {
 	@Column(name = "PERMISSION_KEY", length = 30, updatable = false, nullable = false)
 	private String key;
 	@Id
-	@GeneratedValue(generator = "assigned")
-	@GenericGenerator(name = "assigned", strategy = "assigned")
 	@Column(name = "PERMISSION_NAME", length = 50)
 	private String name;
 	@Enumerated(EnumType.STRING)

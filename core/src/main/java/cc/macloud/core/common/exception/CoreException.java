@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.exception.CoreException
    Module Description   : 共用基礎功能：例外類別
-
-   Date Created      : 2008/3/14
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.exception;
 
@@ -13,7 +9,7 @@ import java.util.List;
 
 /**
  * @author jeffma
- * 
+ *
  */
 public class CoreException extends RuntimeException {
 
@@ -35,7 +31,7 @@ public class CoreException extends RuntimeException {
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see java.lang.Object#toString()
 	 */
 	@Override
@@ -45,7 +41,7 @@ public class CoreException extends RuntimeException {
 
 	/**
 	 * default constructor
-	 * 
+	 *
 	 * @param i18nKey
 	 */
 	public CoreException(String i18nKey) {
@@ -54,7 +50,7 @@ public class CoreException extends RuntimeException {
 
 	/**
 	 * default constructor
-	 * 
+	 *
 	 * @param i18nKey
 	 * @param arg0
 	 *           parameter
@@ -66,7 +62,7 @@ public class CoreException extends RuntimeException {
 
 	/**
 	 * default constructor
-	 * 
+	 *
 	 * @param i18nKey
 	 * @param arg0
 	 *           parameter
@@ -81,7 +77,7 @@ public class CoreException extends RuntimeException {
 
 	/**
 	 * default constructor
-	 * 
+	 *
 	 * @param i18nKey
 	 * @param arg0
 	 *           parameter
@@ -99,7 +95,7 @@ public class CoreException extends RuntimeException {
 
 	/**
 	 * default constructor
-	 * 
+	 *
 	 * @param i18nKey
 	 * @param e
 	 */
@@ -109,7 +105,7 @@ public class CoreException extends RuntimeException {
 
 	/**
 	 * default constructor
-	 * 
+	 *
 	 * @param i18nKey
 	 * @param e
 	 * @param arg0
@@ -121,7 +117,7 @@ public class CoreException extends RuntimeException {
 
 	/**
 	 * default constructor
-	 * 
+	 *
 	 * @param i18nKey
 	 * @param e
 	 * @param arg0
@@ -137,7 +133,7 @@ public class CoreException extends RuntimeException {
 
 	/**
 	 * default constructor
-	 * 
+	 *
 	 * @param i18nKey
 	 * @param e
 	 * @param arg0

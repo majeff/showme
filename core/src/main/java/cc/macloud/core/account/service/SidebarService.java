@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.account.service.SidebarService
    Module Description   : 帳號與授權：服務介面
-
-   Date Created      : 2011/4/20
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.service;
 
@@ -17,13 +13,13 @@ import cc.macloud.core.common.service.DomainService;
 
 /**
  * @author jeffma
- * 
+ *
  */
 public interface SidebarService extends DomainService<Sidebar> {
 
 	/**
 	 * 建立 user 的 sidebar html 资料
-	 * 
+	 *
 	 * @param user
 	 * @return sidebar html
 	 */
@@ -33,7 +29,7 @@ public interface SidebarService extends DomainService<Sidebar> {
 
 	/**
 	 * 取得第一层的 Sidebar 物件(parent=null)
-	 * 
+	 *
 	 * @return
 	 */
 	public List<Sidebar> getTop();

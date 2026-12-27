@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.account.web.acegi.SidebarSecurityFilter
    Module Description   : 帳號與授權：安全認證與授權元件
-
-   Date Created      : 2011/4/21
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.web.acegi;
 
@@ -90,7 +86,10 @@ public class SidebarSecurityFilter extends GenericFilterBean {
 				permissionMap = rebuildRequestMap(sideBars);
 			}
 
-			url = StringUtils.removeStart(url, request.getContextPath());
+			String contextPath = request.getContextPath();
+			if (contextPath != null && url.startsWith(contextPath)) {
+				url = url.substring(contextPath.length());
+			}
 			for (String checkUrl : permissionMap.keySet()) {
 				if (url.startsWith(checkUrl) && StringUtils.isNotBlank(permissionMap.get(checkUrl))) {
 					boolean hasPermission = AdminHelper.hasPermissions(user, permissionMap.get(checkUrl));

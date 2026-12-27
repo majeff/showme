@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.entity.BaseEntity
    Module Description   : 共用基礎功能：資料模型
-
-   Date Created      : 2008/12/19
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.entity;
 
@@ -13,8 +9,6 @@ import java.util.Date;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -72,7 +66,6 @@ public abstract class CommonEntity implements Serializable {
 	/**
 	 * @return the updateDT
 	 */
-	@Temporal(TemporalType.TIMESTAMP)
 	public Date getModifyDate() {
 		return modifyDate;
 	}
@@ -89,7 +82,6 @@ public abstract class CommonEntity implements Serializable {
 	 * @return the createDT
 	 */
 	@Column(updatable = false)
-	@Temporal(TemporalType.TIMESTAMP)
 	public Date getCreateDate() {
 		return createDate;
 	}

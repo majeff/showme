@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.cache.remote.RemoteCacheServiceImpl
    Module Description   : 快取：遠端快取服務實作
-
-   Date Created      : 2010/7/30
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.cache.remote;
 
@@ -20,7 +16,7 @@ import cc.macloud.core.common.utils.StringUtils;
 
 /**
  * @author jeffma
- * 
+ *
  */
 public class RemoteCacheServiceImpl implements RemoteCacheService, ApplicationContextAware {
 
@@ -29,7 +25,7 @@ public class RemoteCacheServiceImpl implements RemoteCacheService, ApplicationCo
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see cc.macloud.core.cache.remote.RemoteCacheService#clean(java.lang.String)
 	 */
 	@SuppressWarnings("rawtypes")
@@ -70,7 +66,7 @@ public class RemoteCacheServiceImpl implements RemoteCacheService, ApplicationCo
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @seeorg.springframework.context.ApplicationContextAware#setApplicationContext(org.springframework.context.
 	 * ApplicationContext)
 	 */

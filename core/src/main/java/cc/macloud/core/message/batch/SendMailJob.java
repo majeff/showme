@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.message.batch.SendMailJob
    Module Description   : 郵件：批次工作
-
-   Date Created      :
-   Original Author   :
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.message.batch;
 
@@ -23,7 +19,7 @@ import cc.macloud.core.message.service.MailService;
 
 /**
  * @author jeff.ma
- * 
+ *
  */
 public class SendMailJob {
 
@@ -35,7 +31,7 @@ public class SendMailJob {
 	private static String prefix = null;
 
 	/**
-	 * 
+	 *
 	 */
 	public SendMailJob() {
 		mailService = ctx.getBean(MailService.class);

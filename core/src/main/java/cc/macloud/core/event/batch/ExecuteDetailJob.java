@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.event.batch.ExecuteDetailJob
    Module Description   : 批次事件：批次工作
-
-   Date Created      : 2011/2/9
-   Original Author   : jeffma
-   Team              : yaodian100
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.event.batch;
 
@@ -14,7 +10,7 @@ import cc.macloud.core.event.service.BatchEventService;
 
 /**
  * @author jeffma
- * 
+ *
  */
 public class ExecuteDetailJob extends AbstractRunJob {
 
@@ -30,7 +26,7 @@ public class ExecuteDetailJob extends AbstractRunJob {
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see com.yaodian100.core.thread.batch.AbstractRunJob#execute()
 	 */
 	@Override

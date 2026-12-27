@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.utils.FtpUtils
    Module Description   : 共用基礎功能：FTP 處理工具
-
-   Date Created      : 2008/3/14
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.utils;
 
@@ -24,7 +20,7 @@ import cc.macloud.core.common.exception.CoreException;
 
 /**
  * @author jeffma
- * 
+ *
  */
 public final class FtpUtils {
 
@@ -37,7 +33,7 @@ public final class FtpUtils {
 
 	/**
 	 * write file (check file exist, if exist rename with date)
-	 * 
+	 *
 	 * @param sb file content
 	 * @param fileName file location and filename
 	 * @return file
@@ -78,7 +74,7 @@ public final class FtpUtils {
 
 	/**
 	 * check rempte ftp server's file size
-	 * 
+	 *
 	 * @param host ftp hostname
 	 * @param port ftp port
 	 * @param remoteLocation file location
@@ -110,7 +106,7 @@ public final class FtpUtils {
 
 	/**
 	 * upload file by FTP protocol (ASCII)
-	 * 
+	 *
 	 * @param host ftp host name
 	 * @param port ftp port
 	 * @param remoteLocation remote location
@@ -126,7 +122,7 @@ public final class FtpUtils {
 
 	/**
 	 * upload file by FTP protocol
-	 * 
+	 *
 	 * @param host ftp host name
 	 * @param port ftp port
 	 * @param remoteLocation remote location

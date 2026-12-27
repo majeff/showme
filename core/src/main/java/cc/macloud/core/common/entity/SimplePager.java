@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.common.entity.SimplePager
    Module Description   : 共用基礎功能：資料模型
-
-   Date Created      : 2008/3/14
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.entity;
 
@@ -35,13 +31,13 @@ public class SimplePager implements Serializable {
 
 	/**
 	 * <pre>
-	 * pagerType: 0 (default) 
-	 * 最多顯示 10頁, 優先置中, 左右最多各 5 
-	 * 
-	 * pagerType: 1 
-	 * 固定顯示 1-10, 11-20, 21-30 
-	 * 
-	 * pagerType: 2 
+	 * pagerType: 0 (default)
+	 * 最多顯示 10頁, 優先置中, 左右最多各 5
+	 *
+	 * pagerType: 1
+	 * 固定顯示 1-10, 11-20, 21-30
+	 *
+	 * pagerType: 2
 	 * 優先顯示10頁, 其次優先至中
 	 * </pre>
 	 */
@@ -142,7 +138,7 @@ public class SimplePager implements Serializable {
 
 	/**
 	 * 最小為 0, 最大為 pageSize-1
-	 * 
+	 *
 	 * @return the currentPage
 	 */
 	public int getCurrentPage() {
@@ -188,7 +184,7 @@ public class SimplePager implements Serializable {
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see java.lang.Object#toString()
 	 */
 	@Override

@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.event.batch.UpdateEventJob
    Module Description   : 批次事件：批次工作
-
-   Date Created      : 2011/3/29
-   Original Author   : jeffma
-   Team              : yaodian100
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.event.batch;
 
@@ -13,7 +9,7 @@ import cc.macloud.core.event.service.BatchEventService;
 
 /**
  * @author jeffma
- * 
+ *
  */
 public class UpdateEventJob extends AbstractRunJob {
 
@@ -29,7 +25,7 @@ public class UpdateEventJob extends AbstractRunJob {
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see com.yaodian100.core.thread.batch.AbstractRunJob#execute()
 	 */
 	@Override

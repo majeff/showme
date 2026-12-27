@@ -1,10 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    Module Name          : cc.macloud.core.TestSleepJob
    Module Description   : 測試用批次工作
-
-   Date Created      : 2012/5/28
-   Original Author   : jeffma
-   Team              :
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core;
 
@@ -12,7 +8,7 @@ import cc.macloud.core.common.batch.AbstractRunJob;
 
 /**
  * @author jeffma
- * 
+ *
  */
 public class TestSleepJob extends AbstractRunJob {
 
@@ -28,7 +24,7 @@ public class TestSleepJob extends AbstractRunJob {
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see cc.macloud.core.common.batch.AbstractRunJob#execute()
 	 */
 	@Override
