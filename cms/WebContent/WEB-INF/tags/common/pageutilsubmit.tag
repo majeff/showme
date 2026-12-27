@@ -1,5 +1,5 @@
-<%@ taglib uri='jakarta.tags.core' prefix="c" %><%@ taglib uri='jakarta.tags.functions' prefix="fn" %><%@ tag pageEncoding="UTF-8" %><%@ attribute name="link" required="true" %><%@ attribute name="pagerObj" required="true" type="com.showmoney.core.common.entity.SimplePager" %>
-<script type="text/javascript"> 
+<%@ taglib uri='jakarta.tags.core' prefix="c" %><%@ taglib uri='jakarta.tags.functions' prefix="fn" %><%@ tag pageEncoding="UTF-8" %><%@ attribute name="link" required="true" %><%@ attribute name="pagerObj" required="true" type="cc.macloud.core.common.entity.SimplePager" %>
+<script type="text/javascript">
 function goPage(url) {
 	var formObj = document.forms[0];
 	formObj.action = url;

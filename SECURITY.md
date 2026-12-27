@@ -1,18 +1,18 @@
-# Security Policy
+# 安全政策
 
-## Supported Versions
+## 支援版本
 
-Security fixes are provided for the latest released version. Older released versions may receive fixes when the issue applies and a patch is practical.
+安全性修正僅提供給最新發行版本。舊版是否提供修正，將視問題影響與修補可行性決定。
 
-## Reporting a Vulnerability
+## 回報弱點
 
-Do not disclose security vulnerabilities in a public issue, pull request, discussion, or commit.
+請勿透過公開 issue、pull request、討論區或 commit 揭露安全性弱點。
 
-Use **GitHub private vulnerability reporting** from this repository's Security tab to submit a report. Include:
+請使用本儲存庫 Security 頁籤中的 **GitHub private vulnerability reporting** 提交回報，並包含：
 
-- affected version or commit;
-- reproduction steps and the expected impact;
-- relevant logs, configuration, or a minimal proof of concept;
-- any known mitigation.
+- 受影響的版本或 commit；
+- 重現步驟與預期影響；
+- 相關記錄、設定，或最小可重現範例；
+- 已知的暫時緩解方式。
 
-The maintainer will acknowledge the report, assess severity and affected versions, and coordinate a fix and disclosure. Please wait for confirmation before publishing details.
+維護者將確認回報、評估嚴重性及受影響版本，並協調修正與揭露。請等待確認後再公開詳細資訊。

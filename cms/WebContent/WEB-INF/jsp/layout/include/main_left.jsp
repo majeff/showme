@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %><%@ page import="cc.macloud.core.account.utils.AdminHelper" %><%@ taglib uri='jakarta.tags.core' prefix="c" %><%@ taglib prefix="utils" uri="/WEB-INF/tld/showmoney.tld" %><%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %><%@ page import="cc.macloud.core.account.utils.AdminHelper" %><%@ taglib uri='jakarta.tags.core' prefix="c" %><%@ taglib prefix="utils" uri="/WEB-INF/tld/showme.tld" %><%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
 		<div class="left01">
 			<div class="left01_right"></div>

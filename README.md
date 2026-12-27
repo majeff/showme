@@ -69,7 +69,7 @@ showme/
 - Java package 目錄位於 `src/main/java` 之下，依 package 名稱逐層排列；測試 package 原則上在 `src/test/java` 對應相同路徑。
 - 目前兩個 POM 都將 `src/main/java` 和 `src/test/java` 同時當作 Java 原始碼與資源目錄，並排除 `.java` 檔案作為資源。因此 `conf/`、`template/` 等非 Java 檔案是 classpath 資源，新增同類資源時放在相應目錄並維持此慣例。
 - `cms/src/main/java/template/` 是文字樣板資源，不是 Java package；`core` 的 `TextTemplateServiceImpl` 以 classpath `template/` 為預設路徑，依傳入樣板名稱載入並加上 `.txt` 副檔名。支援 `${name}`、`${user.loginId}` 有限屬性路徑，以及 `${html:name}` HTML escaping；不支援任意 method invocation、條件或迴圈；資料庫或檔案內容可直接交給 `formatByStringTemplate`。文字樣板與 JSP 用途不同，不要把 `.txt` 樣板放進 `WebContent/WEB-INF/jsp/`。
-- `cms/WebContent` 是 WAR plugin 指定的 Web 根目錄；`WEB-INF` 內的 JSP 不直接公開提供，靜態 CSS、JavaScript、圖片則依既有 Web 資源路徑放置。
+- `cms/WebContent` 是 WAR plugin 指定的 Web 根目錄；`WEB-INF` 內的 JSP 不直接公開提供，靜態 CSS、JavaScript、圖片則依既有 Web 資源路徑放置。JSP tag library 使用 `WEB-INF/tld/showme.tld`；Web 訊息資源固定使用 UTF-8，並提供預設／英文 `message` 與 `error` bundles。
 - `js/` 內含第三方套件及 plugin、theme、skin 等資源。第三方單檔程式以 `套件-版本.min.js` 命名（例如 `jquery-4.1.0.min.js`）；完整套件以 `套件-版本/` 目錄命名（例如 `tinymce-8.12.0/`）。自有程式 `common.js`、`cookie.js`、`form-validation.js` 不帶版本號，隨專案 release 一起管理。
 
 ### 目前功能模組
