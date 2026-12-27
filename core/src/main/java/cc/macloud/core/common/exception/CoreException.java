@@ -20,9 +20,9 @@ public class CoreException extends RuntimeException {
 	private List<String> parameters = new ArrayList<String>();
 
 	/** ERROR_DB */
-	public static final String ERROR_DB = "errors.system.db";
+	public static final String ERROR_DB = "errors.core.common.database.operation";
 	/** ERROR_NOTSUPPORT */
-	public static final String ERROR_NOTSUPPORT = "errors.system.nosupport";
+	public static final String ERROR_NOTSUPPORT = "errors.core.common.operation.unsupported";
 
 	/** default constructor */
 	public CoreException() {

@@ -22,19 +22,19 @@ public class CmsFormValidator implements Validator {
 		if (target instanceof User) {
 			validateUser(errors);
 		} else if (target instanceof Content) {
-			ValidationUtils.rejectIfEmptyOrWhitespace(errors, "title", "errors.required",
-					new Object[] { "msg.content.title" });
+			ValidationUtils.rejectIfEmptyOrWhitespace(errors, "title", "errors.core.common.validation.required",
+					new Object[] { "msg.cms.content.content.title" });
 		}
 	}
 
 	private void validateUser(Errors errors) {
-		ValidationUtils.rejectIfEmptyOrWhitespace(errors, "loginId", "errors.required",
-				new Object[] { "msg.account.user.loginId" });
-		ValidationUtils.rejectIfEmptyOrWhitespace(errors, "nameNative", "errors.required",
-				new Object[] { "msg.account.user.nameNative" });
-		ValidationUtils.rejectIfEmptyOrWhitespace(errors, "credentialsExpireDate", "errors.required",
-				new Object[] { "msg.account.user.credentialsExpireDate" });
-		ValidationUtils.rejectIfEmptyOrWhitespace(errors, "accountExpireDate", "errors.required",
-				new Object[] { "msg.account.user.accountExpireDate" });
+		ValidationUtils.rejectIfEmptyOrWhitespace(errors, "loginId", "errors.core.common.validation.required",
+				new Object[] { "msg.core.account.user.loginId" });
+		ValidationUtils.rejectIfEmptyOrWhitespace(errors, "nameNative", "errors.core.common.validation.required",
+				new Object[] { "msg.core.account.user.nameNative" });
+		ValidationUtils.rejectIfEmptyOrWhitespace(errors, "credentialsExpireDate", "errors.core.common.validation.required",
+				new Object[] { "msg.core.account.user.credentialsExpireDate" });
+		ValidationUtils.rejectIfEmptyOrWhitespace(errors, "accountExpireDate", "errors.core.common.validation.required",
+				new Object[] { "msg.core.account.user.accountExpireDate" });
 	}
 }

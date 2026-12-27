@@ -26,7 +26,7 @@ public interface WorkflowService extends DomainService<Workflow> {
 	 *
 	 * @param flowNode 流程節點
 	 * @return 已儲存的節點
-	 * @throws CoreException `errors.workflow.flownode.workflowNull`：節點未指定工作流程
+	 * @throws CoreException `errors.cms.workflow.flowNode.workflowRequired`：節點未指定工作流程
 	 */
 	public FlowNode saveNode(FlowNode flowNode) throws CoreException;
 

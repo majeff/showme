@@ -17,7 +17,7 @@ public interface PermissionService extends DomainService<Permission> {
 	 * 刪除權限；系統保留型別不可刪除。
 	 *
 	 * @param entity 權限
-	 * @throws CoreException `errors.account.permission.delete`：權限型別不是 OTHER
+	 * @throws CoreException `errors.core.account.permission.deleteDenied`：權限型別不是 OTHER
 	 */
 	@Override
 	public void delete(Permission entity) throws CoreException;

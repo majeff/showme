@@ -24,7 +24,7 @@ public interface BatchEventService extends DomainService<BatchEvent> {
 	 *
 	 * @param oid 批次事件識別碼
 	 * @return 批次事件；不存在時回傳 null
-	 * @throws CoreException `errors.common.event.noowner`：目前使用者不是 owner 或管理者
+	 * @throws CoreException `errors.core.event.batchEvent.noowner`：目前使用者不是 owner 或管理者
 	 */
 	@Override
 	public BatchEvent get(Serializable oid) throws CoreException;
@@ -34,7 +34,7 @@ public interface BatchEventService extends DomainService<BatchEvent> {
 	 *
 	 * @param entity 批次事件
 	 * @return 已儲存的批次事件
-	 * @throws CoreException `errors.common.event.noowner`：目前使用者不是 owner 或管理者
+	 * @throws CoreException `errors.core.event.batchEvent.noowner`：目前使用者不是 owner 或管理者
 	 */
 	@Override
 	public BatchEvent save(BatchEvent entity) throws CoreException;
@@ -43,7 +43,7 @@ public interface BatchEventService extends DomainService<BatchEvent> {
 	 * 刪除批次事件及其明細。
 	 *
 	 * @param entity 批次事件
-	 * @throws CoreException `errors.common.event.noowner`：目前使用者不是 owner 或管理者
+	 * @throws CoreException `errors.core.event.batchEvent.noowner`：目前使用者不是 owner 或管理者
 	 */
 	@Override
 	public void delete(BatchEvent entity) throws CoreException;
@@ -54,7 +54,7 @@ public interface BatchEventService extends DomainService<BatchEvent> {
 	 * @param batchId 批次事件識別碼
 	 * @return 加入的工作數量
 	 * @throws cc.macloud.core.common.exception.CoreException
-	 *             `errors.common.event.status`：批次狀態不允許加入排程
+	 *             `errors.core.event.batchEvent.invalidStatus`：批次狀態不允許加入排程
 	 */
 	public int addBatch(String batchId);
 

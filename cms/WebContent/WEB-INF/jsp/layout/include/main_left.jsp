@@ -4,7 +4,7 @@
 			<div class="left01_right"></div>
 			<div class="left01_left"></div>
 			<div class="left01_c">
-				<spring:message code="msg.account.user.loginId" />：<%=AdminHelper.getUser()!=null?AdminHelper.getUser().getLoginId():""%></div>
+				<spring:message code="msg.core.account.user.loginId" />：<%=AdminHelper.getUser()!=null?AdminHelper.getUser().getLoginId():""%></div>
 		</div><%--
 		<div class="left02">
 			<div class="left02top">
@@ -52,5 +52,5 @@
 		<div class="left01">
 			<div class="left03_right"></div>
 			<div class="left01_left"></div>
-			<div class="left03_c" onclick="document.location='<spring:url value="/j_spring_security_logout"/>'"><spring:message code="msg.function.system.logout" /></div>
+			<div class="left03_c" onclick="document.location='<spring:url value="/j_spring_security_logout"/>'"><spring:message code="msg.core.common.menu.logout" /></div>
 		</div>

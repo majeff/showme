@@ -162,10 +162,10 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 	@Transactional(readOnly = false)
 	public User changePassword(User user, String newPassword, String oldPassword) throws CoreException {
 		if (user == null) {
-			throw new CoreException("errors.account.user.empty");
+			throw new CoreException("errors.core.account.user.missing");
 		}
 		if (!user.isEnabled()) {
-			throw new CoreException("errors.account.user.status", user.getLoginId());
+			throw new CoreException("errors.core.account.user.invalidStatus", user.getLoginId());
 		}
 		if (validatePassword(user, oldPassword)) {
 			user.setPassword(passwordEncoder.encode(newPassword));
@@ -173,7 +173,7 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 			// 直接 update 不用 resetPermission
 			user = super.save(user);
 		} else {
-			throw new CoreException("errors.account.user.password");
+			throw new CoreException("errors.core.account.user.invalidPassword");
 		}
 		return user;
 	}
@@ -266,7 +266,7 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 	@Transactional(readOnly = false)
 	public User save(User entity) throws CoreException {
 		if (StringUtils.isNotBlank(companyCode) && !entity.getGroupCode().startsWith(companyCode)) {
-			throw new CoreException("errors.account.user.permissionDeny", entity.getUsername(), companyCode);
+			throw new CoreException("errors.core.account.user.permissionDenied", entity.getUsername(), companyCode);
 		}
 		resetPermissions(entity);
 		return super.save(entity);
@@ -386,7 +386,7 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 	@Transactional(readOnly = false)
 	public User createUser(User entity, String password, String groupCode, boolean isSendEmail) throws CoreException {
 		if (StringUtils.isNotBlank(companyCode) && !groupCode.startsWith(companyCode)) {
-			throw new CoreException("errors.account.user.permissionDeny", entity.getUsername(), groupCode, companyCode);
+			throw new CoreException("errors.core.account.user.permissionDenied", entity.getUsername(), groupCode, companyCode);
 		}
 		entity.setLoginId(entity.getUsername().toLowerCase());
 

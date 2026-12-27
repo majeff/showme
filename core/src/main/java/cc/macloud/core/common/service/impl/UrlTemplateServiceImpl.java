@@ -110,9 +110,9 @@ public class UrlTemplateServiceImpl implements TemplateService, Serializable {
 			if (e instanceof InterruptedException) {
 				Thread.currentThread().interrupt();
 			}
-			throw new CoreException("errors.common.template.url", e, templateName);
+			throw new CoreException("errors.core.common.template.invalidUrl", e, templateName);
 		} catch (IllegalArgumentException e) {
-			throw new CoreException("errors.common.template.url", e, templateName);
+			throw new CoreException("errors.core.common.template.invalidUrl", e, templateName);
 		}
 	}
 
@@ -124,7 +124,7 @@ public class UrlTemplateServiceImpl implements TemplateService, Serializable {
 	 */
 
 	public String formatByString(String template, String[] name, Object[] values) throws CoreException {
-		throw new CoreException("errors.common.template.nosupport", "URL");
+		throw new CoreException("errors.core.common.template.unsupported", "URL");
 	}
 
 	/*
@@ -134,7 +134,7 @@ public class UrlTemplateServiceImpl implements TemplateService, Serializable {
 	 */
 
 	public String formatByStringTemplate(String template, Map<String, Object> objs) throws CoreException {
-		throw new CoreException("errors.common.template.nosupport", "URL");
+		throw new CoreException("errors.core.common.template.unsupported", "URL");
 	}
 
 	public Mail formatToMail(String templateName, Map<String, Object> objs) throws CoreException {

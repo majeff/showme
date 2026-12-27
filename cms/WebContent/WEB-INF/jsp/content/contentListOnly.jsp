@@ -3,9 +3,9 @@
 	<table>
 		<thead>
 			<tr>
-				<th scope="col" width="10%"><spring:message code="msn.content.publishDate" /></th>
-				<th scope="col" width="20%"><spring:message code="msg.content.subject" /></th>
-				<th scope="col" width="70%"><spring:message code="msg.content.body" /></th>
+				<th scope="col" width="10%"><spring:message code="msg.cms.content.content.publishDate" /></th>
+				<th scope="col" width="20%"><spring:message code="msg.cms.content.content.subject" /></th>
+				<th scope="col" width="70%"><spring:message code="msg.cms.content.content.body" /></th>
 			</tr>
 		</thead>
 		<tbody>

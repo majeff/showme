@@ -115,7 +115,7 @@ public class UserDetailsAuthenticationProvider extends AbstractUserDetailsAuthen
 
 			return user;
 		} catch (CoreException e) {
-			if ("errors.account.lock".equals(e.getMessage())) {
+			if ("errors.core.account.user.lock".equals(e.getMessage())) {
 				logger.error("user locked, username:" + username + ",ip:" + remoteIp);
 				throw new LockedException(messages.getMessage(e.getMessage(), "帳號已被鎖定，請聯絡系統管理員"));
 			} else {

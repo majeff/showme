@@ -22,8 +22,8 @@ public interface TemplateService {
 	 *           input data
 	 * @return result string
 	 * @throws CoreException
-	 *             `errors.common.template.empty`：樣板不存在；
-	 *             `errors.common.template.unknow`：讀取或解析樣板失敗
+	 *             `errors.core.common.template.missing`：樣板不存在；
+	 *             `errors.core.common.template.unknown`：讀取或解析樣板失敗
 	 */
 	public String format(String templateName, Map<String, Object> objs) throws CoreException;
 
@@ -31,7 +31,7 @@ public interface TemplateService {
 	 * @param template
 	 * @param objs
 	 * @return string
-	 * @throws CoreException `errors.common.template.unknow`：解析樣板或套用值失敗
+	 * @throws CoreException `errors.core.common.template.unknown`：解析樣板或套用值失敗
 	 */
 	public String formatByStringTemplate(String template, Map<String, Object> objs) throws CoreException;
 
@@ -41,8 +41,8 @@ public interface TemplateService {
 	 * @param values
 	 * @return string
 	 * @throws CoreException
-	 *             `errors.common.template.input`：名稱與值數量不一致；
-	 *             `errors.common.template.nosupport`：實作不支援字串樣板
+	 *             `errors.core.common.template.invalidInput`：名稱與值數量不一致；
+	 *             `errors.core.common.template.unsupported`：實作不支援字串樣板
 	 */
 	public String formatByString(String template, String[] name, Object[] values) throws CoreException;
 
@@ -51,8 +51,8 @@ public interface TemplateService {
 	 * @param objs
 	 * @return
 	 * @throws CoreException
-	 *             `errors.common.template.empty`：郵件樣板不存在；
-	 *             `errors.common.template.unknow`：解析郵件樣板失敗
+	 *             `errors.core.common.template.missing`：郵件樣板不存在；
+	 *             `errors.core.common.template.unknown`：解析郵件樣板失敗
 	 */
 	public Mail formatToMail(String templateName, Map<String, Object> objs) throws CoreException;
 }

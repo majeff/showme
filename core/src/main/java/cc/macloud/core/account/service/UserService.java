@@ -25,7 +25,7 @@ public interface UserService extends DomainService<User>, UserDetailsService {
 	 *
 	 * @param entity 使用者
 	 * @return 已儲存的使用者
-	 * @throws CoreException `errors.account.user.permissionDeny`：使用者群組不在允許公司範圍
+	 * @throws CoreException `errors.core.account.user.permissionDenied`：使用者群組不在允許公司範圍
 	 */
 	@Override
 	public User save(User entity) throws CoreException;
@@ -37,9 +37,9 @@ public interface UserService extends DomainService<User>, UserDetailsService {
 	 * @param newPassword
 	 * @param oldPassword
 	 * @throws CoreException
-	 *            `errors.account.user.password`：舊密碼不正確<br>
-	 *            `errors.account.user.empty`：使用者不存在<br>
-	 *            `errors.account.user.status`：帳號狀態不允許變更密碼
+	 *            `errors.core.account.user.invalidPassword`：舊密碼不正確<br>
+	 *            `errors.core.account.user.missing`：使用者不存在<br>
+	 *            `errors.core.account.user.invalidStatus`：帳號狀態不允許變更密碼
 	 */
 	public User changePassword(User user, String newPassword, String oldPassword) throws CoreException;
 
@@ -72,7 +72,7 @@ public interface UserService extends DomainService<User>, UserDetailsService {
 	 * @param isSendEmail 是否寄送建立通知
 	 * @return 已儲存的使用者
 	 * @throws CoreException
-	 *             `errors.account.user.permissionDeny`：群組不在允許範圍；
+	 *             `errors.core.account.user.permissionDenied`：群組不在允許範圍；
 	 *             使用者重複或群組不存在時亦拋出例外
 	 */
 	public User createUser(User entity, String password, String groupCode, boolean isSendEmail) throws CoreException;

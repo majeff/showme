@@ -83,7 +83,7 @@ public class UserAction extends AbstractAction {
 			user = userService.get(loginId);
 		}
 		if (user == null) {
-			result.reject("errors.account.user.empty");
+			result.reject("errors.core.account.user.missing");
 			return returnList(model, null, null);
 		} else {
 		}

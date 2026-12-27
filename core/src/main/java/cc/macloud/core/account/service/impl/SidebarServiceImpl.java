@@ -202,7 +202,7 @@ public class SidebarServiceImpl extends DomainServiceImpl<Sidebar> implements Si
 			try {
 				FileUtils.readFileToString(userSidebarFile, Charset.defaultCharset());
 			} catch (IOException e) {
-				logger.error("errors.common.sidebar.io", e);
+				logger.error("errors.core.account.sidebar.read", e);
 			}
 		}
 		return result;

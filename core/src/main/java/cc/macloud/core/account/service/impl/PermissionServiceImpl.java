@@ -33,7 +33,7 @@ public class PermissionServiceImpl extends DomainServiceImpl<Permission> impleme
 	@Transactional(readOnly = false)
 	public void delete(Permission entity) throws CoreException {
 		if (!Permission.Type.OTHER.equals(entity.getType())) {
-			throw new CoreException("errors.account.permission.delete", entity.getKey(), entity.getType().toString());
+			throw new CoreException("errors.core.account.permission.deleteDenied", entity.getKey(), entity.getType().toString());
 		}
 		super.delete(entity);
 	}

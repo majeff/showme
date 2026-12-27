@@ -141,7 +141,7 @@ public class BatchEventServiceImpl extends DomainServiceImpl<BatchEvent> impleme
 		if ((entity != null) && (entity.getModifyDate() != null) && (user != null)) {
 			if (!(Objects.equals(entity.getCreateUser(), user.getUsername()) || AdminHelper.hasPermission(user, "ADM", Type.SYSTEM))) {
 				// 非 owner 亦非 admin
-				throw new CoreException("errors.common.event.noowner", user.getUsername(), entity.getBatchName());
+				throw new CoreException("errors.core.event.batchEvent.noowner", user.getUsername(), entity.getBatchName());
 			}
 		}
 		// 刪除 detail
@@ -162,7 +162,7 @@ public class BatchEventServiceImpl extends DomainServiceImpl<BatchEvent> impleme
 		if ((entity != null) && (user != null)) {
 			if (!(Objects.equals(entity.getCreateUser(), user.getUsername()) || AdminHelper.hasPermission(user, "ADM", Type.SYSTEM))) {
 				// 非 owner 亦非 admin
-				throw new CoreException("errors.common.event.noowner", user.getUsername(), entity.getBatchName());
+				throw new CoreException("errors.core.event.batchEvent.noowner", user.getUsername(), entity.getBatchName());
 			}
 		}
 
@@ -181,7 +181,7 @@ public class BatchEventServiceImpl extends DomainServiceImpl<BatchEvent> impleme
 		if ((entity != null) && (entity.getModifyDate() != null) && (user != null)) {
 			if (!(Objects.equals(entity.getCreateUser(), user.getUsername()) || AdminHelper.hasPermission(user, "ADM", Type.SYSTEM))) {
 				// 非 owner 亦非 admin
-				throw new CoreException("errors.common.event.noowner", user.getUsername(), entity.getBatchName());
+				throw new CoreException("errors.core.event.batchEvent.noowner", user.getUsername(), entity.getBatchName());
 			}
 		}
 		return super.save(entity);
@@ -323,7 +323,7 @@ public class BatchEventServiceImpl extends DomainServiceImpl<BatchEvent> impleme
 	public int addBatch(String batchId) {
 		BatchEvent event = get(batchId);
 		if (!BatchEvent.Status.FINISH.equals(event.getStatus())) {
-			throw new CoreException("errors.common.event.status", event.getBatchName(), event.getStatus().getDesc());
+			throw new CoreException("errors.core.event.batchEvent.invalidStatus", event.getBatchName(), event.getStatus().getDesc());
 		}
 		event.setStatus(BatchEvent.Status.QUEUE);
 		event.setRunDate(DateUtils.getCurrentTime());

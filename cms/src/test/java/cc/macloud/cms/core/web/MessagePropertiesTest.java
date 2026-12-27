@@ -10,6 +10,7 @@ import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -24,6 +25,7 @@ public class MessagePropertiesTest {
 	private static final Path MESSAGE_DIRECTORY = Path.of("WebContent", "WEB-INF", "msg");
 	private static final Pattern UNICODE_ESCAPE = Pattern.compile("\\\\u[0-9a-fA-F]{4}");
 	private static final Pattern MESSAGE_PARAMETER = Pattern.compile("\\{\\d+}");
+	private static final Pattern MESSAGE_REFERENCE = Pattern.compile("[\"']((?:errors|msg)\\.[A-Za-z0-9_.]+)[\"']");
 
 	@Test
 	public void messageFilesUseReadableUtf8WithoutBomOrUnicodeEscapes() throws Exception {
@@ -43,6 +45,23 @@ public class MessagePropertiesTest {
 	public void localeFilesContainTheSameMessageParameters() throws Exception {
 		assertEquals(parameters("message.properties"), parameters("message_en.properties"));
 		assertEquals(parameters("error.properties"), parameters("error_en.properties"));
+	}
+
+	@Test
+	public void allSourceReferencesExistInDefaultAndEnglishBundles() throws Exception {
+		Set<String> available = new HashSet<>(keys("message.properties"));
+		available.addAll(keys("error.properties"));
+		Set<String> english = new HashSet<>(keys("message_en.properties"));
+		english.addAll(keys("error_en.properties"));
+		Set<String> references = new HashSet<>();
+		Path root = Path.of("..").normalize();
+		collectReferences(root.resolve("core/src/main/java"), references);
+		collectReferences(root.resolve("cms/src/main/java"), references);
+		collectReferences(Path.of("WebContent", "WEB-INF"), references);
+		Set<String> missingDefault = missing(references, available);
+		Set<String> missingEnglish = missing(references, english);
+		assertTrue("Missing default messages: " + missingDefault, missingDefault.isEmpty());
+		assertTrue("Missing English messages: " + missingEnglish, missingEnglish.isEmpty());
 	}
 
 	@Test
@@ -88,6 +107,32 @@ public class MessagePropertiesTest {
 			}
 		}
 		return entries;
+	}
+
+	private void collectReferences(Path path, Set<String> references) throws Exception {
+		try (java.util.stream.Stream<Path> paths = Files.walk(path)) {
+			paths.filter(Files::isRegularFile).filter(this::isSourceFile).forEach(file -> {
+				try {
+					Matcher matcher = MESSAGE_REFERENCE.matcher(Files.readString(file, StandardCharsets.UTF_8));
+					while (matcher.find()) {
+						references.add(matcher.group(1));
+					}
+				} catch (Exception e) {
+					throw new IllegalStateException("Cannot inspect message references in " + file, e);
+				}
+			});
+		}
+	}
+
+	private boolean isSourceFile(Path path) {
+		String name = path.getFileName().toString();
+		return name.endsWith(".java") || name.endsWith(".jsp") || name.endsWith(".tag") || name.endsWith(".xml");
+	}
+
+	private Set<String> missing(Set<String> references, Set<String> available) {
+		Set<String> missing = new HashSet<>(references);
+		missing.removeAll(available);
+		return missing;
 	}
 
 	private boolean isValidUtf8(byte[] bytes) {

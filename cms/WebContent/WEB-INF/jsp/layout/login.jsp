@@ -2,7 +2,7 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <html>
 <head>
-<title><spring:message code="msg.system.common.title" text="管理介面" /></title>
+<title><spring:message code="msg.core.common.system.title" text="管理介面" /></title>
 <style type="text/css">
 <!--
 body {
@@ -48,14 +48,14 @@ body {
 												cellpadding="0">
 												<tr>
 													<td width="21%" height="30"><div align="center">
-															<span class="STYLE3"><spring:message code="msg.account.user.loginId" /></span>
+															<span class="STYLE3"><spring:message code="msg.core.account.user.loginId" /></span>
 														</div></td>
 													<td width="79%" height="30"><input type="text" name="j_username"
 														style="height: 18px; width: 130px; border: solid 1px #cadcb2; font-size: 12px; color: #81b432;"></td>
 												</tr>
 												<tr>
 													<td height="30"><div align="center">
-															<span class="STYLE3"><spring:message code="msg.account.user.password" /></span>
+															<span class="STYLE3"><spring:message code="msg.core.account.user.password" /></span>
 														</div></td>
 													<td height="30"><input type="password" name="j_password"
 														style="height: 18px; width: 130px; border: solid 1px #cadcb2; font-size: 12px; color: #81b432;"
@@ -87,7 +87,7 @@ body {
 									<td height="30"><table width="100%" border="0" cellspacing="0" cellpadding="0">
 											<tr>
 												<td width="44%" height="20">&nbsp;</td>
-												<td width="56%" class="STYLE4"><spring:message code="msg.common.version" text="版本 2012 v0.1" /></td>
+												<td width="56%" class="STYLE4"><spring:message code="msg.core.common.system.version" text="版本 2012 v0.1" /></td>
 											</tr>
 										</table></td>
 									<td>&nbsp;</td>

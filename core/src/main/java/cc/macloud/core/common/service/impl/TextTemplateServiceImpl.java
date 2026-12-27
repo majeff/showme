@@ -36,11 +36,11 @@ public class TextTemplateServiceImpl implements TemplateService {
 		String resource = pathPrefix + templateName + ".txt";
 		try (InputStream input = getClass().getClassLoader().getResourceAsStream(resource)) {
 			if (input == null) {
-				throw new CoreException("errors.common.template.empty", templateName);
+				throw new CoreException("errors.core.common.template.missing", templateName);
 			}
 			return formatByStringTemplate(new String(input.readAllBytes(), StandardCharsets.UTF_8), objs);
 		} catch (IOException e) {
-			throw new CoreException("errors.common.template.unknow", e);
+			throw new CoreException("errors.core.common.template.unknown", e);
 		}
 	}
 
@@ -63,7 +63,7 @@ public class TextTemplateServiceImpl implements TemplateService {
 			try {
 				value = resolve(matcher.group(2), values);
 			} catch (Exception e) {
-				throw new CoreException("errors.common.template.unknow", e);
+				throw new CoreException("errors.core.common.template.unknown", e);
 			}
 			String replacement = value == null ? "" : String.valueOf(value);
 			if (matcher.group(1) != null) {
@@ -81,7 +81,7 @@ public class TextTemplateServiceImpl implements TemplateService {
 			return formatByStringTemplate(template, Map.of());
 		}
 		if (name == null || values == null || name.length != values.length) {
-			throw new CoreException("errors.common.template.input", String.valueOf(name == null ? 0 : name.length),
+			throw new CoreException("errors.core.common.template.invalidInput", String.valueOf(name == null ? 0 : name.length),
 					String.valueOf(values == null ? 0 : values.length));
 		}
 		Map<String, Object> objects = new HashMap<>();
@@ -128,7 +128,7 @@ public class TextTemplateServiceImpl implements TemplateService {
 	private void validateTemplateName(String templateName) throws CoreException {
 		if (!StringUtils.isNotBlank(templateName) || !templateName.matches("[A-Za-z0-9_.\\-/]+")
 				|| templateName.contains("..") || templateName.startsWith("/")) {
-			throw new CoreException("errors.common.template.empty", templateName);
+			throw new CoreException("errors.core.common.template.missing", templateName);
 		}
 	}
 }

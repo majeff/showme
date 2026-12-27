@@ -8,63 +8,63 @@
 					<td width="80%"></td>
 				</tr>
 				<tr>
-					<td colspan="2"><input type="button" value="<spring:message code="msg.common.edit"/>"
+					<td colspan="2"><input type="button" value="<spring:message code="msg.core.common.action.edit"/>"
 						data-login-id="<c:out value='${user.loginId}' escapeXml='true' />"
 						onclick="document.location='/cms/account/user/edit/'+encodeURIComponent(this.getAttribute('data-login-id'))+'.do';"><input
-						type="button" value="<spring:message code="msg.common.resetPwd"/>"
+						type="button" value="<spring:message code="msg.core.common.action.resetPwd"/>"
 						data-login-id="<c:out value='${user.loginId}' escapeXml='true' />"
 						onclick="this.form.action='/cms/account/user/resetPwd/'+encodeURIComponent(this.getAttribute('data-login-id'))+'.do';this.form.submit();"> <input
-						type="button" value="<spring:message code="msg.common.home" />"
+						type="button" value="<spring:message code="msg.core.common.system.home" />"
 						onclick="document.location='/cms/account/user/list.do'"> <form:errors path="*" cssClass="errorBox" /></td>
 				</tr>
 			</thead>
 			<tfoot>
 				<tr>
-					<td colspan="2"><input type="button" value="<spring:message code="msg.common.edit"/>"
+					<td colspan="2"><input type="button" value="<spring:message code="msg.core.common.action.edit"/>"
 						data-login-id="<c:out value='${user.loginId}' escapeXml='true' />"
 						onclick="document.location='/cms/account/user/edit/'+encodeURIComponent(this.getAttribute('data-login-id'))+'.do';"><input
-						type="button" value="<spring:message code="msg.common.resetPwd"/>"
+						type="button" value="<spring:message code="msg.core.common.action.resetPwd"/>"
 						data-login-id="<c:out value='${user.loginId}' escapeXml='true' />"
 						onclick="this.form.action='/cms/account/user/resetPwd/'+encodeURIComponent(this.getAttribute('data-login-id'))+'.do';this.form.submit();"> <input
-						type="button" value="<spring:message code="msg.common.home" />"
+						type="button" value="<spring:message code="msg.core.common.system.home" />"
 						onclick="document.location='/cms/account/user/list.do'"></td>
 				</tr>
 			</tfoot>
 			<tbody>
 				<tr>
-					<td><spring:message code="msg.account.user.loginId" /></td>
+					<td><spring:message code="msg.core.account.user.loginId" /></td>
 					<td><c:out value="${user.loginId}" escapeXml="true" /></td>
 				</tr>
 				<tr>
-					<td><spring:message code="msg.account.user.nameNative" /></td>
+					<td><spring:message code="msg.core.account.user.nameNative" /></td>
 					<td><c:out value="${user.nameNative}" escapeXml="true" /></td>
 				</tr>
 				<tr>
-					<td><spring:message code="msg.account.user.group" /></td>
+					<td><spring:message code="msg.core.account.user.group" /></td>
 					<td><c:out value="${user.group.codeDesc}" escapeXml="true" /></td>
 				</tr>
 				<tr>
-					<td><spring:message code="msg.account.user.email" /></td>
+					<td><spring:message code="msg.core.account.user.email" /></td>
 					<td><c:out value="${user.email}" escapeXml="true" /></td>
 				</tr>
 				<tr>
-					<td><spring:message code="msg.account.user.mobile" /></td>
+					<td><spring:message code="msg.core.account.user.mobile" /></td>
 					<td><c:out value="${user.mobile}" escapeXml="true" /></td>
 				</tr>
 				<tr>
-					<td><spring:message code="msg.account.user.phone" /></td>
+					<td><spring:message code="msg.core.account.user.phone" /></td>
 					<td><c:out value="${user.phone}" escapeXml="true" /></td>
 				</tr>
 				<tr>
-					<td><spring:message code="msg.account.user.lang" /></td>
+					<td><spring:message code="msg.core.account.user.lang" /></td>
 					<td><c:out value="${user.lang}" escapeXml="true" /></td>
 				</tr>
 				<tr>
-					<td><spring:message code="msg.account.user.accountExpireDate" /> / <spring:message code="msg.account.user.accountNonLocked" /></td>
+					<td><spring:message code="msg.core.account.user.accountExpireDate" /> / <spring:message code="msg.core.account.user.accountNonLocked" /></td>
 					<td><fmt:formatDate pattern="yyyy-MM-dd HH:mm" value="${user.accountExpireDate}" /> / <c:out value="${user.accountNonLocked}" escapeXml="true" /></td>
 				</tr>
 				<tr>
-					<td><spring:message code="msg.account.user.credentialsExpireDate" /> / <spring:message code="msg.account.user.needChangePassword" /></td>
+					<td><spring:message code="msg.core.account.user.credentialsExpireDate" /> / <spring:message code="msg.core.account.user.needChangePassword" /></td>
 					<td><fmt:formatDate pattern="yyyy-MM-dd HH:mm" value="${user.credentialsExpireDate}" /> / <c:out value="${user.needChangePassword}" escapeXml="true" /></td>
 				</tr>
 			</tbody>

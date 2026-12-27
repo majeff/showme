@@ -18,7 +18,7 @@ public interface ThreadService {
 	 *
 	 * @param runnable
 	 * @throws CoreException
-	 *             `errors.common.thread.duplicate`：相同工作已在執行中
+	 *             `errors.core.common.thread.duplicate`：相同工作已在執行中
 	 */
 	public void executeInBackground(AbstractRunJob runnable);
 

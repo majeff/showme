@@ -50,7 +50,7 @@ public class WorkflowServiceImpl extends DomainServiceImpl<Workflow> implements 
 	@Transactional(readOnly = false)
 	public FlowNode saveNode(FlowNode flowNode) throws CoreException {
 		if (flowNode.getWorkflow() == null) {
-			throw new CoreException("errors.workflow.flownode.workflowNull", flowNode.getUuid());
+			throw new CoreException("errors.cms.workflow.flowNode.workflowRequired", flowNode.getUuid());
 		}
 		return flowNodeDao.save(flowNode);
 	}

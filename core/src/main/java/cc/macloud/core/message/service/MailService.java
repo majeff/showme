@@ -28,7 +28,7 @@ public interface MailService extends DomainService<Mail> {
 	 * @param inlines
 	 * @param attachments
 	 * @param mailFrom
-	 * @throws CoreException `errors.common.mail.unknow`：郵件組裝或 SMTP 寄送失敗
+	 * @throws CoreException `errors.core.message.mail.unknown`：郵件組裝或 SMTP 寄送失敗
 	 */
 	public void sendMail(String to, String cc, String bcc, String subject, String body, Map<String, String> inlines,
 			Map<String, String> attachments, String mailFrom) throws CoreException;

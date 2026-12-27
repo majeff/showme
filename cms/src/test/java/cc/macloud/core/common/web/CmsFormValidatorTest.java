@@ -53,6 +53,6 @@ public class CmsFormValidatorTest {
 		validator.validate(content, errors);
 
 		assertEquals("title", errors.getFieldError().getField());
-		assertEquals("errors.required", errors.getFieldError().getCode());
+		assertEquals("errors.core.common.validation.required", errors.getFieldError().getCode());
 	}
 }

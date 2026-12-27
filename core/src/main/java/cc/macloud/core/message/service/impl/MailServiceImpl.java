@@ -254,7 +254,7 @@ public class MailServiceImpl extends DomainServiceImpl<Mail> implements MailServ
 			msg.setContent(mimeMultipart);
 			mailSender.send(msg);
 		} catch (Exception e) {
-			throw new CoreException("errors.common.mail.unknow", e);
+			throw new CoreException("errors.core.message.mail.unknown", e);
 		}
 	}
 
@@ -277,7 +277,7 @@ public class MailServiceImpl extends DomainServiceImpl<Mail> implements MailServ
 			}
 			result = true;
 		} catch (Exception e) {
-			logger.error("errors.common.mail.unknow", e);
+			logger.error("errors.core.message.mail.unknown", e);
 		}
 		save(mail);
 		return result;

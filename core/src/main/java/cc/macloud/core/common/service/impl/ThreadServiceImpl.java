@@ -76,7 +76,7 @@ public final class ThreadServiceImpl implements ThreadService, InitializingBean,
 
 		if (taskPool.getQueue().contains(runnable)) {
 			logger.error("duplicate job: " + runnable);
-			throw new CoreException("errors.common.thread.duplicate", runnable.getCode());
+			throw new CoreException("errors.core.common.thread.duplicate", runnable.getCode());
 		}
 
 		taskPool.schedule(runnable, 0, TimeUnit.SECONDS);

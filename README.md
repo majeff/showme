@@ -66,10 +66,22 @@ showme/
 
 - `core/pom.xml` 定義共用 JAR 的 Maven 建置；`cms/pom.xml` 定義 Web WAR 建置並宣告對 `core` 的相依。
 - `.gitignore` 定義版本控制排除規則。
-- Java package 目錄位於 `src/main/java` 之下，依 package 名稱逐層排列；測試 package 原則上在 `src/test/java` 對應相同路徑。
 - 目前兩個 POM 都將 `src/main/java` 和 `src/test/java` 同時當作 Java 原始碼與資源目錄，並排除 `.java` 檔案作為資源。因此 `conf/`、`template/` 等非 Java 檔案是 classpath 資源，新增同類資源時放在相應目錄並維持此慣例。
 - `cms/src/main/java/template/` 是文字樣板資源，不是 Java package；`core` 的 `TextTemplateServiceImpl` 以 classpath `template/` 為預設路徑，依傳入樣板名稱載入並加上 `.txt` 副檔名。支援 `${name}`、`${user.loginId}` 有限屬性路徑，以及 `${html:name}` HTML escaping；不支援任意 method invocation、條件或迴圈；資料庫或檔案內容可直接交給 `formatByStringTemplate`。文字樣板與 JSP 用途不同，不要把 `.txt` 樣板放進 `WebContent/WEB-INF/jsp/`。
-- `cms/WebContent` 是 WAR plugin 指定的 Web 根目錄；`WEB-INF` 內的 JSP 不直接公開提供，靜態 CSS、JavaScript、圖片則依既有 Web 資源路徑放置。JSP tag library 使用 `WEB-INF/tld/showme.tld`；Web 訊息資源固定使用 UTF-8，並提供預設／英文 `message` 與 `error` bundles。
+- `cms/WebContent` 是 WAR plugin 指定的 Web 根目錄；`WEB-INF` 內的 JSP 不直接公開提供，靜態 CSS、JavaScript、圖片則依既有 Web 資源路徑放置。JSP tag library 使用 `WEB-INF/tld/showme.tld`。
+
+### Package 與訊息 key 命名規範
+
+- Java source 必須位於 `src/main/java`，測試位於對應的 `src/test/java`，目錄逐層對應 package，不使用其他縮寫目錄。
+- Java 類別 package 統一以 `cc.macloud.<業務領域 package>.<模組 package>.<實作層 package>` 組織：業務領域 package 是 `core`（共用/核心業務）或 `cms`（content management service）；模組 package 是 `account`、`common`、`content`、`workflow` 等；實作層 package 可為 `entity`、`dao`、`service`、`web`、`impl`。例如 `cc.macloud.cms.content.entity.Content`、`cc.macloud.core.event.entity.BatchEvent`。此處 `core`、`cms` 是 Java package 名稱，不代表 Maven module/project。
+- 訊息 key 只取 Java package 的業務領域與模組兩段，省略 base package `cc.macloud` 與 `entity`／`service` 等實作層，再接 domain 物件。例如 `cc.macloud.cms.content.entity.Content` → `msg.cms.content.content.*`，`cc.macloud.cms.content.entity.ContentTemplate` → `msg.cms.content.contentTemplate.*`，`cc.macloud.core.event.entity.BatchEvent` → `errors.core.event.batchEvent.*`。
+- Error key 格式為 `errors.<業務領域 package>.<模組 package>.<物件>.<事件>`。例如 `Sidebar` 位於 `cc.macloud.core.account.entity`，對應 `errors.core.account.sidebar.read`。物件使用實際 domain entity 的 lowerCamelCase 名稱；非 entity 的共用能力才使用明確的 service/domain object。事件名稱描述失敗結果或操作，使用 camelCase（例如 `permissionDenied`、`invalidStatus`）。
+- UI message key 格式為 `msg.<業務領域>.<模組>.<物件>.<欄位／事件>`。業務領域與模組直接對應 `cc.macloud` 後的 package；物件使用實際 domain entity 的 lowerCamelCase 名稱，欄位後可再延伸狀態值或事件。
+- Core common 沒有單一 domain entity 時，系統文字、選項、操作、欄位、選單分別以 `system`、`option`、`action`、`field`、`menu` 作為 service/domain object，使用 `msg.core.common.system.*`、`msg.core.common.option.*`、`msg.core.common.action.*`、`msg.core.common.field.*`、`msg.core.common.menu.*`。帳號欄位使用 `msg.core.account.user.*`。
+- 子名稱採 camelCase，例如 `loginId`、`createDate`、`confirmDelete`；不得使用 locale、實作類別名稱或 `web`／`impl` 作為訊息群組。
+- Web 訊息資源位於 `WEB-INF/msg/`。bundle 以 `message` 與 `error` 命名；預設語系使用 `<bundle>.properties`，英文使用 `<bundle>_en.properties`，其他語系沿用 `<bundle>_<locale>.properties`。
+- Key 規範完成後，properties 與所有 Java/JSP/XML 引用必須同步改名，不保留舊 legacy key 作 fallback。預設與各語系必須有相同 key 與訊息參數 `{0}`、`{1}`。
+- 相同 package/object 前綴的項目集中排列，群組之間保留一個空行。Properties 固定為不含 BOM 的 UTF-8，使用可讀原文，不使用 Unicode escape。Spring `messageSource` 的 `defaultEncoding` 維持 `UTF-8`，並以 `MessagePropertiesTest` 驗證。
 - `js/` 內含第三方套件及 plugin、theme、skin 等資源。第三方單檔程式以 `套件-版本.min.js` 命名（例如 `jquery-4.1.0.min.js`）；完整套件以 `套件-版本/` 目錄命名（例如 `tinymce-8.12.0/`）。自有程式 `common.js`、`cookie.js`、`form-validation.js` 不帶版本號，隨專案 release 一起管理。
 
 ### 目前功能模組
@@ -124,10 +136,10 @@ Controller -> logical view name -> view resolver -> JSP（`cms/WebContent/WEB-IN
 Java package 採用以下格式：
 
 ```text
-cc.macloud.[專案].[模組].[dao|entity|service|utils|web]
+cc.macloud.<業務領域>.<模組>.<實作層>
 ```
 
-- `[專案]` 表示所屬專案，例如 `core` 或 `cms`；`[模組]` 表示專案內的功能模組，例如 `account`、`content` 或 `common`。
+- `<業務領域>` 是 `core` 或 `cms`；`<模組>` 是業務領域內的功能模組，例如 `account`、`content` 或 `common`。此處 `core`、`cms` 是 Java package 名稱，不代表 Maven module/project。
 - 最後一段依程式責任使用 `dao`、`entity`、`service`、`utils` 或 `web`，不要把不同層的職責混放在同一套件。
 - 例如：`cc.macloud.core.account.entity`、`cc.macloud.cms.content.web`、`cc.macloud.core.common.utils`。
 - 新增類別時依其責任選擇套件；既有類別若需移動套件，需同步更新引用、設定與測試，不因整理命名而擴大修改範圍。
@@ -143,7 +155,7 @@ cc.macloud.[專案].[模組].[dao|entity|service|utils|web]
 | Maven 建置描述 | 各 Maven 專案的建置描述檔統一命名為 `pom.xml`。 | `core/pom.xml`、`cms/pom.xml` |
 | JSP 頁面 | 依功能領域放在 `WEB-INF/jsp/<領域>/`；頁面名稱採既有 lowerCamelCase，layout/include 則依目前檔名慣例使用底線分隔。 | `contentEdit.jsp`、`layout/include/main_head.jsp` |
 | 文字樣板 | 放在 `cms/src/main/java/template/` 下，呼叫端以相對 `template/` 的樣板名稱載入，檔案以 `.txt` 結尾；帳號樣板沿用 `<領域>/<類別>.<用途>.txt` 格式。 | `account/User.sidebar.txt` |
-| 設定／訊息資源 | 使用能表達用途的名稱，沿用既有 XML、properties 與語系後綴格式；properties key 採「模組.用途或變數=值」格式，並將資料來源設定與 Hibernate 專屬設定分開。 | `datasource.test.jdbcurl`、`hibernate.dialect`、`applicationContext.xml`、`message_en.properties` |
+| 設定／訊息資源 | 使用能表達用途的名稱，沿用既有 XML、properties 與語系後綴格式；一般設定 key 依用途分組，Web UI 與 error key 則遵守本文件的 package/object 命名規則，並將資料來源設定與 Hibernate 專屬設定分開。 | `datasource.test.jdbcurl`、`hibernate.dialect`、`applicationContext.xml`、`message_en.properties` |
 | 靜態資源 | 依資源類型放入 `css/`、`js/` 或 `images/`；新增自有檔案用能描述功能的名稱，第三方套件資源則保留其原有檔名與目錄結構。 | `style.css`、`common.js` |
 
 新檔案應先按責任放進對應目錄，再依表格採用一致命名；若既有元件或第三方套件有必要的專屬格式，優先維持該格式，不為統一檔名而改動外部資源或無關檔案。
@@ -218,7 +230,7 @@ mvn clean verify
 ### 後續修改與升級規範
 
 1. 維持 `core` JAR / `cms` WAR 與 Controller → Service → DAO/Repository → JPA 的責任邊界；若需求確實需要調整，先說明理由、影響及遷移路徑。
-2. 新功能優先沿用既有模組、設定與測試慣例，並遵守 `cc.macloud.[專案].[模組].[dao|entity|service|utils|web]` 套件命名。跨模組依賴須由 `cms` 明確依賴 `core`，不要讓共用模組反向依賴 CMS。
+2. 新功能優先沿用既有模組、設定與測試慣例，並遵守 `cc.macloud.<業務領域>.<模組>.<實作層>` 套件命名。跨模組依賴須由 `cms` 明確依賴 `core`，不要讓共用模組反向依賴 CMS。
 3. 新增頁面時使用白名單 view name、既有 JSP 主版與 include 慣例；不得以任意請求值組合 JSP 檔案路徑。
 4. 升級 Spring、Spring Security、Hibernate 或 Jakarta API 時，視為相容性遷移：一併檢查 XML namespace/schema、Servlet/JSP descriptor、第三方整合、容器需求，以及 `core`、`cms` 兩個專案及其模組的測試與建置結果。不得只更新版本號就宣告遷移完成。
 5. 新增或更新依賴時，Java／Maven 與內嵌 JavaScript／CSS 資產都必須納入版本、維護狀態及安全公告檢查；不得只檢查 POM。確認其相容性，避免引入已停止維護或功能重疊的套件。前端資產需先確認實際被 JSP 載入、支援瀏覽器範圍及升級後 API 相容性；未使用的舊資產可分階段移除，但不得在未評估時直接覆蓋。升級結果需以可重現的建置、測試與部署驗證支持。

@@ -374,7 +374,7 @@ public final class StringUtils {
 			}
 			return StringUtils.join(srcList.toArray(), ",");
 		} catch (Exception e) {
-			logger.error("errors.common.utils.sortstring", e);
+			logger.error("errors.core.common.text.sort", e);
 		}
 		return src;
 	}
