@@ -5,10 +5,14 @@
 package cc.macloud.core.account.web;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -17,6 +21,7 @@ import java.util.Collections;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.Errors;
@@ -27,6 +32,7 @@ import cc.macloud.core.account.entity.User;
 import cc.macloud.core.account.service.GroupService;
 import cc.macloud.core.account.service.UserService;
 import cc.macloud.core.common.entity.SimplePager;
+import cc.macloud.core.common.utils.dao.CommonCriteria;
 
 /** 驗證使用者 controller 的查詢、驗證與 service delegation。 */
 public class UserActionTest {
@@ -96,6 +102,95 @@ public class UserActionTest {
 		assertSame(user, model.get("user"));
 		when(groupService.getList(0, -1, null, null)).thenReturn(Collections.emptyList());
 		assertEquals("account.user.edit", action.edit("jeff", new User(), errors(new User(), "user"), model));
+	}
+
+	@Test
+	public void buildsActiveAndInactiveSearchCriteria() throws Exception {
+		User query = new User();
+		query.setLoginId("jeff");
+		query.setNameNative("Jeff");
+		query.setGroupCode("COMP");
+		when(userService.getListSize(any())).thenReturn(0L);
+		when(userService.getList(any(Integer.class), any(Integer.class), any(), any())).thenReturn(Collections.emptyList());
+		ArgumentCaptor<CommonCriteria> criteria = ArgumentCaptor.forClass(CommonCriteria.class);
+
+		action.search(query, new SimplePager(), true, errors(query, "qryForm"), new ExtendedModelMap());
+		verify(userService).getListSize(criteria.capture());
+		assertTrue(criteria.getValue().getRlike().containsKey("loginId"));
+		assertTrue(criteria.getValue().getRlike().containsKey("nameNative"));
+		assertTrue(criteria.getValue().getRlike().containsKey("groupCode"));
+		assertTrue(criteria.getValue().getGe().containsKey("accountExpireDate"));
+		assertEquals(true, criteria.getValue().getEq().get("accountNonLocked"));
+
+		action.search(query, new SimplePager(), false, errors(query, "qryForm"), new ExtendedModelMap());
+		verify(userService, org.mockito.Mockito.times(2)).getListSize(criteria.capture());
+		CommonCriteria inactive = criteria.getValue();
+		assertTrue(inactive.getLe().containsKey("accountExpireDate"));
+		assertEquals(false, inactive.getEq().get("accountNonLocked"));
+	}
+
+	@Test
+	public void createsAndResetsPasswordThroughServices() throws Exception {
+		User user = new User("jeff");
+		when(userService.get("jeff")).thenReturn(user);
+		when(userService.resetPassword(user, null, true)).thenReturn(user);
+		when(groupService.getList(0, -1, null, null)).thenReturn(Collections.emptyList());
+
+		ExtendedModelMap createModel = new ExtendedModelMap();
+		assertEquals("account.user.edit", action.create(new User(), errors(new User(), "user"), createModel));
+		assertNotNull(createModel.get("user"));
+
+		ExtendedModelMap resetModel = new ExtendedModelMap();
+		assertEquals("account.user.view",
+				action.resetPassword("jeff", new User(), errors(new User(), "user"), resetModel));
+		assertSame(user, resetModel.get("user"));
+		verify(userService).resetPassword(user, null, true);
+	}
+
+	@Test
+	public void updatesExistingUserAndChangesGroup() throws Exception {
+		Group oldGroup = new Group("OLD", "old");
+		Group newGroup = new Group("NEW", "new");
+		User persisted = new User("jeff");
+		persisted.setGroup(oldGroup);
+		persisted.setPassword("encoded");
+		persisted.setErrorCount(4);
+		User form = new User("jeff");
+		form.setNameNative("updated");
+		form.setGroupCode("NEW");
+		form.setPassword("form-password");
+		form.setErrorCount(99);
+		when(userService.get("jeff")).thenReturn(persisted);
+		when(groupService.get("NEW")).thenReturn(newGroup);
+		when(userService.save(persisted)).thenReturn(persisted);
+
+		ExtendedModelMap model = new ExtendedModelMap();
+		assertEquals("account.user.view", action.save("jeff", form, errors(form, "user"), model));
+		assertSame(newGroup, persisted.getGroup());
+		assertEquals("encoded", persisted.getPassword());
+		assertEquals(4, persisted.getErrorCount());
+		assertEquals("updated", persisted.getNameNative());
+		verify(userService).save(persisted);
+		verify(userService, never()).createUser(any(), any(), any(), eq(true));
+	}
+
+	@Test
+	public void createsUserWhenNoPersistedRecordExists() throws Exception {
+		User form = new User("new-user");
+		form.setGroupCode("NEW");
+		Group group = new Group("NEW", "new");
+		when(userService.get("new-user")).thenReturn(null);
+		when(userService.createUser(any(User.class), eq(null), eq("NEW"), eq(true))).thenAnswer(invocation -> {
+			User created = invocation.getArgument(0);
+			created.setGroup(group);
+			return created;
+		});
+
+		ExtendedModelMap model = new ExtendedModelMap();
+		assertEquals("account.user.view",
+				action.save("new-user", form, errors(form, "user"), model));
+		verify(userService).createUser(any(User.class), eq(null), eq("NEW"), eq(true));
+		verify(userService, never()).save(any());
 	}
 
 	private Errors errors(Object target, String name) {

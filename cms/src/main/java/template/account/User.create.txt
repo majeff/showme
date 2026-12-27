@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+	<meta charset="UTF-8">
+	<title>新帳號通知</title>
+</head>
+<body>
+	<p>${html:userObj.nameNative} 您好：</p>
+	<p>您的系統帳號已建立。</p>
+	<p>帳號：<strong>${html:userObj.loginId}</strong></p>
+	<p>初始密碼：<strong>${html:password}</strong></p>
+	<p>請於首次登入後立即變更密碼，並妥善保管本通知。</p>
+</body>
+</html>

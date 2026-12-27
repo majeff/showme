@@ -49,6 +49,7 @@ public class TextTemplateServiceImplTest {
 		service.setPathPrefix("template/");
 		cc.macloud.core.message.entity.Mail mail = service.formatToMail("test/User", Map.of("name", "測試"));
 		assertEquals("使用者：測試", mail.getBody());
+		assertEquals("text/html; charset=UTF-8", mail.getMimeType());
 	}
 
 	@Test

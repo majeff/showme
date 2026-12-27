@@ -39,6 +39,7 @@ public class Mail extends BaseEntity {
 	public static final int LEVEL_HIGH = 100;
 	public static final int LEVEL_NORMAL = 200;
 	public static final int LEVEL_LOW = 300;
+	public static final String MIME_TYPE_HTML_UTF8 = "text/html; charset=UTF-8";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO, generator = "seq_mail")
@@ -50,6 +51,8 @@ public class Mail extends BaseEntity {
 	@Lob
 	@Column(name = "MAIL_BODY", updatable = false)
 	private String body;
+	@Column(name = "MAIL_MIME_TYPE", length = 100)
+	private String mimeType = MIME_TYPE_HTML_UTF8;
 	@Column(name = "MAIL_TO", length = 1000)
 	private String to;
 	@Column(name = "MAIL_CC", length = 1000)
@@ -178,6 +181,20 @@ public class Mail extends BaseEntity {
 	 */
 	public void setBody(String body) {
 		this.body = body;
+	}
+
+	/**
+	 * @return 郵件本文 MIME type
+	 */
+	public String getMimeType() {
+		return mimeType;
+	}
+
+	/**
+	 * @param mimeType 郵件本文 MIME type
+	 */
+	public void setMimeType(String mimeType) {
+		this.mimeType = mimeType;
 	}
 
 	/**

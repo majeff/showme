@@ -178,6 +178,76 @@ public class UserServiceImplTest {
 		assertNull(service.get("other"));
 	}
 
+	@Test
+	public void resetsSpecifiedAndGeneratedPasswordsAndOptionallySendsMail() throws Exception {
+		User specified = user("specified");
+		specified.setNameNative("Specified User");
+		when(passwordEncoder.encode("secret")).thenReturn("encoded-secret");
+		when(dao.saveOrUpdate(specified)).thenReturn(specified);
+		assertSame(specified, service.resetPassword(specified, "secret", false));
+		assertEquals("encoded-secret", specified.getPassword());
+		assertTrue(specified.isNeedChangePassword());
+		verify(mailService, never()).save(any());
+
+		User generated = user("generated");
+		generated.setNameNative("Generated User");
+		service.setCharSet("A");
+		Mail mail = new Mail("reset", "body", null, null);
+		when(passwordEncoder.encode("AAAAAAAA")).thenReturn("generated-encoded");
+		when(dao.saveOrUpdate(generated)).thenReturn(generated);
+		when(templateService.formatToMail(eq("account/User.resetPassword"), any())).thenReturn(mail);
+
+		assertSame(generated, service.resetPassword(generated, " ", true));
+		assertEquals("generated-encoded", generated.getPassword());
+		verify(mailService).save(mail);
+		assertTrue(mail.getTo().contains(generated.getEmail()));
+	}
+
+	@Test
+	public void rejectsDuplicateUserAndMissingGroupDuringCreation() throws Exception {
+		service.setCompanyCode("COMP-");
+		User user = user("Duplicate");
+		assertThrows(CoreException.class, () -> service.createUser(user, "secret", "OTHER", false));
+
+		user.setGroup(group("COMP-A"));
+		user.setGroupCode("COMP-A");
+		when(dao.get("duplicate")).thenReturn(user);
+		assertThrows(CoreException.class, () -> service.createUser(user, "secret", "COMP-A", false));
+		verify(groupService, never()).get("COMP-A");
+
+		User missingGroup = user("Missing");
+		when(dao.get("missing")).thenReturn(null);
+		when(groupService.get("COMP-B")).thenReturn(null);
+		assertThrows(CoreException.class, () -> service.createUser(missingGroup, "secret", "COMP-B", false));
+	}
+
+	@Test
+	public void appliesCompanyScopeAndDelegatesRoleQueriesForListsAndSizes() throws Exception {
+		service.setCompanyCode("COMP-");
+		List<User> users = Collections.emptyList();
+		when(dao.getListPageableByRole(any(), any(), eq(2), eq(5), eq(Role.Type.SYSTEM), eq("ROLE")))
+				.thenReturn(users);
+		when(dao.getListSizeByRole(any(), eq(Role.Type.SYSTEM), eq("ROLE"))).thenReturn(7);
+
+		assertSame(users, service.getListByRole(2, 5, null, null, Role.Type.SYSTEM, "ROLE"));
+		assertEquals(7, service.getListSizeByRole(null, Role.Type.SYSTEM, "ROLE").intValue());
+		assertNull(service.getListByRole(0, 10, new CommonCriteria().addRlike("groupName", "OTHER"),
+				null, null, null));
+		assertNull(service.getListSizeByRole(new CommonCriteria().addRlike("groupName", "OTHER"), null, null));
+		verify(dao).getListPageableByRole(any(), any(), eq(2), eq(5), eq(Role.Type.SYSTEM), eq("ROLE"));
+		verify(dao).getListSizeByRole(any(), eq(Role.Type.SYSTEM), eq("ROLE"));
+	}
+
+	@Test
+	public void rejectsSavingUserOutsideCompanyScope() throws Exception {
+		service.setCompanyCode("COMP-");
+		User user = user("outsider");
+		user.setGroup(group("OTHER"));
+		user.setGroupCode("OTHER");
+		assertThrows(CoreException.class, () -> service.save(user));
+		verify(dao, never()).saveOrUpdate(any());
+	}
+
 	private User user(String loginId) {
 		User user = new User(loginId);
 		user.setPassword("encoded");

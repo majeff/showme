@@ -40,8 +40,8 @@ import cc.macloud.core.message.service.MailService;
 public class MailServiceImpl extends DomainServiceImpl<Mail> implements MailService {
 
 	public static final String HEADER_CONTENT_ID = "Content-ID";
-	/** email mime type */
-	public final static String MIME_TYPE = "text/html;charset=utf8";
+	/** 預設電子郵件 MIME type */
+	public final static String MIME_TYPE = Mail.MIME_TYPE_HTML_UTF8;
 
 	/** spring mailSender */
 	private JavaMailSender mailSender;
@@ -118,6 +118,12 @@ public class MailServiceImpl extends DomainServiceImpl<Mail> implements MailServ
 	@Override
 	public void sendMail(String to, String cc, String bcc, String subject, String body, Map<String, String> inlines, Map<String, String> attachments,
 			String mailFrom) throws CoreException {
+		sendMail(to, cc, bcc, subject, body, MIME_TYPE, inlines, attachments, mailFrom);
+	}
+
+	/** 依指定 MIME type 組裝並寄送郵件。 */
+	private void sendMail(String to, String cc, String bcc, String subject, String body, String mimeType,
+			Map<String, String> inlines, Map<String, String> attachments, String mailFrom) throws CoreException {
 		try {
 			MimeMessage msg = mailSender.createMimeMessage();
 
@@ -190,7 +196,7 @@ public class MailServiceImpl extends DomainServiceImpl<Mail> implements MailServ
 			}
 
 			if (StringUtils.isNotEmpty(subject)) {
-				msg.setSubject(MimeUtility.encodeText(subject, "gb2312", "B"));
+				msg.setSubject(MimeUtility.encodeText(subject, "UTF-8", "B"));
 			} else {
 				msg.setSubject(" ");
 			}
@@ -238,8 +244,6 @@ public class MailServiceImpl extends DomainServiceImpl<Mail> implements MailServ
 						mimeBodyPart.setDataHandler(new DataHandler(fds));
 					}
 
-					// String encodFilename = MimeUtility.encodeText(filename, "big5", "B");
-					// mimeBodyPart.setFileName(encodFilename);
 					mimeBodyPart.setFileName(filename);
 					mimeBodyPart.setDisposition(MimeBodyPart.ATTACHMENT);
 					logger.debug("add attachment name:{}, content:{}", filename, str);
@@ -248,7 +252,7 @@ public class MailServiceImpl extends DomainServiceImpl<Mail> implements MailServ
 			}
 
 			mimeBodyPart = new MimeBodyPart();
-			mimeBodyPart.setContent(body, MIME_TYPE);
+			mimeBodyPart.setContent(body, StringUtils.isNotBlank(mimeType) ? mimeType : MIME_TYPE);
 			mimeMultipart.addBodyPart(mimeBodyPart);
 
 			msg.setContent(mimeMultipart);
@@ -270,8 +274,8 @@ public class MailServiceImpl extends DomainServiceImpl<Mail> implements MailServ
 		mail.setRetry(mail.getRetry() + 1);
 		try {
 			if (!mail.isSend()) {
-				sendMail(mail.getTo(), mail.getCc(), mail.getBcc(), mail.getSubject(), mail.getBody(), mail.getInlines(), mail.getAttachments(),
-						mail.getFrom());
+				sendMail(mail.getTo(), mail.getCc(), mail.getBcc(), mail.getSubject(), mail.getBody(), mail.getMimeType(),
+						mail.getInlines(), mail.getAttachments(), mail.getFrom());
 				mail.setSend(true);
 				logger.info("send mail oid:{}, subject:{}, to:{}", new Object[] { mail.getOid(), mail.getSubject(), mail.getTo() });
 			}

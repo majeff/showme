@@ -94,7 +94,9 @@ public class TextTemplateServiceImpl implements TemplateService {
 	@Override
 	public Mail formatToMail(String templateName, Map<String, Object> objs) throws CoreException {
 		String body = format(templateName, objs);
-		return new Mail(StringUtils.parseTitle(body), body, null, null);
+		Mail mail = new Mail(StringUtils.parseTitle(body), body, null, null);
+		mail.setMimeType(Mail.MIME_TYPE_HTML_UTF8);
+		return mail;
 	}
 
 	private String escapeHtml(String value) {

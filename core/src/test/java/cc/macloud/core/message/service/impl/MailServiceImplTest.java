@@ -12,6 +12,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 
 import org.junit.Before;
@@ -68,9 +70,15 @@ public class MailServiceImplTest {
 	@Test
 	public void recordsSuccessfulAndFailedSend() throws Exception {
 		Mail mail = new Mail("subject", "body", "to@example.com", null);
+		mail.setMimeType("text/html; charset=UTF-8");
 		when(dao.saveOrUpdate(mail)).thenReturn(mail);
 		assertTrue(service.sendMail(mail));
 		assertTrue(mail.isSend());
+		message.saveChanges();
+		ByteArrayOutputStream output = new ByteArrayOutputStream();
+		message.writeTo(output);
+		String rawMessage = output.toString(StandardCharsets.UTF_8);
+		assertTrue(rawMessage, rawMessage.toLowerCase().contains("content-type: text/html; charset=utf-8"));
 		assertEquals(1, mail.getRetry());
 
 		Mail failed = new Mail("subject", "body", "to@example.com", null);

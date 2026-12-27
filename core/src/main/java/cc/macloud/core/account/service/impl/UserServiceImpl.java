@@ -323,7 +323,8 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 	public User get(Serializable oid) throws CoreException {
 		User user = super.get(oid);
 		if (user != null) {
-			if (StringUtils.isNotBlank(companyCode) && !user.getGroupCode().startsWith(companyCode)) {
+			if (StringUtils.isNotBlank(companyCode)
+					&& (user.getGroupCode() == null || !user.getGroupCode().startsWith(companyCode))) {
 				logger.error("錯誤 companyCode, username:{}, groupName:{}, companyCode:{}", new Object[] {
 						user.getUsername(), user.getGroupCode(), companyCode });
 				return null;
@@ -439,10 +440,10 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 				criteria = new CommonCriteria();
 			}
 
-			if (criteria.getRlike().get("groupName") != null) {
-				if (!criteria.getRlike().get("groupName").startsWith(companyCode)) {
-					logger.error("錯誤 companyCode, input:{}, companyCode:{}", criteria.getRlike().get("groupName"),
-							companyCode);
+			String groupName = criteria.getRlike() == null ? null : criteria.getRlike().get("groupName");
+			if (groupName != null) {
+				if (!groupName.startsWith(companyCode)) {
+					logger.error("錯誤 companyCode, input:{}, companyCode:{}", groupName, companyCode);
 					return null;
 				}
 			} else {
@@ -482,10 +483,10 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 				criteria = new CommonCriteria();
 			}
 
-			if (criteria.getRlike().get("groupName") != null) {
-				if (!criteria.getRlike().get("groupName").startsWith(companyCode)) {
-					logger.error("錯誤 companyCode, input:{}, companyCode:{}", criteria.getRlike().get("groupName"),
-							companyCode);
+			String groupName = criteria.getRlike() == null ? null : criteria.getRlike().get("groupName");
+			if (groupName != null) {
+				if (!groupName.startsWith(companyCode)) {
+					logger.error("錯誤 companyCode, input:{}, companyCode:{}", groupName, companyCode);
 					return null;
 				}
 			} else {
