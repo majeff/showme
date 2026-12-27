@@ -7,6 +7,7 @@ package cc.macloud.core.event.service.impl;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -19,10 +20,13 @@ import java.util.Collections;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.springframework.context.ApplicationContext;
 
 import cc.macloud.core.common.dao.ObjectDao;
 import cc.macloud.core.common.entity.Menu;
 import cc.macloud.core.common.entity.Option;
+import cc.macloud.core.common.exception.CoreException;
+import cc.macloud.core.common.service.DomainService;
 import cc.macloud.core.common.service.MenuService;
 import cc.macloud.core.common.service.ThreadService;
 import cc.macloud.core.event.batch.UpdateEventJob;
@@ -125,9 +129,61 @@ public class BatchEventServiceImplTest {
 		verify(threadService).scheduleInBackground(any(UpdateEventJob.class), eq(60L));
 	}
 
+	@Test
+	public void recoversQueuedEventsDuringInitialization() throws Exception {
+		BatchEvent queued = event("HQL:update Entity");
+		queued.setUuid("queued");
+		when(eventDao.getListPageable(any(), any(), eq(0), eq(-1))).thenReturn(Collections.singletonList(queued));
+		when(eventDao.get("queued")).thenReturn(queued);
+		when(detailDao.getList(any(), any())).thenReturn(Collections.emptyList());
+		when(eventDao.saveOrUpdate(queued)).thenReturn(queued);
+
+		service.afterPropertiesSet();
+		assertEquals(BatchEvent.Status.END, queued.getStatus());
+		verify(eventDao).saveOrUpdate(queued);
+	}
+
+	@Test
+	public void rejectsBatchThatIsNotFinished() throws Exception {
+		BatchEvent event = event("HQL:update Entity");
+		event.setStatus(BatchEvent.Status.QUEUE);
+		when(eventDao.get("event")).thenReturn(event);
+		assertThrows(CoreException.class, () -> service.addBatch("event"));
+		verify(threadService, org.mockito.Mockito.never()).executeInBackground(any());
+	}
+
+	@Test
+	public void executesContextServiceUpdateAndReportsStaleData() throws Exception {
+		BatchEvent event = event("CTX:userService.save");
+		BatchDetail detail = new BatchDetail(event);
+		detail.setDataKey("jeff");
+		detail.addDataOld("nameNative", "Old");
+		detail.addDataNew("nameNative", "New");
+		cc.macloud.core.account.entity.User user = new cc.macloud.core.account.entity.User("jeff");
+		user.setNameNative("Old");
+		DomainService targetService = mock(DomainService.class);
+		ApplicationContext context = mock(ApplicationContext.class);
+		when(context.getBean("userService")).thenReturn(targetService);
+		when(targetService.get("jeff")).thenReturn(user);
+		service.setApplicationContext(context);
+
+		service.executeJob(detail);
+		assertTrue(detail.getExecuteStatus());
+		assertEquals("New", user.getNameNative());
+		verify(targetService).save(user);
+
+		BatchDetail stale = new BatchDetail(event);
+		stale.setDataKey("jeff");
+		stale.addDataOld("nameNative", "Different");
+		stale.addDataNew("nameNative", "Ignored");
+		service.executeJob(stale);
+		assertFalse(stale.getExecuteStatus());
+		assertTrue(stale.getFailMessage().contains("原值不符"));
+	}
+
 	private BatchEvent event(String function) {
 		String json = "{\"entity\":\"cc.macloud.core.account.entity.User\",\"type\":\"UPDATE\","
-				+ "\"editAttributes\":\"nativeName\",\"executeGet\":\"get\"}";
+				+ "\"editAttributes\":\"nameNative\",\"executeGet\":\"get\"}";
 		BatchEvent event = new BatchEvent(new Option("batch", "batch", null, 1, function, json));
 		event.setCreateUser("jeffma");
 		return event;

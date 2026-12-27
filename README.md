@@ -212,7 +212,7 @@ public Content findContent(String contentId) {
 Unit test 以 `service`、`dao`、`utils` 與 `controller` 為主要目標；測試 package 對應被測程式 package，類名以 `Test` 結尾。
 
 - **Service**：驗證業務規則、流程協調、狀態轉換、快取、權限與錯誤處理。可 mock SMTP、Scheduler、遠端服務與難以隔離的外部邊界，不依賴網路；DAO、JPA、IoC 與 module classpath 的 coupling 應以 H2 integration/contract test 驗證，避免只驗證 mock call。
-- **DAO**：驗證 Criteria/HQL、CRUD、分頁、排序、null 條件及交易 rollback。預設使用測試用 H2；PostgreSQL、MySQL 與 SQL Server 設定保留供相容驗證，但不要求每次 unit test 同時連線。core test 設定位於 `conf/macloud-core.properties`，cms test 設定位於 `conf/macloud-cms.properties`，避免同名 classpath resource；schema action 使用 `hibernate.hbm2ddl.auto`。
+- **DAO**：驗證 Criteria/HQL、CRUD、分頁、排序、null 條件及交易 rollback。預設使用測試用 H2；PostgreSQL、MySQL 與 SQL Server 設定保留供相容驗證，但不要求每次 unit test 同時連線。
 - **Utils**：只測自有、容易出錯或安全敏感的轉換、解析與檔案邏輯；不追求第三方函式庫自身方法的覆蓋率。
 - **Controller**：驗證輸入綁定、參數與權限檢查、service delegation、錯誤與 redirect/view 選擇；使用 mock request/response 與 service，避免啟動完整 Web 容器。JSP render、Servlet container 與 Spring wiring 不列入 unit test。
 - **Integration test**：需要驗證 Spring、JPA、交易、多 service 協作、IoC wiring 或 module classpath resource 時，沿用 `CoreServiceTest`、`CmsServiceTest` 與測試 H2 設定，結果不可替代 service／DAO／controller unit test。

@@ -8,7 +8,7 @@
 		http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context-4.3.xsd
 		http://www.springframework.org/schema/tx https://www.springframework.org/schema/tx/spring-tx-4.3.xsd">
 
-	<context:property-placeholder location="classpath:/conf/macloud-cms.properties"/>
+	<context:property-placeholder location="classpath:/conf/macloud.properties"/>
 	<context:annotation-config/>
 	<import resource="classpath:conf/applicationContext-core.xml"/>
 	<import resource="classpath:conf/applicationContext-cms.xml"/>
@@ -42,7 +42,7 @@
 	<bean id="jpaVendorAdapter" class="org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter">
 		<property name="database"><value>${datasource.test.database}</value></property>
 		<property name="databasePlatform"><value>${hibernate.dialect}</value></property>
-		<property name="showSql"><value>${hibernate.showsql}</value></property>
+		<property name="showSql"><value>${datasource.showsql}</value></property>
 		<property name="generateDdl"><value>${datasource.hbm2ddl}</value></property>
 	</bean>
 	<bean id="hibernateJpaDialect" class="org.springframework.orm.jpa.vendor.HibernateJpaDialect"/>

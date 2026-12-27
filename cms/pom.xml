@@ -21,6 +21,12 @@
 					<exclude>**/*.java</exclude>
 				</excludes>
 			</testResource>
+			<testResource>
+				<directory>../core/src/test/java</directory>
+				<includes>
+					<include>conf/macloud.properties</include>
+				</includes>
+			</testResource>
 		</testResources>
 		<plugins>
 			<plugin>
