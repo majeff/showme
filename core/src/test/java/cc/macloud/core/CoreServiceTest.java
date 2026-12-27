@@ -375,7 +375,8 @@ public class CoreServiceTest extends SpringCommonTest {
 	 */
 	@Test
 	public void testGetByPermission() {
-		// fail("Not yet implemented");
+		UserService service = ctx.getBean(UserService.class);
+		assertTrue(service.getByPermission("MISSING", Permission.Type.OTHER, null).isEmpty());
 	}
 
 	/**
@@ -385,7 +386,8 @@ public class CoreServiceTest extends SpringCommonTest {
 	 */
 	@Test
 	public void testGetByGroup() {
-		// fail("Not yet implemented");
+		UserService service = ctx.getBean(UserService.class);
+		assertTrue(service.getByGroup("MISSING").isEmpty());
 	}
 
 	/**
@@ -394,7 +396,10 @@ public class CoreServiceTest extends SpringCommonTest {
 	 */
 	@Test
 	public void testGetRandPassword() {
-		// fail("Not yet implemented");
+		UserService service = ctx.getBean(UserService.class);
+		String password = service.getRandPassword();
+		assertEquals(8, password.length());
+		assertTrue(password.matches("[23456789abcdefghijkmnpqrstuvwxyzABCDEFGHIJKMNPQRSTUVWXYZ]+"));
 	}
 
 	/**
@@ -404,7 +409,9 @@ public class CoreServiceTest extends SpringCommonTest {
 	 */
 	@Test
 	public void testGetListByRole() {
-		// fail("Not yet implemented");
+		UserService service = ctx.getBean(UserService.class);
+		assertTrue(service.getListByRole(0, -1, new CommonCriteria().addEq("loginId", "missing"), null,
+				Role.Type.OTHER, "MISSING").isEmpty());
 	}
 
 	/**
@@ -414,7 +421,9 @@ public class CoreServiceTest extends SpringCommonTest {
 	 */
 	@Test
 	public void testGetListSizeByRole() {
-		// fail("Not yet implemented");
+		UserService service = ctx.getBean(UserService.class);
+		assertEquals(0, service.getListSizeByRole(
+				new CommonCriteria().addEq("loginId", "missing"), Role.Type.OTHER, "MISSING").intValue());
 	}
 
 }
