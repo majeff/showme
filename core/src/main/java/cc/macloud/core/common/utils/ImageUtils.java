@@ -108,12 +108,12 @@ public class ImageUtils {
 		graph.dispose();
 	}
 
-	private static Color getColor(Random rand, boolean deep) {
+	private static Color getColor(Random rand, boolean isDeep) {
 		// for rgb
 		int[] c = { 127, 127, 127 };
 		for (int i = 0; i < 3; i++) {
 			int j = Math.abs(rand.nextInt(127));
-			if (deep) {
+			if (isDeep) {
 				c[i] -= j;
 			} else {
 				c[i] += j;

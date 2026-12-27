@@ -130,10 +130,10 @@ public final class FtpUtils {
 	 * @param userid ftp account id
 	 * @param password ftp account password
 	 * @param is for upload file
-	 * @param flag true:ASCII, false:BINARY
+	 * @param isAscii true：ASCII；false：BINARY
 	 */
 	public static void uploadFile(String host, int port, String remoteLocation, String remoteFileName, String userid,
-			String password, InputStream is, boolean flag) {
+			String password, InputStream is, boolean isAscii) {
 		boolean successFlag = false;
 		FTPClient ftpClient = null;
 		int retry = 0;
@@ -143,7 +143,7 @@ public final class FtpUtils {
 				ftpClient = new FTPClient();
 				ftpClient.connect(host, port);
 				ftpClient.login(userid, password);
-				if (flag) {
+				if (isAscii) {
 					ftpClient.sendSiteCommand("ascii");
 				} else {
 					ftpClient.sendSiteCommand("binary");

@@ -21,6 +21,16 @@ import cc.macloud.core.common.utils.dao.CommonCriteria;
 public interface UserService extends DomainService<User>, UserDetailsService {
 
 	/**
+	 * 儲存使用者並重新計算權限。
+	 *
+	 * @param entity 使用者
+	 * @return 已儲存的使用者
+	 * @throws CoreException `errors.account.user.permissionDeny`：使用者群組不在允許公司範圍
+	 */
+	@Override
+	public User save(User entity) throws CoreException;
+
+	/**
 	 * 變更密碼
 	 *
 	 * @param user

@@ -117,13 +117,13 @@ public class BatchEvent extends BaseEntity {
 	private Type type = Type.UPDATE;
 
 	/** recordSize, 批次筆數 */
-	@Formula("(select count(1) from CORE_EVENT_DETAIL bd where bd.PARENT_UUID=uuid)")
+	@Formula("(select count(1) from CORE_EVENT_DETAIL bd where bd.PARENT_UUID=OBJ_UUID)")
 	private long recordSize = 0;
 	/** successSize, 執行成功筆數 */
-	@Formula("(select count(1) from CORE_EVENT_DETAIL bd where bd.PARENT_UUID=uuid and bd.RUN_STATUS=1)")
+	@Formula("(select count(1) from CORE_EVENT_DETAIL bd where bd.PARENT_UUID=OBJ_UUID and bd.RUN_STATUS=TRUE)")
 	private long successSize = 0;
 	/** failSize, 執行失敗筆數 */
-	@Formula("(select count(1) from CORE_EVENT_DETAIL bd where bd.PARENT_UUID=uuid and bd.RUN_STATUS=0)")
+	@Formula("(select count(1) from CORE_EVENT_DETAIL bd where bd.PARENT_UUID=OBJ_UUID and bd.RUN_STATUS=FALSE)")
 	private long failSize = 0;
 
 	/** memo, 批次备注 */

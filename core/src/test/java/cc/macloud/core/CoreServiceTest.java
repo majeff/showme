@@ -7,6 +7,7 @@ package cc.macloud.core;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.io.Serializable;
@@ -53,6 +54,35 @@ public class CoreServiceTest extends SpringCommonTest {
 	@BeforeClass
 	public static void setUpBeforeClass() throws Exception {
 		configCtx();
+		seedCoreData();
+	}
+
+	private static void seedCoreData() {
+		PermissionService permissionService = ctx.getBean(PermissionService.class);
+		Permission permission = permissionService.get("USER", Permission.Type.SYSTEM);
+		if (permission == null) {
+			permission = permissionService.save(new Permission("USER", "可登入會員", Permission.Type.SYSTEM));
+		}
+
+		GroupService groupService = ctx.getBean(GroupService.class);
+		Group group = groupService.get("A-00-000-000");
+		if (group == null) {
+			group = new Group("A-00-000-000", "系統");
+			group.getRole().addPermission(permission);
+			groupService.save(group);
+		}
+
+		UserService userService = ctx.getBean(UserService.class);
+		if (userService.get("h2-fixture") == null) {
+			userService.createUser(new User("h2-fixture"), "12345678", "A-00-000-000", false);
+		}
+
+		MenuService menuService = ctx.getBean(MenuService.class);
+		if (menuService.get("H2_FIXTURE") == null) {
+			Menu menu = new Menu("H2_FIXTURE", "H2 fixture");
+			menu.addOption("BASE", "base");
+			menuService.save(menu);
+		}
 	}
 
 	/**
@@ -176,61 +206,47 @@ public class CoreServiceTest extends SpringCommonTest {
 		}
 
 		UserService userService = ctx.getBean(UserService.class);
-		User user = new User("test01");
-		try {
-			user = userService.createUser(user, "12345678", "TEST", true);
-		} catch (Exception e) {
-		}
-		try {
-			userService.delete(user);
-		} catch (Exception e) {
-		}
-		try {
-			groupService.delete(g);
-		} catch (Exception e) {
-		}
+		User user = userService.createUser(new User("test01"), "12345678", "TEST", false);
+		assertNotNull(userService.get("test01"));
+		userService.delete(user);
+		assertNull(userService.get("test01"));
 	}
 
 	@Test
 	public void testCUser() {
-		PermissionService permissionService = ctx.getBean(PermissionService.class);
-		Permission p = permissionService.get("USER", Permission.Type.SYSTEM);
-		if (p == null) {
-			p = new Permission("USER", "可登入会员", Permission.Type.SYSTEM);
-			p = permissionService.save(p);
-		}
-
-		GroupService groupService = ctx.getBean(GroupService.class);
-		Group g = groupService.get("A-00-000-000");
-		if (g == null) {
-			g = new Group("A-00-000-000", "系统");
-			g.getRole().addPermission(p);
-			groupService.save(g);
-		}
-
-		UserService userService = ctx.getBean(UserService.class);
-		User user = userService.get("jeffma");
-		if (user == null) {
-			user = new User("jeffma");
-			userService.createUser(user, "12345678", "A-00-000-000", false);
-		}
+		assertNotNull(ctx.getBean(PermissionService.class).get("USER", Permission.Type.SYSTEM));
+		assertNotNull(ctx.getBean(GroupService.class).get("A-00-000-000"));
+		assertNotNull(ctx.getBean(UserService.class).get("h2-fixture"));
+		assertNotNull(ctx.getBean(MenuService.class).get("H2_FIXTURE"));
 	}
 
 	@Test
 	public void testCRUDPermission() {
 		PermissionService permissionService = ctx.getBean(PermissionService.class);
-		Permission p = new Permission("TEST2", "測試2", Permission.Type.OTHER);
-		try {
-			p = permissionService.save(p);
+		Permission permission = permissionService.save(
+				new Permission("TEST2", "測試2", Permission.Type.OTHER));
+		assertNotNull(permissionService.get("TEST2", Permission.Type.OTHER));
 
-			p.setDescription("測試測試");
-			p = permissionService.save(p);
-		} catch (Exception e) {
-		}
-		try {
-			permissionService.delete(p);
-		} catch (Exception e) {
-		}
+		permission.setDescription("測試測試");
+		permission = permissionService.save(permission);
+		assertEquals("測試測試", permissionService.get("TEST2", Permission.Type.OTHER).getDescription());
+
+		permissionService.delete(permission);
+		assertNull(permissionService.get("TEST2", Permission.Type.OTHER));
+	}
+
+	@Test
+	public void testPermissionDeletePolicyWithH2Wiring() {
+		PermissionService service = ctx.getBean(PermissionService.class);
+		Permission protectedPermission = service.save(
+				new Permission("H2_DELETE_PROTECTED", "protected", Permission.Type.SYSTEM));
+		assertThrows(cc.macloud.core.common.exception.CoreException.class,
+				() -> service.delete(protectedPermission));
+		assertNotNull(service.get("H2_DELETE_PROTECTED", Permission.Type.SYSTEM));
+
+		Permission other = service.save(new Permission("H2_DELETE_OTHER", "other", Permission.Type.OTHER));
+		service.delete(other);
+		assertNull(service.get("H2_DELETE_OTHER", Permission.Type.OTHER));
 	}
 
 	@Test

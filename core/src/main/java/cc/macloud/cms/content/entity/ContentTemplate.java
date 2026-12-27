@@ -63,14 +63,14 @@ public class ContentTemplate extends BaseEntity {
 	/**
 	 * @param code
 	 * @param description
-	 * @param contentVC
+	 * @param isContentVC
 	 * @param workflowCode
 	 */
-	public ContentTemplate(String code, String description, boolean contentVC, String workflowCode) {
+	public ContentTemplate(String code, String description, boolean isContentVC, String workflowCode) {
 		super();
 		this.code = code;
 		this.description = description;
-		this.contentVC = contentVC;
+		this.contentVC = isContentVC;
 		this.workflowCode = workflowCode;
 	}
 
@@ -144,11 +144,11 @@ public class ContentTemplate extends BaseEntity {
 	}
 
 	/**
-	 * @param contentVC
+	 * @param isContentVC
 	 *           the contentVC to set
 	 */
-	public void setContentVC(boolean contentVC) {
-		this.contentVC = contentVC;
+	public void setContentVC(boolean isContentVC) {
+		this.contentVC = isContentVC;
 	}
 
 	/**

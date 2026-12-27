@@ -41,9 +41,9 @@ public class CmsViewResolver implements ViewResolver {
 		private final String pagePath;
 		private final boolean userEdit;
 
-		MainLayoutView(String pagePath, boolean userEdit) {
+		MainLayoutView(String pagePath, boolean isUserEdit) {
 			this.pagePath = pagePath;
-			this.userEdit = userEdit;
+			this.userEdit = isUserEdit;
 		}
 
 		@Override

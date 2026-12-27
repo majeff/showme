@@ -133,47 +133,47 @@ public final class StringUtils {
 	 * @param number
 	 * @param size
 	 * @param digit
-	 * @param flag
+	 * @param isPrefix
 	 * @return return string
 	 */
-	public static String formatNumber(int number, int size, char digit, boolean flag) {
-		return formatNumber(String.valueOf(number), size, String.valueOf(digit), flag);
+	public static String formatNumber(int number, int size, char digit, boolean isPrefix) {
+		return formatNumber(String.valueOf(number), size, String.valueOf(digit), isPrefix);
 	}
 
 	/**
 	 * @param number
 	 * @param size
 	 * @param digit
-	 * @param flag
+	 * @param isPrefix
 	 * @return return string
 	 */
-	public static String formatNumber(int number, int size, String digit, boolean flag) {
-		return formatNumber(String.valueOf(number), size, digit, flag);
+	public static String formatNumber(int number, int size, String digit, boolean isPrefix) {
+		return formatNumber(String.valueOf(number), size, digit, isPrefix);
 	}
 
 	/**
 	 * @param number
 	 * @param size
 	 * @param digit
-	 * @param flag
+	 * @param isPrefix
 	 * @return return string
 	 */
-	public static String formatNumber(String number, int size, char digit, boolean flag) {
-		return formatNumber(String.valueOf(number), size, String.valueOf(digit), flag);
+	public static String formatNumber(String number, int size, char digit, boolean isPrefix) {
+		return formatNumber(String.valueOf(number), size, String.valueOf(digit), isPrefix);
 	}
 
 	/**
 	 * @param number
 	 * @param size
 	 * @param digit
-	 * @param flag
+	 * @param isPrefix
 	 * @return return string
 	 */
-	public static String formatNumber(String number, int size, String digit, boolean flag) {
+	public static String formatNumber(String number, int size, String digit, boolean isPrefix) {
 		StringBuffer result = new StringBuffer();
 		result.append(number);
 		while (result.length() < size) {
-			if (flag) {
+			if (isPrefix) {
 				result.insert(0, digit);
 			} else {
 				result.append(digit);
@@ -264,10 +264,10 @@ public final class StringUtils {
 	 * tags with a space.
 	 *
 	 * @param str
-	 * @param addSpace
+	 * @param isAddSpace
 	 * @return string
 	 */
-	public static String removeHTML(String str, boolean addSpace) {
+	public static String removeHTML(String str, boolean isAddSpace) {
 		if (str == null) {
 			return "";
 		}
@@ -284,7 +284,7 @@ public final class StringUtils {
 				ret.append(str.substring(start, beginTag));
 
 				// replace each tag with a space (looks better)
-				if (addSpace) {
+				if (isAddSpace) {
 					ret.append(" ");
 				}
 			}
@@ -454,7 +454,7 @@ public final class StringUtils {
 		return stReturn.toString();
 	}
 
-	public static String toXML(Object entity, boolean prettyPrint) throws CoreException {
+	public static String toXML(Object entity, boolean isPrettyPrint) throws CoreException {
 		try {
 			DocumentBuilderFactory documentFactory = DocumentBuilderFactory.newInstance();
 			documentFactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
@@ -475,7 +475,7 @@ public final class StringUtils {
 			transformerFactory.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "");
 			Transformer transformer = transformerFactory.newTransformer();
 			transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
-			transformer.setOutputProperty(OutputKeys.INDENT, prettyPrint ? "yes" : "no");
+			transformer.setOutputProperty(OutputKeys.INDENT, isPrettyPrint ? "yes" : "no");
 			StringWriter writer = new StringWriter();
 			transformer.transform(new DOMSource(document), new StreamResult(writer));
 			return writer.toString();

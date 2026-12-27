@@ -251,11 +251,11 @@ public class JpaObjectDaoImpl<T> implements ObjectDao<T> {
         return createCriteriaQuery(criteria, sortOrder, false);
     }
 
-    private Query createCriteriaQuery(CommonCriteria criteria, String[] sortOrder, boolean count) throws CoreException {
+    private Query createCriteriaQuery(CommonCriteria criteria, String[] sortOrder, boolean isCount) throws CoreException {
         CommonCriteria queryCriteria = criteria == null ? new CommonCriteria() : criteria;
         List<Object> values = new ArrayList<>();
         String hql = queryCriteria.buildHql(className, sortOrder, values);
-        Query query = em.createQuery(count ? "select count(*) " + hql : hql);
+        Query query = em.createQuery(isCount ? "select count(*) " + hql : hql);
         for (int i = 0; i < values.size(); i++) {
             query.setParameter(i + 1, values.get(i));
         }

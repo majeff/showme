@@ -4,9 +4,11 @@
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.event.service;
 
+import java.io.Serializable;
 import java.util.Collection;
 import java.util.List;
 
+import cc.macloud.core.common.exception.CoreException;
 import cc.macloud.core.common.service.DomainService;
 import cc.macloud.core.event.entity.BatchDetail;
 import cc.macloud.core.event.entity.BatchEvent;
@@ -16,6 +18,35 @@ import cc.macloud.core.event.entity.BatchEvent;
  *
  */
 public interface BatchEventService extends DomainService<BatchEvent> {
+
+	/**
+	 * 取得可操作的批次事件。
+	 *
+	 * @param oid 批次事件識別碼
+	 * @return 批次事件；不存在時回傳 null
+	 * @throws CoreException `errors.common.event.noowner`：目前使用者不是 owner 或管理者
+	 */
+	@Override
+	public BatchEvent get(Serializable oid) throws CoreException;
+
+	/**
+	 * 儲存批次事件。
+	 *
+	 * @param entity 批次事件
+	 * @return 已儲存的批次事件
+	 * @throws CoreException `errors.common.event.noowner`：目前使用者不是 owner 或管理者
+	 */
+	@Override
+	public BatchEvent save(BatchEvent entity) throws CoreException;
+
+	/**
+	 * 刪除批次事件及其明細。
+	 *
+	 * @param entity 批次事件
+	 * @throws CoreException `errors.common.event.noowner`：目前使用者不是 owner 或管理者
+	 */
+	@Override
+	public void delete(BatchEvent entity) throws CoreException;
 
 	/**
 	 * remoteBatchJob 呼叫此 method，將 detail 加入 queue 中。

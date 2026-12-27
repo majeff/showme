@@ -209,7 +209,7 @@ public class DateUtils {
 		return cal.getTime();
 	}
 
-	public static boolean checkDateBetween(Date target, Date start, Date end, boolean startEq, boolean endEq) {
+	public static boolean checkDateBetween(Date target, Date start, Date end, boolean isStartEq, boolean isEndEq) {
 		boolean result = true;
 		if (target == null) {
 			target = getCurrentTime();
@@ -218,7 +218,7 @@ public class DateUtils {
 			int s = target.compareTo(start);
 			if (s < 0) {
 				result = false;
-			} else if (s == 0 && startEq == false) {
+			} else if (s == 0 && isStartEq == false) {
 				result = false;
 			}
 		}
@@ -226,7 +226,7 @@ public class DateUtils {
 			int s = target.compareTo(end);
 			if (s > 0) {
 				result = false;
-			} else if (s == 0 && endEq == false) {
+			} else if (s == 0 && isEndEq == false) {
 				result = false;
 			}
 		}

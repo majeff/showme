@@ -44,13 +44,19 @@
 	<bean id="userService" class="cc.macloud.core.account.service.impl.UserServiceImpl">
 		<property name="dao" ref="userDao"/>
 	</bean>
-	<!-- batchjob
-	<bean id="batchJobDao" class="cc.macloud.core.common.dao.impl.JpaObjectDaoImpl">
-		<constructor-arg value="cc.macloud.core.batch.entity.BatchJob"/>
+	<!-- event -->
+	<bean id="batchEventDao" class="cc.macloud.core.common.dao.impl.JpaObjectDaoImpl">
+		<constructor-arg value="cc.macloud.core.event.entity.BatchEvent"/>
+		<property name="entityManagerFactory" ref="entityManagerFactory"/>
 	</bean>
-	<bean id="batchJobService" class="cc.macloud.core.batch.service.impl.BatchJobServiceImpl">
-		<property name="dao" ref="batchJobDao"/>
-	</bean>	-->
+	<bean id="batchDetailDao" class="cc.macloud.core.common.dao.impl.JpaObjectDaoImpl">
+		<constructor-arg value="cc.macloud.core.event.entity.BatchDetail"/>
+		<property name="entityManagerFactory" ref="entityManagerFactory"/>
+	</bean>
+	<bean id="batchEventService" class="cc.macloud.core.event.service.impl.BatchEventServiceImpl">
+		<property name="dao" ref="batchEventDao"/>
+		<property name="detailDao" ref="batchDetailDao"/>
+	</bean>
 	<!-- mail -->
 	<bean id="mailDao" class="cc.macloud.core.common.dao.impl.JpaObjectDaoImpl">
 		<constructor-arg value="cc.macloud.core.message.entity.Mail"/>

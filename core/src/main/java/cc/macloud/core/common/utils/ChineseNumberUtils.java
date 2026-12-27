@@ -52,12 +52,12 @@ public final class ChineseNumberUtils {
 	 *
 	 * @param num 要轉換之數字
 	 * @param format 字型判斷條件，ARYBIGNUM = "九十九"; CHIBIGNUM = "玖拾玖"
-	 * @param appendCoin 最後是否附加 "元整" 字樣
-	 * @param showZeroWord 回傳字串裡是否含"零"字，true = "包含": false = "不包含"
+	 * @param isAppendCoin 最後是否附加 "元整" 字樣
+	 * @param isShowZeroWord 回傳字串裡是否含"零"字，true = "包含": false = "不包含"
 	 * @return 中文金額字串
 	 */
-	public static String toChineseStr(final BigDecimal num, final String format, final boolean appendCoin,
-			final boolean showZeroWord) throws NumberFormatException {
+	public static String toChineseStr(final BigDecimal num, final String format, final boolean isAppendCoin,
+			final boolean isShowZeroWord) throws NumberFormatException {
 		String[] wei_Str = null;
 		String[] nums_Str = null;
 
@@ -78,7 +78,7 @@ public final class ChineseNumberUtils {
 		// 若轉換字元為0的話, 直接回傳零元
 		if (num.compareTo(new BigDecimal("0")) == 0) {
 			sb.append(nums_Str[0]);
-			if (appendCoin) {
+			if (isAppendCoin) {
 				sb.append(wei_1[0]);
 			}
 			return sb.toString();
@@ -93,10 +93,10 @@ public final class ChineseNumberUtils {
 			float_str = num_str.substring(num_str.indexOf("."));
 		}
 		splitNum(int_str.toString(), nums);
-		changeIntStr(sb, nums, nums.size() - 1, showZeroWord, nums_Str, wei_Str);
+		changeIntStr(sb, nums, nums.size() - 1, isShowZeroWord, nums_Str, wei_Str);
 		if (float_str != null) {
 			if (float_str.equals("")) {
-				if (appendCoin) {
+				if (isAppendCoin) {
 					sb.append(wei_1[0]);
 				}
 			} else {
@@ -114,12 +114,12 @@ public final class ChineseNumberUtils {
 	 *
 	 * @param num 要轉換之數字
 	 * @param format 字型判斷條件，ARYBIGNUM = "九十九"; CHIBIGNUM = "玖拾玖"
-	 * @param appendCoin 最後是否附加 "元整" 字樣
-	 * @param showZeroWord 回傳字串裡是否含"零"字，true = "包含": false = "不包含"
+	 * @param isAppendCoin 最後是否附加 "元整" 字樣
+	 * @param isShowZeroWord 回傳字串裡是否含"零"字，true = "包含": false = "不包含"
 	 * @return 中文金額字串
 	 */
-	public static String toChineseStr(int num, String format, boolean appendCoin, boolean showZeroWord) {
-		return ChineseNumberUtils.toChineseStr(new BigDecimal(num), format, appendCoin, showZeroWord);
+	public static String toChineseStr(int num, String format, boolean isAppendCoin, boolean isShowZeroWord) {
+		return ChineseNumberUtils.toChineseStr(new BigDecimal(num), format, isAppendCoin, isShowZeroWord);
 	}
 
 	/**
@@ -127,12 +127,12 @@ public final class ChineseNumberUtils {
 	 *
 	 * @param num 要轉換之數字
 	 * @param format 字型判斷條件，ARYBIGNUM = "九十九"; CHIBIGNUM = "玖拾玖"
-	 * @param appendCoin 最後是否附加 "元整" 字樣
-	 * @param showZeroWord 回傳字串裡是否含"零"字，true = "包含": false = "不包含"
+	 * @param isAppendCoin 最後是否附加 "元整" 字樣
+	 * @param isShowZeroWord 回傳字串裡是否含"零"字，true = "包含": false = "不包含"
 	 * @return 中文金額字串
 	 */
-	public static String toChineseStr(Integer num, String format, boolean appendCoin, boolean showZeroWord) {
-		return ChineseNumberUtils.toChineseStr(num.intValue(), format, appendCoin, showZeroWord);
+	public static String toChineseStr(Integer num, String format, boolean isAppendCoin, boolean isShowZeroWord) {
+		return ChineseNumberUtils.toChineseStr(num.intValue(), format, isAppendCoin, isShowZeroWord);
 	}
 
 	/**
@@ -151,9 +151,9 @@ public final class ChineseNumberUtils {
 	 * @param sb_res 存放中文字串的結果
 	 * @param nums 存放分割好的字串列表
 	 * @param index 解析當前列表的下標
-	 * @param showZeroWord 回傳字串裡是否含"零"字，true = "包含": false = "不包含"
+	 * @param isShowZeroWord 回傳字串裡是否含"零"字，true = "包含": false = "不包含"
 	 */
-	private static void changeIntStr(StringBuffer sb_res, List<String> nums, int index, boolean showZeroWord,
+	private static void changeIntStr(StringBuffer sb_res, List<String> nums, int index, boolean isShowZeroWord,
 			String[] nums_Str, String[] wei_Str) {
 		if (index < 0) {
 			return;
@@ -162,11 +162,11 @@ public final class ChineseNumberUtils {
 		String temp = nums.get(index);
 		if (temp != null && !temp.equals("")) {
 			if (temp.length() == 4) {
-				subChange(0, 4, sb, sb_res, temp, index, nums, showZeroWord, nums_Str, wei_Str);
+				subChange(0, 4, sb, sb_res, temp, index, nums, isShowZeroWord, nums_Str, wei_Str);
 			}
 		}
 		index--;
-		changeIntStr(sb_res, nums, index, showZeroWord, nums_Str, wei_Str);
+		changeIntStr(sb_res, nums, index, isShowZeroWord, nums_Str, wei_Str);
 	}
 
 	/**
@@ -179,10 +179,10 @@ public final class ChineseNumberUtils {
 	 * @param temp 當前解析的數字字串
 	 * @param index 解析當前列表的下標
 	 * @param nums 解析的列表
-	 * @param showZeroWord 回傳字串裡是否含"零"字，true = "包含": false = "不包含"
+	 * @param isShowZeroWord 回傳字串裡是否含"零"字，true = "包含": false = "不包含"
 	 */
 	private static void subChange(int begin, int end, StringBuffer sb, StringBuffer sb_res, String temp, int index,
-			List<String> nums, boolean showZeroWord, String[] nums_Str, String[] wei_Str) {
+			List<String> nums, boolean isShowZeroWord, String[] nums_Str, String[] wei_Str) {
 
 		// 從字元起點到終點逐一解析成中文
 		for (int i = begin; i < end; i++) {
@@ -195,7 +195,7 @@ public final class ChineseNumberUtils {
 			}
 		}
 		// 去除字串中重複的零
-		String tt = sb.toString().replaceAll("零+", (showZeroWord ? "零" : ""));
+		String tt = sb.toString().replaceAll("零+", (isShowZeroWord ? "零" : ""));
 		sb = new StringBuffer(tt);
 
 		// 如果字串以零結尾，移除該零

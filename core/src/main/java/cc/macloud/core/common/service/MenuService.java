@@ -12,5 +12,12 @@ import cc.macloud.core.common.exception.CoreException;
  *
  */
 public interface MenuService extends DomainService<Menu> {
+	/**
+	 * 載入選單複本。
+	 *
+	 * @param menuKey 選單代碼
+	 * @return 複製後的選單；不存在時回傳 null
+	 * @throws CoreException 選單物件無法複製
+	 */
 	public Menu getClone(String menuKey) throws CoreException;
 }
