@@ -195,6 +195,9 @@ public final class AdminHelper {
 
 	public final static boolean hasRole(String roleKey, Role.Type type) {
 		User user = getUser();
+		if (user == null) {
+			return false;
+		}
 		for (Role r : user.getRoles()) {
 			if (KEY_ADM.equals(r.getCode())) {
 				return true;

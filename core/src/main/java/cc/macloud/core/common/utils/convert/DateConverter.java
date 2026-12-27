@@ -38,15 +38,10 @@ public class DateConverter implements Converter {
 
 	protected Object convertToDate(Class type, Object value) {
 		if (value instanceof String) {
-			try {
-				if (StringUtils.isEmpty(value.toString())) {
-					return null;
-				}
-
-				return DateUtils.convertStringToDate((String) value);
-			} catch (Exception pe) {
-				throw new ConversionException("Error converting String to Date");
+			if (StringUtils.isEmpty(value.toString())) {
+				return null;
 			}
+			return DateUtils.convertStringToDate((String) value);
 		}
 
 		throw new ConversionException("Could not convert " + value.getClass().getName() + " to " + type.getName());
@@ -55,11 +50,7 @@ public class DateConverter implements Converter {
 	protected Object convertToString(Class type, Object value) {
 
 		if (value instanceof Date) {
-			try {
-				return DateUtils.convertDateToString((Date) value);
-			} catch (Exception e) {
-				throw new ConversionException("Error converting Date to String");
-			}
+			return DateUtils.convertDateToString((Date) value);
 		}
 
 		return value.toString();

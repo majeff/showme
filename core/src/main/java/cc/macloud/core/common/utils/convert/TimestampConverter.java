@@ -4,8 +4,6 @@
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.utils.convert;
 
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import org.apache.commons.beanutils.ConversionException;
@@ -25,21 +23,14 @@ import cc.macloud.core.common.utils.StringUtils;
  */
 @SuppressWarnings("rawtypes")
 public class TimestampConverter extends DateConverter {
-	private static final DateFormat TS_FORMAT = new SimpleDateFormat(DateUtils.PATTERN_TIMESTAMP);
-
 	@Override
 	protected Object convertToDate(Class type, Object value) {
 
 		if (value instanceof String) {
-			try {
-				if (StringUtils.isEmpty(value.toString())) {
-					return null;
-				}
-
-				return DateUtils.convertStringToDate(DateUtils.PATTERN_TIMESTAMP, (String) value);
-			} catch (Exception pe) {
-				throw new ConversionException("Error converting String to Timestamp");
+			if (StringUtils.isEmpty(value.toString())) {
+				return null;
 			}
+			return DateUtils.convertStringToDate(DateUtils.PATTERN_TIMESTAMP, (String) value);
 		}
 
 		throw new ConversionException("Could not convert " + value.getClass().getName() + " to " + type.getName());
@@ -48,11 +39,7 @@ public class TimestampConverter extends DateConverter {
 	@Override
 	protected Object convertToString(Class type, Object value) {
 		if (value instanceof Date) {
-			try {
-				return TS_FORMAT.format(value);
-			} catch (Exception e) {
-				throw new ConversionException("Error converting Timestamp to String");
-			}
+			return DateUtils.convertDateToString(DateUtils.PATTERN_TIMESTAMP, (Date) value);
 		}
 
 		return value.toString();

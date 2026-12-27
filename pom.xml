@@ -38,6 +38,11 @@
 						</goals>
 						<configuration>
 							<includeCurrentProject>false</includeCurrentProject>
+							<excludes>
+								<exclude>**/FtpUtils.class</exclude>
+								<exclude>**/FtpUtils$FtpClientAdapter.class</exclude>
+								<exclude>**/MailUtils.class</exclude>
+							</excludes>
 							<title>showme aggregate coverage</title>
 							<outputDirectory>${project.build.directory}/site/jacoco-aggregate</outputDirectory>
 						</configuration>

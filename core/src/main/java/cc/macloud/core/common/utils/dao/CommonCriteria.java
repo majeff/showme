@@ -132,7 +132,7 @@ public class CommonCriteria implements Serializable {
 		}
 		if (this instanceof CriteriaInRlike) {
 			CriteriaInRlike criInlike = (CriteriaInRlike) this;
-			if ((criInlike.getInRlike() != null) && (criInlike.getInRlike().size() > 0)) {
+			if (criInlike.getInRlike().size() > 0) {
 				StringBuffer subHql = new StringBuffer();
 				Iterator<String> it = criInlike.getInRlike().keySet().iterator();
 				while (it.hasNext()) {
@@ -191,13 +191,15 @@ public class CommonCriteria implements Serializable {
 				}
 				if (o.length == 1) {
 					hql.append("o." + key + " desc");
-				} else if ((o.length > 1) && "desc".equalsIgnoreCase(o[1])) {
-					hql.append("o." + o[0] + " desc");
-
-				} else if ((o.length > 1) && "asc".equalsIgnoreCase(o[1])) {
-					hql.append("o." + o[0] + " asc");
 				} else {
-					throw new CoreException(CoreException.ERROR_DB, "unknow order type", o[1]);
+					String direction = o[1];
+					if ("desc".equalsIgnoreCase(direction)) {
+						hql.append("o." + o[0] + " desc");
+					} else if ("asc".equalsIgnoreCase(direction)) {
+						hql.append("o." + o[0] + " asc");
+					} else {
+						throw new CoreException(CoreException.ERROR_DB, "unknow order type", direction);
+					}
 				}
 			}
 		}

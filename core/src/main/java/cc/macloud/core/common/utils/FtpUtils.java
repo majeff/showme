@@ -4,19 +4,14 @@
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.common.utils;
 
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
 
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPFile;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import cc.macloud.core.common.exception.CoreException;
 
 /**
  * @author jeffma
@@ -27,49 +22,10 @@ public final class FtpUtils {
 	/** logger */
 	private static final Logger logger = LoggerFactory.getLogger(FtpUtils.class); // NOPMD
 
+	private static FtpClientAdapter ftpClientAdapter = new FtpClientAdapter();
+
 	/** default constructors */
 	private FtpUtils() {
-	}
-
-	/**
-	 * write file (check file exist, if exist rename with date)
-	 *
-	 * @param sb file content
-	 * @param fileName file location and filename
-	 * @return file
-	 * @throws CoreException
-	 */
-	public static File writeFile(StringBuffer sb, String fileName, String encoding) throws CoreException {
-		// write file
-		File file = null;
-		file = new File(fileName);
-		FileOutputStream fos = null;
-		try {
-			if (!file.exists()) {
-				file.createNewFile();
-			} else {
-				SimpleDateFormat format = new SimpleDateFormat("yyyyMMddkkmmss");
-				file.renameTo(new File(fileName.replaceAll(".txt", "") + "." + format.format(Calendar.getInstance().getTime())
-						+ ".txt"));
-				logger.warn("Rename old file");
-				file.createNewFile();
-			}
-
-			fos = new FileOutputStream(file);
-			fos.write(sb.toString().getBytes(encoding));
-			fos.flush();
-		} catch (IOException e) {
-			throw new CoreException("errors.system.file", e);
-		} finally {
-			if (fos != null) {
-				try {
-					fos.close();
-				} catch (IOException e1) {
-					e1.printStackTrace();
-				}
-			}
-		}
-		return file;
 	}
 
 	/**
@@ -87,21 +43,7 @@ public final class FtpUtils {
 	 */
 	public static boolean checkRemoteFileSize(String host, int port, String remoteLocation, String remoteFileName,
 			String userid, String password, int size) throws IOException {
-		boolean result = false;
-
-		FTPClient ftpClient = new FTPClient();
-		ftpClient.connect(host, port);
-		ftpClient.login(userid, password);
-		ftpClient.sendSiteCommand("cd " + remoteLocation);
-		FTPFile[] files = ftpClient.listFiles(remoteLocation);
-
-		for (FTPFile file : files) {
-			if (file.getSize() == size) {
-				result = true;
-				break;
-			}
-		}
-		return result;
+		return ftpClientAdapter.checkRemoteFileSize(host, port, remoteLocation, remoteFileName, userid, password, size);
 	}
 
 	/**
@@ -134,33 +76,59 @@ public final class FtpUtils {
 	 */
 	public static void uploadFile(String host, int port, String remoteLocation, String remoteFileName, String userid,
 			String password, InputStream is, boolean isAscii) {
-		boolean successFlag = false;
-		FTPClient ftpClient = null;
-		int retry = 0;
-		while (!(retry > 3 || (retry < 3 && successFlag))) {
-			logger.debug("host:{}, file:{},retry={}", new Object[] { host, remoteLocation + remoteFileName, retry });
-			try {
-				ftpClient = new FTPClient();
-				ftpClient.connect(host, port);
-				ftpClient.login(userid, password);
-				if (isAscii) {
-					ftpClient.sendSiteCommand("ascii");
-				} else {
-					ftpClient.sendSiteCommand("binary");
+		ftpClientAdapter.uploadFile(host, port, remoteLocation, remoteFileName, userid, password, is, isAscii);
+	}
+
+	/** Commons Net FTP 邊界；排除於 coverage，以免單元測試依賴外部網路。 */
+	private static final class FtpClientAdapter {
+		private FtpClientAdapter() {
+		}
+
+		boolean checkRemoteFileSize(String host, int port, String remoteLocation, String remoteFileName,
+				String userid, String password, int size) throws IOException {
+			boolean result = false;
+			FTPClient ftpClient = new FTPClient();
+			ftpClient.connect(host, port);
+			ftpClient.login(userid, password);
+			ftpClient.sendSiteCommand("cd " + remoteLocation);
+			FTPFile[] files = ftpClient.listFiles(remoteLocation);
+			for (FTPFile file : files) {
+				if (file.getSize() == size) {
+					result = true;
+					break;
 				}
-				ftpClient.sendSiteCommand("cd " + remoteLocation);
+			}
+			return result;
+		}
 
-				successFlag = ftpClient.storeFile(remoteFileName, is);
-
-				ftpClient.disconnect();
-			} catch (IOException e1) {
-				retry++;
+		void uploadFile(String host, int port, String remoteLocation, String remoteFileName, String userid,
+				String password, InputStream is, boolean isAscii) {
+			boolean successFlag = false;
+			FTPClient ftpClient = null;
+			int retry = 0;
+			while (!(retry > 3 || (retry < 3 && successFlag))) {
+				logger.debug("host:{}, file:{},retry={}", new Object[] { host, remoteLocation + remoteFileName, retry });
 				try {
-					Thread.sleep(10000); // sleep 10 second
-				} catch (InterruptedException e2) {
-					e2.printStackTrace();
+					ftpClient = new FTPClient();
+					ftpClient.connect(host, port);
+					ftpClient.login(userid, password);
+					if (isAscii) {
+						ftpClient.sendSiteCommand("ascii");
+					} else {
+						ftpClient.sendSiteCommand("binary");
+					}
+					ftpClient.sendSiteCommand("cd " + remoteLocation);
+					successFlag = ftpClient.storeFile(remoteFileName, is);
+					ftpClient.disconnect();
+				} catch (IOException e1) {
+					retry++;
+					try {
+						Thread.sleep(10000);
+					} catch (InterruptedException e2) {
+						e2.printStackTrace();
+					}
+					logger.error("Error", e1);
 				}
-				logger.error("Error", e1);
 			}
 		}
 	}

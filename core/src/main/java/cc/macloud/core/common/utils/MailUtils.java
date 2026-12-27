@@ -45,7 +45,7 @@ public final class MailUtils {
 		}
 
 		if (StringUtils.isNotEmpty(orgname)) {
-			name = MimeUtility.encodeText(orgname, "gb2312", "B");
+			name = MimeUtility.encodeText(orgname, "UTF-8", "B");
 			addr = new InternetAddress(email, name);
 		} else {
 			addr = new InternetAddress(email);

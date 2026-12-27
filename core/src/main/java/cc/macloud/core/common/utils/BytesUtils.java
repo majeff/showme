@@ -6,6 +6,7 @@ package cc.macloud.core.common.utils;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
@@ -48,14 +49,24 @@ public class BytesUtils {
 		return strBytes;
 	}
 
-	public static String md5Signature(String orgin) {
+	/**
+	 * 以 SHA-256 計算 UTF-8 字串摘要。
+	 *
+	 * @param origin 原始字串
+	 * @return 大寫十六進位摘要；輸入為 null 時回傳 null
+	 */
+	public static String hashSignature(String origin) {
+		return hashSignature(origin, "SHA-256");
+	}
+
+	private static String hashSignature(String origin, String algorithm) {
 		String result = null;
-		if (orgin != null) {
+		if (origin != null) {
 			try {
-				MessageDigest md = MessageDigest.getInstance("MD5");
-				result = bytesToHex(md.digest(orgin.getBytes("utf-8")));
-			} catch (Exception e) {
-				throw new java.lang.RuntimeException("sign error !");
+				MessageDigest digest = MessageDigest.getInstance(algorithm);
+				result = bytesToHex(digest.digest(origin.getBytes(StandardCharsets.UTF_8)));
+			} catch (java.security.NoSuchAlgorithmException e) {
+				throw new IllegalStateException("Digest algorithm unavailable: " + algorithm, e);
 			}
 		}
 		return result;

@@ -68,7 +68,8 @@ public class ImageUtils {
 		// graph.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
 		// graph.drawImage(oldImg, 0, 0, width, height, null);
 		// way2
-		AffineTransform xform = AffineTransform.getScaleInstance(width / oldImg.getWidth(), height / oldImg.getHeight());
+		AffineTransform xform = AffineTransform.getScaleInstance((double) width / oldImg.getWidth(),
+				(double) height / oldImg.getHeight());
 		graph.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
 		graph.drawImage(oldImg, xform, null);
 

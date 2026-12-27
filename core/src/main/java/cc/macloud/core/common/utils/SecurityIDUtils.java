@@ -9,7 +9,10 @@ import java.util.HashMap;
 /**
  *
  */
-public class SecurityIDUtils {
+public final class SecurityIDUtils {
+	private SecurityIDUtils() {
+	}
+
 	private static final int[] keyAry = { 1, 9, 8, 7, 6, 5, 4, 3, 2, 1 };
 
 	private static final HashMap<String, String> charMap = new HashMap<String, String>(); // NOPMD
@@ -53,26 +56,17 @@ public class SecurityIDUtils {
 		if (securityID == null || !securityID.matches("[A-Za-z][0-9]{9}")) {
 			return false;
 		}
-		try {
-			String firstCode = charMap.get(securityID.substring(0, 1).toUpperCase());
-			if (firstCode == null) {
-				return false; // 第一碼必須是英文字母
-			}
+		String firstCode = charMap.get(securityID.substring(0, 1).toUpperCase());
+		String values = firstCode + securityID.substring(1);
 
-			String values = firstCode + securityID.substring(1);
-
-			int checkSum = 0;
-			for (int index = 0; index < keyAry.length; index++) {
-				String ch = values.substring(index, index + 1);
-				checkSum += Integer.parseInt(ch) * keyAry[index];
-			}
-
-			String checkCode = String.valueOf(10 - (checkSum % 10));
-			checkCode = checkCode.substring(checkCode.length() - 1);
-
-			return (securityID.substring(9, 10).equals(checkCode));
-		} catch (NumberFormatException e) {
-			return false;
+		int checkSum = 0;
+		for (int index = 0; index < keyAry.length; index++) {
+			String ch = values.substring(index, index + 1);
+			checkSum += Integer.parseInt(ch) * keyAry[index];
 		}
+
+		String checkCode = String.valueOf(10 - (checkSum % 10));
+		checkCode = checkCode.substring(checkCode.length() - 1);
+		return securityID.substring(9, 10).equals(checkCode);
 	}
 }

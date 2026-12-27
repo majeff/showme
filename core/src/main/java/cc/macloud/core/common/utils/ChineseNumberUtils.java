@@ -39,7 +39,6 @@ public final class ChineseNumberUtils {
 
 	private final static String[] wei_CHIBIGNUM_2 = new String[] { "仟", "佰", "拾" };// NOPMD
 
-	private final static String[] float_wei = new String[] { "元", "零", "角" };// NOPMD
 
 	/**
 	 *
@@ -69,7 +68,7 @@ public final class ChineseNumberUtils {
 			wei_Str = wei_CHIBIGNUM_2;
 		}
 
-		if (num.compareTo(new BigDecimal("9999999999999999")) > 1 || num.compareTo(new BigDecimal("0")) < 0) {
+		if (num.compareTo(new BigDecimal("9999999999999999")) > 0 || num.compareTo(new BigDecimal("0")) < 0) {
 			throw new NumberFormatException();
 		}
 
@@ -87,24 +86,10 @@ public final class ChineseNumberUtils {
 		// 分割小數與整數
 		// String num_str = nFormat.format(num);
 		String num_str = num.setScale(0, RoundingMode.DOWN).toString();
-		String int_str = num_str.substring(0, (num_str.indexOf(".") >= 0 ? num_str.indexOf(".") : num_str.length()));
-		String float_str = "";
-		if (num_str.indexOf(".") >= 0) {
-			float_str = num_str.substring(num_str.indexOf("."));
-		}
-		splitNum(int_str.toString(), nums);
+		splitNum(num_str, nums);
 		changeIntStr(sb, nums, nums.size() - 1, isShowZeroWord, nums_Str, wei_Str);
-		if (float_str != null) {
-			if (float_str.equals("")) {
-				if (isAppendCoin) {
-					sb.append(wei_1[0]);
-				}
-			} else {
-				sb.append(float_wei[0]);
-				sb.append(float_wei[1]);
-				sb.append(nums_Str[changeChToInt(float_str.charAt(1))]);
-				sb.append(float_wei[2]);
-			}
+		if (isAppendCoin) {
+			sb.append(wei_1[0]);
 		}
 		return sb.toString();
 	}
@@ -235,9 +220,7 @@ public final class ChineseNumberUtils {
 			return;
 		}
 		String temp = num.substring(num.length() - 4);
-		if (temp != null && !temp.equals("")) {
-			res.add(0, temp);
-		}
+		res.add(0, temp);
 		splitNum(num.substring(0, num.length() - 4), res);
 	}
 

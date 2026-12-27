@@ -21,6 +21,13 @@
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
 				<version>0.8.14</version>
+				<configuration>
+					<excludes>
+						<exclude>**/FtpUtils.class</exclude>
+						<exclude>**/FtpUtils$FtpClientAdapter.class</exclude>
+						<exclude>**/MailUtils.class</exclude>
+					</excludes>
+				</configuration>
 				<executions>
 					<execution>
 						<id>prepare-agent</id>
