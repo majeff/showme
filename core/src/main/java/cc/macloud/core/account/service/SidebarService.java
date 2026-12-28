@@ -18,6 +18,11 @@ import cc.macloud.core.common.service.DomainService;
  */
 public interface SidebarService extends DomainService<Sidebar> {
 
+	public static final String SYSTEM_ROOT = "Y000";
+	public static final String COMPANY_ANNOUNCEMENT = "Y100";
+	public static final String ACCOUNT_MANAGEMENT = "Y200";
+	public static final String LOGOUT = "Z000";
+
 	/**
 	 * 建立 user 的 sidebar HTML 資料
 	 *

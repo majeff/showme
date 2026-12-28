@@ -17,9 +17,9 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapKeyColumn;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -77,7 +77,7 @@ public class Role extends BaseEntity {
 	@Enumerated(EnumType.STRING)
 	@Column(name = "ROLE_TYPE", length = 20, updatable = false, nullable = false)
 	private Type type = Type.OTHER;
-	@OneToMany(cascade = { CascadeType.ALL }, fetch = FetchType.EAGER)
+	@ManyToMany(cascade = { CascadeType.MERGE, CascadeType.REFRESH }, fetch = FetchType.EAGER)
 	@MapKeyColumn(name = "MAP_KEY", length = 30, nullable = false)
 	@JoinTable(name = "CORE_ACC_ROLE_PERMISSION", joinColumns = @JoinColumn(name = "ROLE_KEY"), inverseJoinColumns = @JoinColumn(name = "PERMISSION_KEY"))
 	private Map<String, Permission> permissions;

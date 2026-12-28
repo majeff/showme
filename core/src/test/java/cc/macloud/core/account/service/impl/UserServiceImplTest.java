@@ -25,6 +25,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.support.TransactionOperations;
 
 import cc.macloud.core.account.dao.UserDao;
 import cc.macloud.core.account.entity.Group;
@@ -33,6 +34,8 @@ import cc.macloud.core.account.entity.Role;
 import cc.macloud.core.account.entity.User;
 import cc.macloud.core.account.service.GroupService;
 import cc.macloud.core.account.service.PermissionService;
+import cc.macloud.core.account.service.RoleService;
+import cc.macloud.core.account.service.UserService;
 import cc.macloud.core.common.exception.CoreException;
 import cc.macloud.core.common.service.TemplateService;
 import cc.macloud.core.common.utils.dao.CommonCriteria;
@@ -46,6 +49,7 @@ public class UserServiceImplTest {
 	private PasswordEncoder passwordEncoder;
 	private GroupService groupService;
 	private PermissionService permissionService;
+	private RoleService roleService;
 	private TemplateService templateService;
 	private MailService mailService;
 
@@ -56,6 +60,7 @@ public class UserServiceImplTest {
 		passwordEncoder = mock(PasswordEncoder.class);
 		groupService = mock(GroupService.class);
 		permissionService = mock(PermissionService.class);
+		roleService = mock(RoleService.class);
 		templateService = mock(TemplateService.class);
 		mailService = mock(MailService.class);
 		service.setDao(dao);
@@ -64,6 +69,47 @@ public class UserServiceImplTest {
 		service.setTemplateService(templateService);
 		service.setMailService(mailService);
 		setField(service, "permissionService", permissionService);
+		setField(service, "roleService", roleService);
+		TransactionOperations transactions = mock(TransactionOperations.class);
+		org.mockito.Mockito.doAnswer(invocation -> {
+			java.util.function.Consumer<org.springframework.transaction.TransactionStatus> action = invocation.getArgument(0);
+			action.accept(null);
+			return null;
+		}).when(transactions).executeWithoutResult(any());
+		service.setTransactionOperations(transactions);
+	}
+
+	@Test
+	public void createsRandomTwelveCharacterAdminDuringInitialization() throws Exception {
+		Group group = group("system");
+		Role role = new Role(PermissionService.ADMIN_KEY, "系統管理員", Role.Type.SYSTEM);
+		when(dao.get(UserService.ADMIN_LOGIN)).thenReturn(null);
+		when(groupService.get(GroupService.SYSTEM_GROUP)).thenReturn(group);
+		when(roleService.get(PermissionService.ADMIN_KEY, Role.Type.SYSTEM)).thenReturn(role);
+		when(passwordEncoder.encode(any())).thenReturn("encoded-admin");
+		when(dao.saveOrUpdate(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+		service.afterPropertiesSet();
+
+		org.mockito.ArgumentCaptor<User> saved = org.mockito.ArgumentCaptor.forClass(User.class);
+		verify(dao).saveOrUpdate(saved.capture());
+		assertEquals(UserService.ADMIN_LOGIN, saved.getValue().getLoginId());
+		assertTrue(saved.getValue().isNeedChangePassword());
+		assertSame(role, saved.getValue().getRoles().stream()
+				.filter(value -> value.getType() == Role.Type.SYSTEM).findFirst().orElse(null));
+		org.mockito.ArgumentCaptor<String> rawPassword = org.mockito.ArgumentCaptor.forClass(String.class);
+		verify(passwordEncoder).encode(rawPassword.capture());
+		assertEquals(UserService.ADMIN_PASSWORD_LENGTH, rawPassword.getValue().length());
+	}
+
+	@Test
+	public void keepsExistingAdminDuringInitialization() throws Exception {
+		when(dao.get(UserService.ADMIN_LOGIN)).thenReturn(new User(UserService.ADMIN_LOGIN));
+
+		service.afterPropertiesSet();
+
+		verify(dao, never()).saveOrUpdate(any());
+		verify(passwordEncoder, never()).encode(any());
 	}
 
 	@Test

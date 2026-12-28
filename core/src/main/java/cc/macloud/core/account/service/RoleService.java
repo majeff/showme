@@ -10,6 +10,8 @@ import cc.macloud.core.common.service.DomainService;
 
 public interface RoleService extends DomainService<Role> {
 
+	public static final String SYSTEM_ADMIN = "SYSTEM_ADM";
+
 	/**
 	 * 依角色代碼與型別取得角色。
 	 *

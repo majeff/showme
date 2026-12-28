@@ -6,21 +6,22 @@ package cc.macloud.core.account.service.impl;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
+import java.security.SecureRandom;
 import java.util.Set;
 
 import org.hibernate.Hibernate;
+import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.RecoverableDataAccessException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 
 import cc.macloud.core.account.dao.UserDao;
 import cc.macloud.core.account.entity.Group;
@@ -45,7 +46,7 @@ import cc.macloud.core.message.service.MailService;
 /**
  * @author jeffma
  */
-public class UserServiceImpl extends DomainServiceImpl<User> implements UserService {
+public class UserServiceImpl extends DomainServiceImpl<User> implements UserService, InitializingBean {
 
 	public final static int PASSWORD_LENGTH = 8;
 
@@ -67,6 +68,7 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 	@Autowired
 	private PermissionService permissionService;
 	private UserDao dao;
+	private TransactionOperations transactionOperations;
 
 	private String charSet = "23456789abcdefghijkmnpqrstuvwxyzABCDEFGHIJKMNPQRSTUVWXYZ";
 	/**
@@ -138,6 +140,13 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 	 */
 	public void setPasswordEncoder(PasswordEncoder passwordEncoder) {
 		this.passwordEncoder = passwordEncoder;
+	}
+
+	/**
+	 * @param transactionOperations 設定初始化使用的交易操作
+	 */
+	public void setTransactionOperations(TransactionOperations transactionOperations) {
+		this.transactionOperations = transactionOperations;
 	}
 
 	/**
@@ -355,16 +364,41 @@ public class UserServiceImpl extends DomainServiceImpl<User> implements UserServ
 	}
 
 	public String getRandPassword() {
-		StringBuffer sb = new StringBuffer(PASSWORD_LENGTH);
-		Random rand = new Random(Calendar.getInstance().getTimeInMillis());
-		String clone = String.valueOf(charSet);
-		for (int i = 0; i < PASSWORD_LENGTH; i++) {
-			int j = rand.nextInt() % clone.length();
-			j = j < 0 ? -j : j;
-			sb.append(clone.charAt(j));
-			StringUtils.remove(clone, clone.charAt(j));
+		return getRandPassword(PASSWORD_LENGTH);
+	}
+
+	private String getRandPassword(int length) {
+		StringBuilder sb = new StringBuilder(length);
+		SecureRandom random = new SecureRandom();
+		for (int i = 0; i < length; i++) {
+			sb.append(charSet.charAt(random.nextInt(charSet.length())));
 		}
 		return sb.toString();
+	}
+
+	/**
+	 * 初始化系統管理員，首次建立時輸出一次性初始密碼。
+	 */
+	@Override
+	public void afterPropertiesSet() throws Exception {
+		transactionOperations.executeWithoutResult(status -> {
+			if (getDao().get(UserService.ADMIN_LOGIN) != null) {
+				return;
+			}
+			Group group = groupService.get(GroupService.SYSTEM_GROUP);
+			Role adminRole = roleService.get(PermissionService.ADMIN_KEY, Role.Type.SYSTEM);
+			String password = getRandPassword(UserService.ADMIN_PASSWORD_LENGTH);
+			User admin = new User(UserService.ADMIN_LOGIN);
+			admin.setNameNative("系統管理員");
+			admin.setGroup(group);
+			admin.getRoles().add(group.getRole());
+			admin.getRoles().add(adminRole);
+			admin.setPassword(passwordEncoder.encode(password));
+			admin.setNeedChangePassword(true);
+			resetPermissions(admin);
+			getDao().saveOrUpdate(admin);
+			logger.warn("已建立系統管理員：admin；初始密碼僅顯示一次：{}；首次登入後請立即變更。", password);
+		});
 	}
 
 	/*

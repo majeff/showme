@@ -16,9 +16,11 @@ import java.util.Map;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 
 import cc.macloud.core.account.entity.Sidebar;
 import cc.macloud.core.account.entity.User;
+import cc.macloud.core.account.service.PermissionService;
 import cc.macloud.core.account.service.SidebarService;
 import cc.macloud.core.account.utils.AdminHelper;
 import cc.macloud.core.common.exception.CoreException;
@@ -41,6 +43,7 @@ public class SidebarServiceImpl extends DomainServiceImpl<Sidebar> implements Si
 	private String checkDate = "99999";
 	private List<Sidebar> activeSidebars = new ArrayList<Sidebar>();
 	private String staticHtmlFolder = "/static/private";
+	private TransactionOperations transactionOperations;
 
 	/**
 	 * @param staticHtmlFolder
@@ -48,6 +51,13 @@ public class SidebarServiceImpl extends DomainServiceImpl<Sidebar> implements Si
 	 */
 	public void setStaticHtmlFolder(String staticHtmlFolder) {
 		this.staticHtmlFolder = staticHtmlFolder;
+	}
+
+	/**
+	 * @param transactionOperations 設定初始化使用的交易操作
+	 */
+	public void setTransactionOperations(TransactionOperations transactionOperations) {
+		this.transactionOperations = transactionOperations;
 	}
 
 	private Date lastModify = new Date(100l);
@@ -64,7 +74,29 @@ public class SidebarServiceImpl extends DomainServiceImpl<Sidebar> implements Si
 	 * @see org.springframework.beans.factory.InitializingBean#afterPropertiesSet()
 	 */
 	public void afterPropertiesSet() throws Exception {
+		transactionOperations.executeWithoutResult(status -> seedDefaults());
+		checkDate = "99999";
 		checkLastModify();
+	}
+
+	private void seedDefaults() {
+		if (getDao().get(SidebarService.SYSTEM_ROOT) == null) {
+			Sidebar root = new Sidebar(SidebarService.SYSTEM_ROOT, "系統管理", "/");
+			root.getPermissions().add(PermissionService.LOGIN_NAME);
+			Sidebar announcement = new Sidebar(SidebarService.COMPANY_ANNOUNCEMENT, "公告管理",
+					"/content/content/list/COMP_ANNOUNCE.do");
+			announcement.setPattern("/content/content/");
+			root.addChild(announcement);
+			Sidebar account = new Sidebar(SidebarService.ACCOUNT_MANAGEMENT, "帳號管理", "/account/user/list.do");
+			account.setPattern("/account/");
+			root.addChild(account);
+			getDao().saveOrUpdate(root);
+		}
+		if (getDao().get(SidebarService.LOGOUT) == null) {
+			Sidebar logout = new Sidebar(SidebarService.LOGOUT, "登出", "/j_spring_security_logout");
+			logout.getPermissions().add(PermissionService.LOGIN_NAME);
+			getDao().saveOrUpdate(logout);
+		}
 	}
 
 	/**

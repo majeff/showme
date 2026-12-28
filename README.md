@@ -203,6 +203,7 @@ public Content findContent(String contentId) {
 ### 設定與橫切關注點
 
 - Spring MVC、應用程式、資料來源與 Spring Security 設定集中於 `cms/WebContent/WEB-INF` 下的設定檔；環境差異透過外部化設定管理，不將機密值提交至版本庫。正式資料庫帳號與密碼必須由部署環境提供或覆寫，版控內只保留空值與註解。
+- 系統首次啟動時，缺少 `SYSTEM_USER`、`SYSTEM_ADM`、系統群組、系統管理角色、基本 Sidebar、`PUBLISH_DIRECT` 工作流程與 `COMP_ANNOUNCE` 樣板時會自動初始化；既有資料不覆蓋。預設 `admin` 帳號不存在時會產生 12 碼隨機密碼，僅於建立當次輸出至 log，且首次登入必須變更密碼；部署人員須取得並安全保管該值。測試用 group、user、menu 等資料不屬於 production defaults。
 - 認證與授權由 Spring Security 及專案既有權限模型共同處理；新增或調整端點時，需檢查匿名存取、角色／功能權限與 CSRF 行為。
 - 會改變伺服器狀態的操作使用適當的非安全 HTTP 方法，並維持伺服器端授權與輸入驗證；不能只依賴頁面是否顯示操作按鈕。
 - 共用日誌、錯誤處理、快取及郵件等能力依現有共用服務抽象使用；避免在 Web 層重複建立平行實作。

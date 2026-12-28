@@ -8,6 +8,9 @@
 		http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context-4.3.xsd
 		http://www.springframework.org/schema/tx https://www.springframework.org/schema/tx/spring-tx-4.3.xsd">
 
+	<bean id="coreTransactionTemplate" class="org.springframework.transaction.support.TransactionTemplate">
+		<constructor-arg ref="transactionManager"/>
+	</bean>
 	<!-- account -->
 	<bean id="permissionDao" class="cc.macloud.core.common.dao.impl.JpaObjectDaoImpl">
 		<constructor-arg value="cc.macloud.core.account.entity.Permission"/>
@@ -15,20 +18,25 @@
 	</bean>
 	<bean id="permissionService" class="cc.macloud.core.account.service.impl.PermissionServiceImpl">
 		<property name="dao" ref="permissionDao"/>
+		<property name="transactionOperations" ref="coreTransactionTemplate"/>
 	</bean>
 	<bean id="roleDao" class="cc.macloud.core.common.dao.impl.JpaObjectDaoImpl">
 		<constructor-arg value="cc.macloud.core.account.entity.Role"/>
 		<property name="entityManagerFactory" ref="entityManagerFactory"/>
 	</bean>
-	<bean id="roleService" class="cc.macloud.core.account.service.impl.RoleServiceImpl">
+	<bean id="roleService" class="cc.macloud.core.account.service.impl.RoleServiceImpl" depends-on="permissionService">
 		<property name="dao" ref="roleDao"/>
+		<property name="permissionService" ref="permissionService"/>
+		<property name="transactionOperations" ref="coreTransactionTemplate"/>
 	</bean>
 	<bean id="groupDao" class="cc.macloud.core.common.dao.impl.JpaObjectDaoImpl">
 		<constructor-arg value="cc.macloud.core.account.entity.Group"/>
 		<property name="entityManagerFactory" ref="entityManagerFactory"/>
 	</bean>
-	<bean id="groupService" class="cc.macloud.core.account.service.impl.GroupServiceImpl">
+	<bean id="groupService" class="cc.macloud.core.account.service.impl.GroupServiceImpl" depends-on="permissionService">
 		<property name="dao" ref="groupDao"/>
+		<property name="permissionService" ref="permissionService"/>
+		<property name="transactionOperations" ref="coreTransactionTemplate"/>
 	</bean>
 	<bean id="sidebarDao" class="cc.macloud.core.common.dao.impl.JpaObjectDaoImpl">
 		<constructor-arg value="cc.macloud.core.account.entity.Sidebar"/>
@@ -36,13 +44,15 @@
 	</bean>
 	<bean id="sidebarService" class="cc.macloud.core.account.service.impl.SidebarServiceImpl">
 		<property name="dao" ref="sidebarDao"/>
+		<property name="transactionOperations" ref="coreTransactionTemplate"/>
 	</bean>
 	<bean id="passwordEncoder" class="org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder"/>
 	<bean id="userDao" class="cc.macloud.core.account.dao.impl.UserDaoImpl">
 		<property name="entityManagerFactory" ref="entityManagerFactory"/>
 	</bean>
-	<bean id="userService" class="cc.macloud.core.account.service.impl.UserServiceImpl">
+	<bean id="userService" class="cc.macloud.core.account.service.impl.UserServiceImpl" depends-on="groupService,roleService">
 		<property name="dao" ref="userDao"/>
+		<property name="transactionOperations" ref="coreTransactionTemplate"/>
 	</bean>
 	<!-- event -->
 	<bean id="batchEventDao" class="cc.macloud.core.common.dao.impl.JpaObjectDaoImpl">

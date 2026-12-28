@@ -12,6 +12,7 @@ import static org.junit.Assert.assertTrue;
 
 import java.io.Serializable;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import org.junit.BeforeClass;
@@ -60,23 +61,9 @@ public class CoreServiceTest extends SpringCommonTest {
 	}
 
 	private static void seedCoreData() {
-		PermissionService permissionService = ctx.getBean(PermissionService.class);
-		Permission permission = permissionService.get("USER", Permission.Type.SYSTEM);
-		if (permission == null) {
-			permission = permissionService.save(new Permission("USER", "可登入會員", Permission.Type.SYSTEM));
-		}
-
-		GroupService groupService = ctx.getBean(GroupService.class);
-		Group group = groupService.get("A-00-000-000");
-		if (group == null) {
-			group = new Group("A-00-000-000", "系統");
-			group.getRole().addPermission(permission);
-			groupService.save(group);
-		}
-
 		UserService userService = ctx.getBean(UserService.class);
 		if (userService.get("h2-fixture") == null) {
-			userService.createUser(new User("h2-fixture"), "12345678", "A-00-000-000", false);
+			userService.createUser(new User("h2-fixture"), "12345678", GroupService.SYSTEM_GROUP, false);
 		}
 
 		MenuService menuService = ctx.getBean(MenuService.class);
@@ -259,8 +246,10 @@ public class CoreServiceTest extends SpringCommonTest {
 
 	@Test
 	public void testCUser() {
-		assertNotNull(ctx.getBean(PermissionService.class).get("USER", Permission.Type.SYSTEM));
-		assertNotNull(ctx.getBean(GroupService.class).get("A-00-000-000"));
+		assertNotNull(ctx.getBean(PermissionService.class).get(PermissionService.LOGIN_KEY, Permission.Type.SYSTEM));
+		assertNotNull(ctx.getBean(GroupService.class).get(GroupService.SYSTEM_GROUP));
+		assertNotNull(ctx.getBean(RoleService.class).get(PermissionService.ADMIN_KEY, Role.Type.SYSTEM));
+		assertNotNull(ctx.getBean(UserService.class).get(UserService.ADMIN_LOGIN));
 		assertNotNull(ctx.getBean(UserService.class).get("h2-fixture"));
 		assertNotNull(ctx.getBean(MenuService.class).get("H2_FIXTURE"));
 	}
@@ -297,29 +286,14 @@ public class CoreServiceTest extends SpringCommonTest {
 	@Test
 	public void testCRUDSidebar() {
 		SidebarService service = ctx.getBean(SidebarService.class);
-		Sidebar obj = service.get("0000");
-		// if (obj != null) {
-		// obj = new Sidebar("0000", "測試", "/");
-		// obj.getPermissions().add("SYSTEM_USR");
-		// service.save(obj);
-		// }
-		obj = service.get("Y000");
-		if (obj == null) {
-			obj = new Sidebar("Y000", "系統管理", "/");
-			obj.getPermissions().add("SYSTEM_USR");
-			Sidebar child = null;
-			child = new Sidebar("Y100", "公告管理", "/content/content/list/COMP_ANNOUNCE.do");
-			obj.addChild(child);
-			child = new Sidebar("Y200", "帳號管理", "/account/user/list.do");
-			obj.addChild(child);
-			service.save(obj);
-		}
-		obj = service.get("Z000");
-		if (obj != null) {
-			obj = new Sidebar("Z000", "登出", "/j_spring_security_logout");
-			obj.getPermissions().add("SYSTEM_USR");
-			service.save(obj);
-		}
+		Sidebar system = service.get(SidebarService.SYSTEM_ROOT);
+		assertNotNull(system);
+		assertTrue(system.getPermissions().contains(PermissionService.LOGIN_NAME));
+		assertEquals(List.of(SidebarService.COMPANY_ANNOUNCEMENT, SidebarService.ACCOUNT_MANAGEMENT),
+				system.getChildCode());
+		Sidebar logout = service.get(SidebarService.LOGOUT);
+		assertNotNull(logout);
+		assertTrue(logout.getPermissions().contains(PermissionService.LOGIN_NAME));
 	}
 
 	@Test

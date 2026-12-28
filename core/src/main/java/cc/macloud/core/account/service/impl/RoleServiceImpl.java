@@ -4,10 +4,15 @@
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 package cc.macloud.core.account.service.impl;
 
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 
+import cc.macloud.core.account.entity.Permission;
 import cc.macloud.core.account.entity.Role;
 import cc.macloud.core.account.entity.Role.Type;
+import cc.macloud.core.account.service.PermissionService;
 import cc.macloud.core.account.service.RoleService;
 import cc.macloud.core.common.exception.CoreException;
 import cc.macloud.core.common.service.impl.DomainServiceImpl;
@@ -16,12 +21,45 @@ import cc.macloud.core.common.service.impl.DomainServiceImpl;
  * @author jeffma
  *
  */
-public class RoleServiceImpl extends DomainServiceImpl<Role> implements RoleService {
+public class RoleServiceImpl extends DomainServiceImpl<Role> implements RoleService, InitializingBean {
+
+	@Autowired
+	private PermissionService permissionService;
+	private TransactionOperations transactionOperations;
 
 	/** default constructors */
 	public RoleServiceImpl() {
 		super();
 		setDefaultSort(new String[] { "type asc", "key asc" });
+	}
+
+	/**
+	 * @param permissionService 設定權限服務
+	 */
+	public void setPermissionService(PermissionService permissionService) {
+		this.permissionService = permissionService;
+	}
+
+	/**
+	 * @param transactionOperations 設定初始化使用的交易操作
+	 */
+	public void setTransactionOperations(TransactionOperations transactionOperations) {
+		this.transactionOperations = transactionOperations;
+	}
+
+	/**
+	 * 初始化系統管理員角色。
+	 */
+	@Override
+	public void afterPropertiesSet() throws Exception {
+		transactionOperations.executeWithoutResult(status -> {
+			if (getDao().get(RoleService.SYSTEM_ADMIN) == null) {
+				Role role = new Role("ADM", "系統管理員", Role.Type.SYSTEM);
+				role.addPermission(permissionService.get("USER", Permission.Type.SYSTEM));
+				role.addPermission(permissionService.get("ADM", Permission.Type.SYSTEM));
+				getDao().saveOrUpdate(role);
+			}
+		});
 	}
 
 	/*

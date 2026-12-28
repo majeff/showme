@@ -7,9 +7,11 @@ package cc.macloud.core.account.service.impl;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -26,9 +28,12 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.transaction.support.TransactionOperations;
 
 import cc.macloud.core.account.entity.Sidebar;
 import cc.macloud.core.account.entity.User;
+import cc.macloud.core.account.service.PermissionService;
+import cc.macloud.core.account.service.SidebarService;
 import cc.macloud.core.common.dao.ObjectDao;
 import cc.macloud.core.common.service.TemplateService;
 
@@ -53,6 +58,42 @@ public class SidebarServiceImplTest {
 		setField(service, "activeSidebars", new java.util.ArrayList<Sidebar>());
 		setField(service, "lastModify", new Date(100));
 		service.setStaticHtmlFolder(temporaryFolder.getRoot().getAbsolutePath());
+		TransactionOperations transactions = mock(TransactionOperations.class);
+		org.mockito.Mockito.doAnswer(invocation -> {
+			java.util.function.Consumer<org.springframework.transaction.TransactionStatus> action = invocation.getArgument(0);
+			action.accept(null);
+			return null;
+		}).when(transactions).executeWithoutResult(any());
+		service.setTransactionOperations(transactions);
+	}
+
+	@Test
+	public void createsDefaultSidebarsDuringInitialization() throws Exception {
+		when(dao.get(SidebarService.SYSTEM_ROOT)).thenReturn(null);
+		when(dao.get(SidebarService.LOGOUT)).thenReturn(null);
+		when(dao.getListPageable(any(), any(), eq(0), eq(-1))).thenReturn(Collections.emptyList());
+		when(dao.saveOrUpdate(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+		service.afterPropertiesSet();
+
+		verify(dao, times(2)).saveOrUpdate(any());
+		org.mockito.ArgumentCaptor<Sidebar> saved = org.mockito.ArgumentCaptor.forClass(Sidebar.class);
+		verify(dao, times(2)).saveOrUpdate(saved.capture());
+		Sidebar root = saved.getAllValues().get(0);
+		assertEquals(java.util.List.of(SidebarService.COMPANY_ANNOUNCEMENT, SidebarService.ACCOUNT_MANAGEMENT),
+				root.getChildCode());
+		assertTrue(root.getPermissions().contains(PermissionService.LOGIN_NAME));
+	}
+
+	@Test
+	public void keepsExistingDefaultSidebarsDuringInitialization() throws Exception {
+		when(dao.get(SidebarService.SYSTEM_ROOT)).thenReturn(new Sidebar(SidebarService.SYSTEM_ROOT, "existing", "/"));
+		when(dao.get(SidebarService.LOGOUT)).thenReturn(new Sidebar(SidebarService.LOGOUT, "existing", "/logout"));
+		when(dao.getListPageable(any(), any(), eq(0), eq(-1))).thenReturn(Collections.emptyList());
+
+		service.afterPropertiesSet();
+
+		verify(dao, never()).saveOrUpdate(any());
 	}
 
 	@Test

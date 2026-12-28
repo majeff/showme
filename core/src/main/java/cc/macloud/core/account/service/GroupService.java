@@ -12,4 +12,5 @@ import cc.macloud.core.common.service.DomainService;
  */
 public interface GroupService extends DomainService<Group> {
 
+	public static final String SYSTEM_GROUP = "A-00-000-000";
 }

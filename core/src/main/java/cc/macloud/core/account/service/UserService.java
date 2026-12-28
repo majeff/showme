@@ -20,6 +20,9 @@ import cc.macloud.core.common.utils.dao.CommonCriteria;
  */
 public interface UserService extends DomainService<User>, UserDetailsService {
 
+	public static final String ADMIN_LOGIN = "admin";
+	public static final int ADMIN_PASSWORD_LENGTH = 12;
+
 	/**
 	 * 儲存使用者並重新計算權限。
 	 *

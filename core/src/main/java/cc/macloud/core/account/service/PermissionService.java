@@ -13,6 +13,11 @@ import cc.macloud.core.common.service.DomainService;
  */
 public interface PermissionService extends DomainService<Permission> {
 
+	public static final String LOGIN_KEY = "USER";
+	public static final String ADMIN_KEY = "ADM";
+	public static final String LOGIN_NAME = Permission.Type.SYSTEM.name() + "_" + LOGIN_KEY;
+	public static final String ADMIN_NAME = Permission.Type.SYSTEM.name() + "_" + ADMIN_KEY;
+
 	/**
 	 * 刪除權限；系統保留型別不可刪除。
 	 *

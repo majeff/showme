@@ -16,6 +16,7 @@ import cc.macloud.core.account.entity.Permission;
 import cc.macloud.core.account.entity.Role;
 import cc.macloud.core.account.entity.User;
 import cc.macloud.core.account.entity.UserPermission;
+import cc.macloud.core.account.service.PermissionService;
 import cc.macloud.core.common.entity.MemberDetails;
 import cc.macloud.core.common.entity.UserDetails;
 import cc.macloud.core.common.utils.StringUtils;
@@ -25,7 +26,7 @@ import cc.macloud.core.common.utils.StringUtils;
  */
 public final class AdminHelper {
 
-	private static final String KEY_ADM = "SYSTEM_ADM";
+	private static final String KEY_ADM = PermissionService.ADMIN_NAME;
 	private static AdminHelper instance = new AdminHelper();
 
 	/**
