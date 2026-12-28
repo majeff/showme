@@ -1,5 +1,7 @@
 package cc.macloud.cms.workflow.service.impl;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -14,9 +16,11 @@ import java.util.Map;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.springframework.transaction.support.TransactionOperations;
 
 import cc.macloud.cms.workflow.entity.FlowNode;
 import cc.macloud.cms.workflow.entity.Workflow;
+import cc.macloud.cms.workflow.service.WorkflowService;
 import cc.macloud.core.common.dao.ObjectDao;
 import cc.macloud.core.common.exception.CoreException;
 
@@ -34,6 +38,41 @@ public class WorkflowServiceImplTest {
 		flowNodeDao = mock(ObjectDao.class);
 		service.setDao(workflowDao);
 		service.setFlowNodeDao(flowNodeDao);
+		TransactionOperations transactions = mock(TransactionOperations.class);
+		org.mockito.Mockito.doAnswer(invocation -> {
+			java.util.function.Consumer<org.springframework.transaction.TransactionStatus> action = invocation.getArgument(0);
+			action.accept(null);
+			return null;
+		}).when(transactions).executeWithoutResult(any());
+		service.setTransactionOperations(transactions);
+	}
+
+	@Test
+	public void createsDefaultPublishDirectWorkflowDuringInitialization() throws Exception {
+		when(workflowDao.get(WorkflowService.PUBLISH_DIRECT)).thenReturn(null);
+		when(workflowDao.saveOrUpdate(any())).thenAnswer(invocation -> invocation.getArgument(0));
+		when(flowNodeDao.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+		service.afterPropertiesSet();
+
+		org.mockito.ArgumentCaptor<Workflow> saved = org.mockito.ArgumentCaptor.forClass(Workflow.class);
+		verify(workflowDao, org.mockito.Mockito.times(2)).saveOrUpdate(saved.capture());
+		Workflow workflow = saved.getAllValues().get(1);
+		assertEquals(WorkflowService.PUBLISH_DIRECT, workflow.getCode());
+		assertNotNull(workflow.getStartNode());
+		assertEquals("0", workflow.getStartNode().getStatus());
+		assertEquals("publish", workflow.getStartNode().getActions().get(0).getCode());
+		assertEquals("9", workflow.getStartNode().getActions().get(0).getActionNode().getStatus());
+	}
+
+	@Test
+	public void keepsExistingPublishDirectWorkflowDuringInitialization() throws Exception {
+		when(workflowDao.get(WorkflowService.PUBLISH_DIRECT)).thenReturn(mock(Workflow.class));
+
+		service.afterPropertiesSet();
+
+		verify(workflowDao, never()).saveOrUpdate(any());
+		verify(flowNodeDao, never()).save(any());
 	}
 
 	@Test

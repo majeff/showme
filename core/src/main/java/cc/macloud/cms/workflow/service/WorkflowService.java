@@ -17,6 +17,7 @@ import cc.macloud.core.common.service.DomainService;
  */
 public interface WorkflowService extends DomainService<Workflow> {
 
+	public static final String PUBLISH_DIRECT = "PUBLISH_DIRECT";
 	public FlowNode getNode(String nodeUuid) throws CoreException;
 
 	public Map<String, FlowNode> getNodes(String workflowCode) throws CoreException;

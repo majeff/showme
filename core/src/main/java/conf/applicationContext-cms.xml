@@ -20,8 +20,12 @@
 		<constructor-arg value="cc.macloud.cms.content.entity.ContentTemplate"/>
 		<property name="entityManagerFactory" ref="entityManagerFactory"/>
 	</bean>
+	<bean id="cmsTransactionTemplate" class="org.springframework.transaction.support.TransactionTemplate">
+		<constructor-arg ref="transactionManager"/>
+	</bean>
 	<bean id="contentTemplateService" class="cc.macloud.cms.content.service.impl.ContentTemplateServiceImpl">
 		<property name="dao" ref="contentTemplateDao"/>
+		<property name="transactionOperations" ref="cmsTransactionTemplate"/>
 	</bean>
 	<bean id="contentDao" class="cc.macloud.core.common.dao.impl.JpaObjectDaoImpl">
 		<constructor-arg value="cc.macloud.cms.content.entity.Content"/>
@@ -42,6 +46,7 @@
 	<bean id="workflowService" class="cc.macloud.cms.workflow.service.impl.WorkflowServiceImpl">
 		<property name="dao" ref="workflowDao"/>
 		<property name="flowNodeDao" ref="flowNodeDao"/>
+		<property name="transactionOperations" ref="cmsTransactionTemplate"/>
 	</bean>
 
 </beans>

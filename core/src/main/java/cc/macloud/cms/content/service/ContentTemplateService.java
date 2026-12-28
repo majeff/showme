@@ -13,4 +13,5 @@ import cc.macloud.core.common.service.DomainService;
  */
 public interface ContentTemplateService extends DomainService<ContentTemplate> {
 
+	public static final String COMPANY_ANNOUNCEMENT = "COMP_ANNOUNCE";
 }

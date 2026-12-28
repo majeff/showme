@@ -7,8 +7,12 @@ package cc.macloud.cms.workflow.service.impl;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.beans.factory.InitializingBean;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 
+import cc.macloud.cms.content.entity.Content;
+import cc.macloud.cms.workflow.entity.FlowAction;
 import cc.macloud.cms.workflow.entity.FlowNode;
 import cc.macloud.cms.workflow.entity.Workflow;
 import cc.macloud.cms.workflow.service.WorkflowService;
@@ -21,9 +25,11 @@ import cc.macloud.core.common.utils.dao.CommonCriteria;
  * @author jeffma
  *
  */
-public class WorkflowServiceImpl extends DomainServiceImpl<Workflow> implements WorkflowService {
+public class WorkflowServiceImpl extends DomainServiceImpl<Workflow>
+		implements WorkflowService, InitializingBean {
 
 	private ObjectDao<FlowNode> flowNodeDao;
+	private TransactionOperations transactionOperations;
 
 	/**
 	 * @param flowNodeDao
@@ -31,6 +37,34 @@ public class WorkflowServiceImpl extends DomainServiceImpl<Workflow> implements 
 	 */
 	public void setFlowNodeDao(ObjectDao<FlowNode> flowNodeDao) {
 		this.flowNodeDao = flowNodeDao;
+	}
+
+	/**
+	 * @param transactionOperations 設定初始化使用的交易操作
+	 */
+	public void setTransactionOperations(TransactionOperations transactionOperations) {
+		this.transactionOperations = transactionOperations;
+	}
+
+	/**
+	 * 初始化預設的直接發佈工作流程。
+	 */
+	@Override
+	public void afterPropertiesSet() throws Exception {
+		transactionOperations.executeWithoutResult(status -> {
+			if (getDao().get(WorkflowService.PUBLISH_DIRECT) != null) {
+				return;
+			}
+			Workflow workflow = new Workflow(WorkflowService.PUBLISH_DIRECT, Content.Status.PUBLISH.getDesc());
+			FlowNode editing = new FlowNode(workflow, Content.Status.EDITING.getDesc(),
+					Content.Status.EDITING.getCode());
+			workflow.setStartNode(editing);
+			workflow = getDao().saveOrUpdate(workflow);
+			FlowNode published = flowNodeDao.save(new FlowNode(workflow, Content.Status.PUBLISH.getDesc(),
+					Content.Status.PUBLISH.getCode()));
+			workflow.getStartNode().addAction(new FlowAction(published, "publish", Content.Status.PUBLISH.getDesc()));
+			getDao().saveOrUpdate(workflow);
+		});
 	}
 
 	/*
