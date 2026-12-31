@@ -141,7 +141,7 @@ public class UrlTemplateServiceImpl implements TemplateService, Serializable {
 		String body = format(templateName, objs);
 		String subject = StringUtils.parseTitle(body);
 		Mail mail = new Mail(subject, body, null, null);
-		mail.setMimeType("text/html; charset=" + encoding);
+		mail.setMimeType(Mail.MIME_TYPE_HTML_UTF8);
 		return mail;
 	}
 
