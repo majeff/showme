@@ -27,6 +27,7 @@ import cc.macloud.cms.content.service.ContentService;
 import cc.macloud.cms.content.service.ContentTemplateService;
 import cc.macloud.cms.workflow.service.WorkflowService;
 import cc.macloud.core.common.entity.SimplePager;
+import cc.macloud.core.common.exception.CoreException;
 import cc.macloud.core.common.utils.DateUtils;
 import cc.macloud.core.common.utils.StringUtils;
 import cc.macloud.core.common.utils.dao.CommonCriteria;
@@ -60,6 +61,7 @@ public class ContentAction extends AbstractAction {
 	public String search(@PathVariable("templateCode") String templateCode, @ModelAttribute("pager") SimplePager pager,
 			@ModelAttribute("qryForm") Content qry, @RequestParam(value = "isActive", required = false) String isActive,
 			Errors result, Model model) {
+		getRequiredTemplate(templateCode);
 		CommonCriteria cri = new CommonCriteria();
 		cri.addEq("templateCode", templateCode);
 		if (qry.getStartDate() != null) {
@@ -87,7 +89,7 @@ public class ContentAction extends AbstractAction {
 	@RequestMapping(value = "/view/{templateCode}/{contentUuid}.do")
 	public String view(@PathVariable("templateCode") String templateCode,
 			@PathVariable("contentUuid") String contentUuid, Model model) {
-		ContentTemplate template = contentTemplateService.get(templateCode);
+		ContentTemplate template = getRequiredTemplate(templateCode);
 		Content content = contentService.get(contentUuid);
 		return returnView(model, template, content);
 	}
@@ -96,7 +98,7 @@ public class ContentAction extends AbstractAction {
 	public String edit(@PathVariable("templateCode") String templateCode,
 			@PathVariable("contentUuid") String contentUuid, @ModelAttribute("content") Content form, Errors error,
 			Model model) {
-		ContentTemplate template = contentTemplateService.get(templateCode);
+		ContentTemplate template = getRequiredTemplate(templateCode);
 		Content content = contentService.get(contentUuid);
 		return returnEdit(model, template, content);
 	}
@@ -104,7 +106,7 @@ public class ContentAction extends AbstractAction {
 	@RequestMapping(value = "/create/{templateCode}.do")
 	public String create(@PathVariable("templateCode") String templateCode, @ModelAttribute("content") Content form,
 			Errors error, Model model) {
-		ContentTemplate template = contentTemplateService.get(templateCode);
+		ContentTemplate template = getRequiredTemplate(templateCode);
 		return returnEdit(model, template, new Content(template));
 	}
 
@@ -112,7 +114,7 @@ public class ContentAction extends AbstractAction {
 	public String save(@PathVariable("templateCode") String templateCode,
 			@PathVariable("contentUuid") String contentUuid, @ModelAttribute("content") Content form, Errors error,
 			Model model) {
-		ContentTemplate template = contentTemplateService.get(templateCode);
+		ContentTemplate template = getRequiredTemplate(templateCode);
 		beanValidator.validate(form, error);
 		if (error.hasErrors()) {
 			return returnEdit(model, template, form);
@@ -164,10 +166,18 @@ public class ContentAction extends AbstractAction {
 	public String publish(@PathVariable("templateCode") String templateCode,
 			@PathVariable("contentUuid") String contentUuid, @RequestParam(value = "actionCode") String actionCode,
 			@RequestParam(value = "publishCommand", required = false) String command, Model model) {
-		ContentTemplate template = contentTemplateService.get(templateCode);
+		ContentTemplate template = getRequiredTemplate(templateCode);
 		Content content = contentService.get(contentUuid);
 		content = contentService.publish(content, actionCode, command);
 		return returnView(model, template, content);
+	}
+
+	private ContentTemplate getRequiredTemplate(String templateCode) {
+		ContentTemplate template = contentTemplateService.get(templateCode);
+		if (template == null) {
+			throw new CoreException("errors.core.common.template.missing", templateCode);
+		}
+		return template;
 	}
 
 	private String returnList(Model model, String templateCode, SimplePager pager, List<Content> objs) {
@@ -175,7 +185,7 @@ public class ContentAction extends AbstractAction {
 		model.addAttribute("objs", objs);
 
 		model.addAttribute("templateCode", templateCode);
-		ContentTemplate template = contentTemplateService.get(templateCode);
+		ContentTemplate template = getRequiredTemplate(templateCode);
 		model.addAttribute("nodes", workflowService.getNodes(template.getWorkflowCode()));
 
 		return "content.content.list";

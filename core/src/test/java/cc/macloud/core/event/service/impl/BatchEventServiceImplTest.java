@@ -153,6 +153,33 @@ public class BatchEventServiceImplTest {
 	}
 
 	@Test
+	public void reportsMissingContextServiceAndInvocationFailure() throws Exception {
+		BatchEvent event = event("CTX:missingService.save");
+		BatchDetail detail = new BatchDetail(event);
+		detail.setDataKey("jeff");
+		ApplicationContext context = mock(ApplicationContext.class);
+		when(context.getBean("missingService")).thenThrow(new IllegalStateException("bean not found"));
+		service.setApplicationContext(context);
+
+		service.executeJob(detail);
+		assertFalse(detail.getExecuteStatus());
+		assertTrue(detail.getFailMessage().contains("bean not found"));
+
+		BatchEvent missingMethod = event("CTX:userService.missingMethod");
+		BatchDetail invocation = new BatchDetail(missingMethod);
+		invocation.setDataKey("jeff");
+		DomainService targetService = mock(DomainService.class);
+		when(context.getBean("userService")).thenReturn(targetService);
+		when(targetService.get("jeff")).thenReturn(new cc.macloud.core.account.entity.User("jeff"));
+		service.executeJob(invocation);
+		assertFalse(invocation.getExecuteStatus());
+		assertTrue(invocation.getFailMessage() != null);
+		assertTrue(!invocation.getFailMessage().isBlank());
+		verify(detailDao).saveOrUpdate(detail);
+		verify(detailDao).saveOrUpdate(invocation);
+	}
+
+	@Test
 	public void executesContextServiceUpdateAndReportsStaleData() throws Exception {
 		BatchEvent event = event("CTX:userService.save");
 		BatchDetail detail = new BatchDetail(event);

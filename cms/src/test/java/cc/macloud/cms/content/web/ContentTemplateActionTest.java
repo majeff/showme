@@ -7,6 +7,7 @@ package cc.macloud.cms.content.web;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
@@ -30,6 +31,7 @@ import cc.macloud.cms.content.entity.ContentTemplateElement;
 import cc.macloud.cms.content.service.ContentTemplateService;
 import cc.macloud.cms.workflow.service.WorkflowService;
 import cc.macloud.core.common.entity.SimplePager;
+import cc.macloud.core.common.exception.CoreException;
 import cc.macloud.core.common.utils.dao.CommonCriteria;
 
 /** 驗證內容樣板 controller 的查詢、編輯、元素合併與 service 委派。 */
@@ -68,6 +70,20 @@ public class ContentTemplateActionTest {
 				action.search(pager, query, "false", errors(query, "qryForm"), searchModel));
 		assertEquals(1L, pager.getTotalSize());
 		assertEquals(1, ((java.util.List<?>) searchModel.get("objs")).size());
+	}
+
+	@Test
+	public void rejectsMissingTemplateForReadAndDeleteActions() {
+		ExtendedModelMap model = new ExtendedModelMap();
+		Content form = new Content();
+		assertEquals("errors.core.common.template.missing",
+				assertThrows(CoreException.class, () -> action.view("MISSING", model)).getMessage());
+		assertEquals("errors.core.common.template.missing", assertThrows(CoreException.class,
+				() -> action.edit("MISSING", form, errors(form, "content"), model)).getMessage());
+		assertEquals("errors.core.common.template.missing", assertThrows(CoreException.class,
+				() -> action.create("MISSING", form, errors(form, "content"), model)).getMessage());
+		assertEquals("errors.core.common.template.missing",
+				assertThrows(CoreException.class, () -> action.delete("MISSING", model)).getMessage());
 	}
 
 	@Test

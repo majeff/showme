@@ -7,6 +7,7 @@ package cc.macloud.cms.content.web;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
@@ -33,6 +34,8 @@ import cc.macloud.cms.content.service.ContentService;
 import cc.macloud.cms.content.service.ContentTemplateService;
 import cc.macloud.cms.workflow.service.WorkflowService;
 import cc.macloud.core.common.entity.SimplePager;
+import cc.macloud.core.common.exception.CoreException;
+import cc.macloud.core.common.utils.dao.CommonCriteria;
 
 /** 驗證內容 controller 的 model、驗證與 service 委派契約。 */
 public class ContentActionTest {
@@ -85,6 +88,37 @@ public class ContentActionTest {
 		assertEquals(1L, pager.getTotalSize());
 		assertEquals(1, ((java.util.List<?>) model.get("objs")).size());
 		verify(contentService).getListSize(any());
+	}
+
+	@Test
+	public void searchesInactiveAndUnfilteredContent() throws Exception {
+		when(contentService.getListSize(any())).thenReturn(0L);
+		when(contentService.getList(any(Integer.class), any(Integer.class), any(), any()))
+				.thenReturn(Collections.emptyList());
+		org.mockito.ArgumentCaptor<CommonCriteria> criteria = org.mockito.ArgumentCaptor.forClass(CommonCriteria.class);
+		Content query = new Content(template);
+
+		action.search("NEWS", new SimplePager(), query, "false", errors(query, "qryForm"), new ExtendedModelMap());
+		verify(contentService).getListSize(criteria.capture());
+		assertEquals(java.security.KeyRep.Type.PUBLIC.name(), criteria.getValue().getNe().get("status"));
+
+		action.search("NEWS", new SimplePager(), query, null, errors(query, "qryForm"), new ExtendedModelMap());
+		verify(contentService, org.mockito.Mockito.times(2)).getListSize(criteria.capture());
+		assertNull(criteria.getValue().getEq().get("status"));
+		assertNull(criteria.getValue().getNe());
+	}
+
+	@Test
+	public void rejectsMissingTemplateInsteadOfReturningNullPointer() {
+		ExtendedModelMap model = new ExtendedModelMap();
+		Content query = new Content();
+		assertEquals("errors.core.common.template.missing", assertThrows(CoreException.class,
+				() -> action.list("MISSING", model)).getMessage());
+		assertEquals("errors.core.common.template.missing", assertThrows(CoreException.class,
+				() -> action.search("MISSING", new SimplePager(), query, null, errors(query, "qryForm"), model))
+				.getMessage());
+		assertEquals("errors.core.common.template.missing", assertThrows(CoreException.class,
+				() -> action.view("MISSING", "id", model)).getMessage());
 	}
 
 	@Test

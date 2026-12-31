@@ -27,6 +27,7 @@ import cc.macloud.cms.content.entity.ContentTemplateElement;
 import cc.macloud.cms.content.service.ContentTemplateService;
 import cc.macloud.cms.workflow.service.WorkflowService;
 import cc.macloud.core.common.entity.SimplePager;
+import cc.macloud.core.common.exception.CoreException;
 import cc.macloud.core.common.utils.DateUtils;
 import cc.macloud.core.common.utils.StringUtils;
 import cc.macloud.core.common.utils.dao.CommonCriteria;
@@ -81,21 +82,21 @@ public class ContentTemplateAction extends AbstractAction {
 
 	@RequestMapping(value = "/view/{templateCode}.do")
 	public String view(@PathVariable("templateCode") String templateCode, Model model) {
-		ContentTemplate template = contentTemplateService.get(templateCode);
+		ContentTemplate template = getRequiredTemplate(templateCode);
 		return returnView(model, template);
 	}
 
 	@RequestMapping(value = "/edit/{templateCode}.do")
 	public String edit(@PathVariable("templateCode") String templateCode, @ModelAttribute("content") Content form,
 			Errors error, Model model) {
-		ContentTemplate template = contentTemplateService.get(templateCode);
+		ContentTemplate template = getRequiredTemplate(templateCode);
 		return returnEdit(model, template);
 	}
 
 	@RequestMapping(value = "/create/{templateCode}.do")
 	public String create(@PathVariable("templateCode") String templateCode, @ModelAttribute("content") Content form,
 			Errors error, Model model) {
-		ContentTemplate template = contentTemplateService.get(templateCode);
+		ContentTemplate template = getRequiredTemplate(templateCode);
 		return returnEdit(model, template);
 	}
 
@@ -156,12 +157,20 @@ public class ContentTemplateAction extends AbstractAction {
 
 	@RequestMapping(value = "/delete/{templateCode}.do", method = RequestMethod.POST)
 	public String delete(@PathVariable("templateCode") String templateCode, Model model) {
-		ContentTemplate template = null;
-		if (StringUtils.isNotBlank(templateCode)) {
-			template = contentTemplateService.get(templateCode);
+		ContentTemplate template = StringUtils.isBlank(templateCode) ? null : getRequiredTemplate(templateCode);
+		if (template == null) {
+			throw new CoreException("errors.core.common.template.missing", templateCode);
 		}
 		contentTemplateService.delete(template);
 		return returnList(model, null, null);
+	}
+
+	private ContentTemplate getRequiredTemplate(String templateCode) {
+		ContentTemplate template = contentTemplateService.get(templateCode);
+		if (template == null) {
+			throw new CoreException("errors.core.common.template.missing", templateCode);
+		}
+		return template;
 	}
 
 	private String returnList(Model model, SimplePager pager, List<ContentTemplate> objs) {

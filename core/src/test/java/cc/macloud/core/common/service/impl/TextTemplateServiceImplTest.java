@@ -31,6 +31,13 @@ public class TextTemplateServiceImplTest {
 	}
 
 	@Test
+	public void wrapsPropertyResolutionFailuresAndHandlesClassAccess() {
+		assertThrows(CoreException.class, () -> service.formatByStringTemplate("${broken.name}",
+				Map.of("broken", new BrokenProperty())));
+		assertEquals("", service.formatByStringTemplate("${broken.class.name}", Map.of("broken", new BrokenProperty())));
+	}
+
+	@Test
 	public void testFormatFromClasspathFile() throws Exception {
 		Map<String, Object> values = new HashMap<>();
 		values.put("name", "測試");
@@ -71,6 +78,12 @@ public class TextTemplateServiceImplTest {
 	@Test(expected = CoreException.class)
 	public void testRejectsPathTraversal() throws Exception {
 		service.format("../secret", Map.of());
+	}
+
+	public static class BrokenProperty {
+		public String getName() {
+			throw new IllegalStateException("broken property");
+		}
 	}
 
 	public static class Sample {

@@ -7,17 +7,24 @@ package cc.macloud.core.message.service.impl;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.springframework.mail.javamail.JavaMailSender;
 
 import cc.macloud.core.common.dao.ObjectDao;
@@ -25,9 +32,13 @@ import cc.macloud.core.message.entity.Mail;
 import jakarta.mail.Message;
 import jakarta.mail.Session;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMultipart;
 
 /** 驗證郵件服務的訊息組裝、旗標與失敗處理。 */
 public class MailServiceImplTest {
+	@Rule
+	public TemporaryFolder temporaryFolder = new TemporaryFolder();
+
 	private MailServiceImpl service;
 	private ObjectDao<Mail> dao;
 	private JavaMailSender mailSender;
@@ -65,6 +76,51 @@ public class MailServiceImplTest {
 		assertEquals(1, message.getRecipients(Message.RecipientType.CC).length);
 		assertEquals(1, message.getRecipients(Message.RecipientType.BCC).length);
 		verify(mailSender).send(message);
+	}
+
+	@Test
+	public void buildsSemicolonRecipientsReplyAndLocalParts() throws Exception {
+		java.io.File inline = temporaryFolder.newFile("inline.txt");
+		java.io.File attachment = temporaryFolder.newFile("attachment.txt");
+		Map<String, String> inlines = Map.of("inline-id", inline.getAbsolutePath());
+		Map<String, String> attachments = Map.of("attachment.txt", attachment.getAbsolutePath());
+		service.setReply("reply@example.com");
+
+		service.sendMail("first@example.com;second@example.com", "cc1@example.com;cc2@example.com",
+				"bcc1@example.com;bcc2@example.com", "", "body", inlines, attachments, null);
+
+		assertEquals(2, message.getRecipients(Message.RecipientType.TO).length);
+		assertEquals(2, message.getRecipients(Message.RecipientType.CC).length);
+		assertEquals(2, message.getRecipients(Message.RecipientType.BCC).length);
+		assertEquals(1, message.getReplyTo().length);
+		assertEquals("", message.getSubject());
+		MimeMultipart multipart = (MimeMultipart) message.getContent();
+		assertEquals(3, multipart.getCount());
+		assertEquals("inline-id", multipart.getBodyPart(0).getHeader(MailServiceImpl.HEADER_CONTENT_ID)[0]);
+		verify(mailSender).send(message);
+	}
+
+	@Test
+	public void marksInlineOnSaveMustAndSkipsAlreadySentMail() throws Exception {
+		Mail mail = new Mail("subject", "body", "to@example.com", null);
+		mail.getInlines().put("inline", "file.txt");
+		when(dao.saveOrUpdate(mail)).thenReturn(mail);
+		assertEquals(mail, service.saveMust(mail));
+		assertTrue(mail.isHasAttachment());
+		mail.setSend(true);
+		assertTrue(service.sendMail(mail));
+		verify(mailSender, never()).send(message);
+		verify(dao, org.mockito.Mockito.times(2)).saveOrUpdate(mail);
+	}
+
+	@Test
+	public void loadsUnsentMailsAndInitializesCollections() throws Exception {
+		Mail first = new Mail("first", "body", "to@example.com", null);
+		Mail second = new Mail("second", "body", "to@example.com", null);
+		when(dao.getListPageable(any(), any(), eq(0), eq(10))).thenReturn(List.of(first, second));
+
+		assertEquals(2, service.getNoneSendMails(0, 10).size());
+		verify(dao).getListPageable(any(), eq(new String[] { "sort", "oid" }), eq(0), eq(10));
 	}
 
 	@Test

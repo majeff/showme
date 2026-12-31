@@ -7,6 +7,7 @@ package cc.macloud.core.common.service.impl;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -80,6 +81,19 @@ public class DomainServiceImplTest {
 
 		assertSame(entity, service.save(entity));
 		verify(dao).saveOrUpdate(entity);
+	}
+
+	@Test
+	public void propagatesDaoFailuresAndPreservesNullResults() throws Exception {
+		TestEntity entity = new TestEntity("one");
+		RuntimeException failure = new RuntimeException("dao failure");
+		when(dao.saveOrUpdate(entity)).thenThrow(failure);
+		assertSame(failure, assertThrows(RuntimeException.class, () -> service.save(entity)));
+		org.mockito.Mockito.reset(dao);
+		when(dao.saveOrUpdate(entity)).thenReturn(null);
+		assertNull(service.save(entity));
+		when(dao.getListPageable(any(), any(), eq(0), eq(1))).thenReturn(null);
+		assertNull(service.getSingle(new CommonCriteria(), null));
 	}
 
 	@Test

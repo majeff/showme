@@ -50,6 +50,9 @@ public final class ThreadServiceImpl implements ThreadService, InitializingBean,
 	 */
 	public void setTimeout(int timeout) {
 		this.timeout = timeout;
+		if (taskPool == null) {
+			return;
+		}
 		if (timeout > 0) {
 			taskPool.setKeepAliveTime(timeout, TimeUnit.SECONDS);
 			taskPool.allowCoreThreadTimeOut(true);
