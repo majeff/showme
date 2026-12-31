@@ -6,6 +6,7 @@ package cc.macloud.core.message.service.impl;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -28,6 +29,7 @@ import org.junit.rules.TemporaryFolder;
 import org.springframework.mail.javamail.JavaMailSender;
 
 import cc.macloud.core.common.dao.ObjectDao;
+import cc.macloud.core.common.exception.CoreException;
 import cc.macloud.core.message.entity.Mail;
 import jakarta.mail.Message;
 import jakarta.mail.Session;
@@ -98,6 +100,23 @@ public class MailServiceImplTest {
 		assertEquals(3, multipart.getCount());
 		assertEquals("inline-id", multipart.getBodyPart(0).getHeader(MailServiceImpl.HEADER_CONTENT_ID)[0]);
 		verify(mailSender).send(message);
+	}
+
+	@Test
+	public void buildsUrlPartsFromLocalFileUrlsAndRejectsInvalidUrl() throws Exception {
+		java.io.File file = temporaryFolder.newFile("url-part.txt");
+		String fileUrl = file.toURI().toString();
+
+		service.sendMail("to@example.com", null, null, "subject", "body",
+				Map.of("inline", fileUrl), Map.of("url.txt", fileUrl), null);
+		MimeMultipart multipart = (MimeMultipart) message.getContent();
+		assertEquals(3, multipart.getCount());
+		verify(mailSender).send(message);
+
+		CoreException error = assertThrows(CoreException.class,
+				() -> service.sendMail("to@example.com", null, null, "subject", "body",
+						Map.of("bad", "http://["), null, null));
+		assertEquals("errors.core.message.mail.unknown", error.getMessage());
 	}
 
 	@Test

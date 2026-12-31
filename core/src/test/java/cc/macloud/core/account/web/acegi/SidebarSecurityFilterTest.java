@@ -102,6 +102,25 @@ public class SidebarSecurityFilterTest {
 	}
 
 	@Test
+	public void mergesPermissionsForDuplicateUrlPatterns() throws Exception {
+		Sidebar first = sidebar("FIRST", "/shared/");
+		first.getPermissions().add("SYSTEM_READ");
+		Sidebar second = sidebar("SECOND", "/shared/");
+		second.getPermissions().add("SYSTEM_ADM");
+		User reader = userWithPermission("SYSTEM_READ");
+		authenticate(reader);
+		when(request.getRequestURI()).thenReturn("/shared/list.do");
+		when(request.getContextPath()).thenReturn("");
+		when(sidebarService.getTop()).thenReturn(List.of(first, second));
+		when(sidebarService.getLastModify()).thenReturn(new Date(1_000));
+
+		filter.doFilter(request, response, chain);
+
+		verify(chain).doFilter(request, response);
+		verify(response, never()).sendError(any(Integer.class), any(String.class));
+	}
+
+	@Test
 	public void reusesCurrentPermissionMapUntilSidebarChanges() throws Exception {
 		Sidebar root = sidebar("ROOT", "/reports/");
 		root.getPermissions().add("SYSTEM_READ");
