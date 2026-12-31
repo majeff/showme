@@ -180,6 +180,75 @@ public class BatchEventServiceImplTest {
 	}
 
 	@Test
+	public void executesContextCreateAndDeleteOperations() throws Exception {
+		DomainService targetService = mock(DomainService.class);
+		ApplicationContext context = mock(ApplicationContext.class);
+		when(context.getBean("userService")).thenReturn(targetService);
+		service.setApplicationContext(context);
+
+		BatchEvent create = event("CTX:userService.save", BatchEvent.Type.CREATE);
+		BatchDetail createDetail = new BatchDetail(create);
+		createDetail.addDataNew("nameNative", "Created User");
+		service.executeJob(createDetail);
+		assertTrue(createDetail.getExecuteStatus());
+		org.mockito.ArgumentCaptor<cc.macloud.core.account.entity.User> created =
+				org.mockito.ArgumentCaptor.forClass(cc.macloud.core.account.entity.User.class);
+		verify(targetService).save(created.capture());
+		assertEquals("Created User", created.getValue().getNameNative());
+
+		BatchEvent delete = event("CTX:userService.delete", BatchEvent.Type.DELETE);
+		BatchDetail deleteDetail = new BatchDetail(delete);
+		deleteDetail.setDataKey("remove-user");
+		cc.macloud.core.account.entity.User existing = new cc.macloud.core.account.entity.User("remove-user");
+		when(targetService.get("remove-user")).thenReturn(existing);
+		service.executeJob(deleteDetail);
+		assertTrue(deleteDetail.getExecuteStatus());
+		verify(targetService).delete(existing);
+	}
+
+	@Test
+	public void fallsBackToLongContextKey() throws Exception {
+		BatchEvent event = event("CTX:userService.save");
+		BatchDetail detail = new BatchDetail(event);
+		detail.setDataKey("42");
+		detail.addDataOld("nameNative", "42");
+		detail.addDataNew("nameNative", "43");
+		cc.macloud.core.account.entity.User user = new cc.macloud.core.account.entity.User("42");
+		DomainService targetService = mock(DomainService.class);
+		ApplicationContext context = mock(ApplicationContext.class);
+		when(context.getBean("userService")).thenReturn(targetService);
+		when(targetService.get("42")).thenThrow(new IllegalArgumentException("not string key"));
+		when(targetService.get(42L)).thenReturn(user);
+		service.setApplicationContext(context);
+
+		service.executeJob(detail);
+
+		assertTrue(detail.getExecuteStatus());
+		verify(targetService).get(42L);
+	}
+
+	@Test
+	public void queuesDetailsAndIgnoresSchedulingFailures() throws Exception {
+		BatchEvent event = event("HQL:update Entity");
+		event.setUuid("event");
+		event.setStatus(BatchEvent.Status.FINISH);
+		BatchDetail first = new BatchDetail(event);
+		BatchDetail second = new BatchDetail(event);
+		when(eventDao.get("event")).thenReturn(event);
+		when(eventDao.saveOrUpdate(event)).thenReturn(event);
+		when(detailDao.getList(any(), any())).thenReturn(Arrays.asList(first, second));
+		org.mockito.Mockito.doThrow(new IllegalStateException("queue down"))
+				.doNothing().when(threadService).executeInBackground(any());
+		org.mockito.Mockito.doThrow(new IllegalStateException("scheduler down"))
+				.when(threadService).scheduleInBackground(any(UpdateEventJob.class), eq(60L));
+
+		assertEquals(2, service.addBatch("event"));
+		assertEquals(BatchEvent.Status.QUEUE, event.getStatus());
+		verify(threadService, org.mockito.Mockito.times(2)).executeInBackground(any());
+		verify(threadService).scheduleInBackground(any(UpdateEventJob.class), eq(60L));
+	}
+
+	@Test
 	public void executesContextServiceUpdateAndReportsStaleData() throws Exception {
 		BatchEvent event = event("CTX:userService.save");
 		BatchDetail detail = new BatchDetail(event);
@@ -209,7 +278,11 @@ public class BatchEventServiceImplTest {
 	}
 
 	private BatchEvent event(String function) {
-		String json = "{\"entity\":\"cc.macloud.core.account.entity.User\",\"type\":\"UPDATE\","
+		return event(function, BatchEvent.Type.UPDATE);
+	}
+
+	private BatchEvent event(String function, BatchEvent.Type type) {
+		String json = "{\"entity\":\"cc.macloud.core.account.entity.User\",\"type\":\"" + type.name() + "\","
 				+ "\"editAttributes\":\"nameNative\",\"executeGet\":\"get\"}";
 		BatchEvent event = new BatchEvent(new Option("batch", "batch", null, 1, function, json));
 		event.setCreateUser("jeffma");
