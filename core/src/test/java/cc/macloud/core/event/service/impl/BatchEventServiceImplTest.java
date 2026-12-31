@@ -15,13 +15,21 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.springframework.context.ApplicationContext;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
+import cc.macloud.core.account.entity.Permission;
+import cc.macloud.core.account.entity.User;
+import cc.macloud.core.account.entity.UserPermission;
 import cc.macloud.core.common.dao.ObjectDao;
 import cc.macloud.core.common.entity.Menu;
 import cc.macloud.core.common.entity.Option;
@@ -53,6 +61,11 @@ public class BatchEventServiceImplTest {
 		service.setDetailDao(detailDao);
 		service.setThreadService(threadService);
 		service.setMenuService(menuService);
+	}
+
+	@After
+	public void clearSecurityContext() {
+		SecurityContextHolder.clearContext();
 	}
 
 	@Test
@@ -119,6 +132,40 @@ public class BatchEventServiceImplTest {
 	}
 
 	@Test
+	public void enforcesBatchOwnerAndAllowsSystemAdmin() throws Exception {
+		BatchEvent event = event("HQL:update Entity");
+		event.setUuid("event");
+		setField(event, "modifyDate", new Date());
+		when(eventDao.get("event")).thenReturn(event);
+		authenticate(new User("intruder"));
+
+		assertThrows(CoreException.class, () -> service.get("event"));
+		assertThrows(CoreException.class, () -> service.save(event));
+		assertThrows(CoreException.class, () -> service.delete(event));
+		verify(detailDao, org.mockito.Mockito.never()).deleteBatch(any());
+
+		User admin = new User("admin");
+		admin.getPermissions().put("SYSTEM_ADM",
+				new UserPermission(admin, "SYSTEM_ADM", Permission.Type.SYSTEM));
+		authenticate(admin);
+		assertSame(event, service.get("event"));
+	}
+
+	@Test
+	public void allowsOwnerToDeleteWithDetailCleanup() throws Exception {
+		BatchEvent event = event("HQL:update Entity");
+		event.setUuid("event");
+		setField(event, "modifyDate", new Date());
+		when(detailDao.getList(any(), any())).thenReturn(Collections.emptyList());
+		authenticate(new User("jeffma"));
+
+		service.delete(event);
+
+		verify(detailDao).deleteBatch(Collections.emptyList());
+		verify(eventDao).delete(event);
+	}
+
+	@Test
 	public void reschedulesWhileWorkRemains() throws Exception {
 		BatchEvent event = event("HQL:update Entity");
 		event.setUuid("event");
@@ -126,6 +173,23 @@ public class BatchEventServiceImplTest {
 		when(detailDao.getListSize(any())).thenReturn(1L);
 
 		service.updateBatchEvent("event", false);
+		verify(threadService).scheduleInBackground(any(UpdateEventJob.class), eq(60L));
+	}
+
+	@Test
+	public void finishesCompletedBatchAndIgnoresRescheduleFailure() throws Exception {
+		BatchEvent event = event("HQL:update Entity");
+		event.setUuid("event");
+		when(eventDao.get("event")).thenReturn(event);
+		when(eventDao.saveOrUpdate(event)).thenReturn(event);
+		when(detailDao.getListSize(any())).thenReturn(0L, 1L);
+
+		service.updateBatchEvent("event", false);
+		assertEquals(BatchEvent.Status.END, event.getStatus());
+		org.mockito.Mockito.doThrow(new IllegalStateException("scheduler down"))
+				.when(threadService).scheduleInBackground(any(UpdateEventJob.class), eq(60L));
+		service.updateBatchEvent("event", false);
+		verify(eventDao).saveOrUpdate(event);
 		verify(threadService).scheduleInBackground(any(UpdateEventJob.class), eq(60L));
 	}
 
@@ -275,6 +339,17 @@ public class BatchEventServiceImplTest {
 		service.executeJob(stale);
 		assertFalse(stale.getExecuteStatus());
 		assertTrue(stale.getFailMessage().contains("原值不符"));
+	}
+
+	private static void authenticate(User user) {
+		SecurityContextHolder.getContext().setAuthentication(
+				new UsernamePasswordAuthenticationToken(user, "password"));
+	}
+
+	private static void setField(Object target, String name, Object value) throws Exception {
+		Field field = target.getClass().getSuperclass().getDeclaredField(name);
+		field.setAccessible(true);
+		field.set(target, value);
 	}
 
 	private BatchEvent event(String function) {
